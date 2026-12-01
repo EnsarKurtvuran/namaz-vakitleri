@@ -1,0 +1,26 @@
+{
+  "cli": {
+    "appVersionSource": "remote"
+  },
+  "build": {
+    "development": {
+      "developmentClient": true,
+      "distribution": "internal"
+    },
+    "test": {
+      "distribution": "store",
+      "android": { "buildType": "app-bundle" },
+      "channel": "test"
+    },
+    "production": {
+      "autoIncrement": true,
+      "channel": "production"
+    }
+  },
+  "submit": {
+    "test": {
+      "android": { "track": "alpha" }
+    },
+    "production": {}
+  }
+}

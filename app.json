@@ -1,0 +1,53 @@
+{
+  "expo": {
+    "name": "Vakit",
+    "slug": "vakit",
+    "scheme": "vakit",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "bundleIdentifier": "tr.vakit.app",
+      "supportsTablet": false,
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "Namaz vakitlerini bulunduğun yere göre hesaplamak için konumunu kullanırız. Konumun telefonunda kalır.",
+        "UIBackgroundModes": [
+          "remote-notification"
+        ]
+      }
+    },
+    "android": {
+      "package": "tr.vakit.app",
+      "permissions": [
+        "POST_NOTIFICATIONS",
+        "SCHEDULE_EXACT_ALARM",
+        "RECEIVE_BOOT_COMPLETED",
+        "VIBRATE",
+        "ACCESS_COARSE_LOCATION"
+      ],
+      "blockedPermissions": [
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_BACKGROUND_LOCATION"
+      ]
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-notifications",
+        {
+          "sounds": []
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Namaz vakitlerini bulunduğun yere göre hesaplamak için konumunu kullanırız. Konumun telefonunda kalır."
+        }
+      ]
+    ],
+    "web": {
+      "output": "single",
+      "bundler": "metro"
+    }
+  }
+}

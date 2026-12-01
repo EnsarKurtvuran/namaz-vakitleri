@@ -1,0 +1,44 @@
+import Svg, { Path } from 'react-native-svg';
+
+/** Tasarımdaki çizgi simgeler (24x24). */
+export const ICONS = {
+  ev: 'M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1Z',
+  kuran: 'M12 6c-2-1.5-4.5-2-8-2v14c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2V4c-3.5 0-6 .5-8 2ZM12 6v14',
+  hatim: 'M9 5a3 3 0 1 0 0 6 3 3 0 0 0 0-6ZM3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M17 6.5a2.5 2.5 0 1 0 0 5M16 14.2c2.8.4 5 2.8 5 5.8',
+  gelisim: 'M12 21v-9M12 12c0-4.4 3.1-7 8-7 0 4.6-3.2 7.4-8 7ZM12 14.5c0-3.3-2.4-5.5-7-5.5 0 3.8 2.6 5.9 7 5.5Z',
+  konum: 'M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21ZM12 7a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5Z',
+  agac: 'M12 21v-7M12 3a5 5 0 0 0-4.9 6A4 4 0 0 0 8 17h8a4 4 0 0 0 .9-8A5 5 0 0 0 12 3ZM12 15l-2.5-2.5M12 13l2-2',
+  dualar: 'M10 20v-7.5L7.3 8.4a1.3 1.3 0 0 1 2.1-1.5L12 10.5M14 20v-7.5l2.7-4.1a1.3 1.3 0 0 0-2.1-1.5L12 10.5M8 20h8',
+  zikir: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 8v8M8 12h8',
+  kible: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM15.5 8.5l-2 5-5 2 2-5Z',
+  imsakiye: 'M6 5h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM8 3v4M16 3v4M4 10h16',
+  kaza: 'M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4M12 8v4l3 2',
+  takvim: 'M6 5h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM4 10h16M8 14h2M12 14h2M8 17h2M12 17h2M16 14h.01',
+  gorsel: 'M7 4h10a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3ZM20 15l-4.5-4.5L7 19',
+  ayet: 'M12 6c-2-1.5-4.5-2-8-2v14c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2V4c-3.5 0-6 .5-8 2ZM12 6v14',
+  hadis: 'M4 5h16v11H9l-5 4Z',
+  soz: 'M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6',
+  cuma: 'M6 20v-8a6 6 0 0 1 12 0v8M12 6V3M4 20h16',
+  tik: 'm5 12.5 4.5 4.5L19 7.5',
+  ileri: 'm9 5 7 7-7 7',
+  kilit: 'M7 11V8a5 5 0 0 1 10 0v3M6 11h12a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1Z',
+  zil: 'M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9ZM10 20a2 2 0 0 0 4 0',
+  indir: 'M12 4v11M7 10l5 5 5-5M5 20h14',
+  yukle: 'M12 20V9M7 14l5-5 5 5M5 4h14',
+  ara: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14ZM20 20l-4-4',
+  paylas: 'M12 3v12M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5',
+  geri: 'm15 5-7 7 7 7',
+  uyari: 'M12 4 2.5 20h19ZM12 10v4M12 17h.01',
+  telefon: 'M9.5 2.5h5A2.5 2.5 0 0 1 17 5v14a2.5 2.5 0 0 1-2.5 2.5h-5A2.5 2.5 0 0 1 7 19V5a2.5 2.5 0 0 1 2.5-2.5ZM11 18.5h2',
+  yazdir: 'M7 9V3h10v6M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M7 14h10v7H7Z'
+} as const;
+
+export type IconName = keyof typeof ICONS;
+
+export function Icon({ name, size = 24, color, strokeWidth = 1.8 }: { name: IconName; size?: number; color: string; strokeWidth?: number }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
+      <Path d={ICONS[name]} />
+    </Svg>
+  );
+}

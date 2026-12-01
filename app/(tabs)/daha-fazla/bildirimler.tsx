@@ -1,0 +1,159 @@
+/**
+ * Bildirim ayarları: önizleme, namaz vakitleri, diğer bildirimler ve
+ * "tam vaktinde gelsin" kontrol listesi.
+ */
+import Constants from 'expo-constants';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
+import { Platform, Pressable, Text, View } from 'react-native';
+import Svg, { Path, Rect } from 'react-native-svg';
+import { ExtraId } from '../../../src/core/scheduler';
+import { minutesToHHMM } from '../../../src/core/time';
+import {
+  hasExactAlarmPermission,
+  hasNotificationPermission,
+  openAppSettings,
+  requestExactAlarmPermission,
+  requestPermission,
+  sendTestNotification
+} from '../../../src/services/notifications';
+import { useApp } from '../../../src/state/AppState';
+import { showAlert } from '../../../src/ui/alert';
+import { Icon } from '../../../src/ui/Icon';
+import { Card, Chip, Page, sectionTitle, ToggleRow } from '../../../src/ui/kit';
+import { summarizePrayers } from '../../../src/ui/PrayerNotificationList';
+import { usePalette } from '../../../src/ui/theme';
+
+const PACKAGE = Constants.expoConfig?.android?.package ?? 'tr.vakit.app';
+
+const EXTRAS: { id: ExtraId; name: string; when: (at: number) => string }[] = [
+  { id: 'sabahDuasi', name: 'Sabah duası', when: (at) => `Her gün ${minutesToHHMM(at)}` },
+  { id: 'cumaMesaji', name: 'Cuma mesajı', when: (at) => `Cuma ${minutesToHHMM(at)}` },
+  { id: 'gununHadisi', name: 'Günün hadisi', when: (at) => `Her gün ${minutesToHHMM(at)}` },
+  { id: 'dinGunleri', name: 'Kandil ve dini günler', when: (at) => `Bir gün önce, ${minutesToHHMM(at)}` }
+];
+
+export default function Bildirimler() {
+  const c = usePalette();
+  const { settings, setSettings, getDay, now, refreshNotifications } = useApp();
+  const [perm, setPerm] = useState<{ notif: boolean; alarm: boolean } | null>(null);
+  const [prayed, setPrayed] = useState(false);
+
+  const check = useCallback(() => {
+    Promise.all([hasNotificationPermission(), hasExactAlarmPermission()]).then(([notif, alarm]) => setPerm({ notif, alarm }));
+  }, []);
+  useFocusEffect(check);
+
+  const aksam = minutesToHHMM(getDay(now.date).times.aksam);
+
+  const fixNotif = async () => {
+    const ok = await requestPermission();
+    if (ok) await refreshNotifications();
+    else showAlert('Bildirim izni kapalı', 'Telefonun Ayarlar › Bildirimler bölümünden Vakit için izni açabilirsin.');
+    check();
+  };
+  const fixAlarm = async () => {
+    await requestExactAlarmPermission();
+    check();
+  };
+  const test = async () => {
+    if (Platform.OS === 'web') return showAlert('Deneme bildirimi', 'Tarayıcı önizlemesinde bildirim gönderilemez; telefonda dene.');
+    if (!perm?.notif) return fixNotif();
+    await sendTestNotification();
+    showAlert('Deneme bildirimi', '5 saniye içinde gelecek. Telefonu kilitleyip bekleyebilirsin.');
+  };
+
+  const Line = ({ ok, text, onFix }: { ok: boolean; text: string; onFix?: () => void }) => (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 32 }}>
+      <Icon name={ok ? 'tik' : 'uyari'} size={18} color={ok ? c.accentText : c.amberText} strokeWidth={2.4} />
+      <Text style={{ flex: 1, fontSize: c.fs(14), color: c.text }}>{text}</Text>
+      {onFix && (
+        <Pressable onPress={onFix} accessibilityRole="button" accessibilityLabel={`${text}: düzelt`} hitSlop={8}>
+          <Text style={{ fontSize: c.fs(14), fontWeight: '600', color: c.accentText }}>Düzelt</Text>
+        </Pressable>
+      )}
+    </View>
+  );
+
+  return (
+    <Page title="Bildirimler">
+      <View>
+        <Text style={sectionTitle(c)}>Bildirim böyle görünür</Text>
+        <Card padded style={{ borderRadius: 18 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <Svg width={20} height={20} viewBox="0 0 32 32" fill="none">
+              <Rect width={32} height={32} rx={9} fill={c.accent} />
+              <Path d="M10 24V15a6 6 0 0 1 12 0v9" stroke="#FFFFFF" strokeWidth={2.4} strokeLinecap="round" />
+              <Path d="M16 9V6" stroke={c.amber} strokeWidth={2.4} strokeLinecap="round" />
+            </Svg>
+            <Text style={{ fontSize: 12, fontWeight: '600', color: c.muted, letterSpacing: 0.3 }}>VAKİT</Text>
+            <Text style={{ fontSize: 12, color: c.muted }}>· şimdi</Text>
+          </View>
+          <Text style={{ marginTop: 6, fontSize: c.fs(16), fontWeight: '700', color: c.text }}>Akşam ezanı · {aksam}</Text>
+          <Text style={{ marginTop: 2, fontSize: c.fs(14), color: c.muted }}>Akşam namazının vakti girdi.</Text>
+          <View style={{ marginTop: 10, flexDirection: 'row', gap: 8 }}>
+            <Pressable
+              onPress={() => setPrayed((p) => !p)}
+              accessibilityRole="button"
+              accessibilityState={{ selected: prayed }}
+              style={{ flex: 1, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: prayed ? c.soft : c.accent, borderWidth: prayed ? 2 : 0, borderColor: c.accentText }}
+            >
+              <Text style={{ fontSize: c.fs(14), fontWeight: '600', color: prayed ? c.accentText : c.onAccent }}>{prayed ? 'Takibe işlendi' : 'Kıldım'}</Text>
+            </Pressable>
+            <View style={{ flex: 1, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: c.dark ? c.border : '#D5D9D3' }}>
+              <Text style={{ fontSize: c.fs(14), fontWeight: '600', color: c.text }}>15 dk sonra</Text>
+            </View>
+          </View>
+        </Card>
+        <Text style={{ marginTop: 6, marginHorizontal: 4, fontSize: c.fs(12), color: c.muted }}>"Kıldım"a basınca namaz uygulamayı açmadan takibe işlenir.</Text>
+      </View>
+
+      <Pressable
+        onPress={() => router.push('/daha-fazla/vakit-bildirimleri')}
+        accessibilityRole="button"
+        style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 16, backgroundColor: c.surface, borderWidth: 1, borderColor: c.border }}
+      >
+        <View style={{ flex: 1 }}>
+          <Text style={{ fontSize: c.fs(16), fontWeight: '600', color: c.text }}>Namaz vakitleri</Text>
+          <Text style={{ fontSize: c.fs(13), color: c.muted }}>{summarizePrayers(settings)}</Text>
+        </View>
+        <Icon name="ileri" size={20} color={c.muted} strokeWidth={2} />
+      </Pressable>
+
+      <View>
+        <Text style={{ marginLeft: 4, marginBottom: 8, fontSize: c.fs(16), fontWeight: '700', color: c.text }}>Diğer bildirimler</Text>
+        <Card>
+          {EXTRAS.map((x, i) => (
+            <ToggleRow
+              key={x.id}
+              title={x.name}
+              detail={x.when(settings.extras[x.id].at)}
+              value={settings.extras[x.id].on}
+              onChange={(on) => setSettings({ ...settings, extras: { ...settings.extras, [x.id]: { ...settings.extras[x.id], on } } })}
+              last={i === EXTRAS.length - 1}
+            />
+          ))}
+        </Card>
+        <Text style={{ marginTop: 6, marginHorizontal: 4, fontSize: c.fs(12), lineHeight: c.fs(18), color: c.muted }}>
+          Namaz vakitleri dışında günde en fazla 2 hatırlatma gelir. Sahur ve iftar ayarları İmsakiye ekranında.
+        </Text>
+      </View>
+
+      <Card padded>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 6 }}>
+          <Text style={{ fontSize: c.fs(16), fontWeight: '700', color: c.text }}>Tam vaktinde gelsin</Text>
+          <Chip label="Deneme gönder" onPress={test} />
+        </View>
+        {Platform.OS === 'web' ? (
+          <Text style={{ fontSize: c.fs(14), color: c.muted }}>Bu bölüm telefonda çalışır.</Text>
+        ) : perm ? (
+          <>
+            <Line ok={perm.notif} text={perm.notif ? 'Bildirim izni açık' : 'Bildirim izni kapalı'} onFix={perm.notif ? undefined : fixNotif} />
+            {Platform.OS === 'android' && <Line ok={perm.alarm} text={perm.alarm ? 'Alarm izni açık' : 'Alarm izni kapalı: ezan gecikebilir'} onFix={perm.alarm ? undefined : fixAlarm} />}
+            {Platform.OS === 'android' && <Line ok={false} text="Pil tasarrufu ezanı geciktirebilir" onFix={() => openAppSettings(PACKAGE)} />}
+          </>
+        ) : null}
+      </Card>
+    </Page>
+  );
+}
