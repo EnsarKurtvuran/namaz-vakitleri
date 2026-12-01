@@ -6,7 +6,9 @@ Namaz vakitleri, toplu hatim ve manevi takip uygulaması. iPhone ve Android içi
 
 ## Şu an neler hazır
 
-Kod Expo 58 ile derleniyor (`tsc` hatasız, Android ve web paketleri oluşuyor) ve 18 çekirdek test geçiyor.
+Kod Expo 58 ile derleniyor (`tsc` hatasız, Android ve web paketleri oluşuyor) ve 22 çekirdek test geçiyor.
+
+Ağaç, temalar ve Plus planı: [`docs/plan-agac-temalar-plus.md`](docs/plan-agac-temalar-plus.md). Planın Sürüm 1 maddeleri koda işlendi (aşağıda).
 
 **Çekirdek (test edildi):** `src/core/`
 - `prayerCalc.ts`: internetsiz yedek vakit hesabı. 12 ilçe-günde Diyanet vakitleriyle karşılaştırıldı; 72 vakitten 47'si dakikası dakikasına aynı, en büyük fark 2 dakika.
@@ -14,7 +16,9 @@ Kod Expo 58 ile derleniyor (`tsc` hatasız, Android ve web paketleri oluşuyor) 
 - `scheduler.ts`: bildirim planı (namaz vakitleri, vakitten önce hatırlatma, sabah duası, Cuma mesajı, günün hadisi, kandiller, Ramazan'da sahur alarmı ve iftar bildirimi). iPhone'un 64 bildirim sınırına uyar; namaz dışı hatırlatma günde en çok 2.
 - `tracking.ts`: namaz ve kaza takibi, kaza tahmini.
 - `backup.ts`: "Yedeğimi kaydet" ve "Yedekten geri yükle"; bozuk ya da yabancı dosyaları reddeder.
-- `themes.ts`: 10 tema ve kilit kuralları.
+- `themes.ts`: 10 tema: 3 tema baştan açık, 7 tema yolculukla açılır (7 gün, kandil, Ramazan, 3 davet, Genç ağaç, 30 gün, Kurucu).
+- `tree.ts`: Ağacım'ın 7 aşaması (0 / 15 / 60 / 150 / 300 / 480 / 700 yaprak) ve günlük yaprak kuralları: namaz, okuma, zikir; her biri günde en fazla 5. Yaprak yalnızca o günün işaretleriyle gelir, ağaç hiç küçülmez.
+- `scene.ts`: Ağacım sahnesi. Gökyüzü o günün gerçek vakitlerine göre (şafak, gündüz, ikindi, gün batımı, gece), ağaç gerçek mevsime göre değişir; kandil gecesi kandiller, Ramazan'da mahya, bayramda süs.
 - `calendar.ts`: 2026–27 dini günler, Hicri tarih, Ramazan aralığı.
 - `qibla.ts`: kıble açısı, Mekke'ye uzaklık, yön adı.
 - `zikir.ts`: zikirmatik sayacı, tur, günlük toplam.
@@ -27,7 +31,7 @@ Kod Expo 58 ile derleniyor (`tsc` hatasız, Android ve web paketleri oluşuyor) 
 - Kıble: pusula (Kâbe tepeye gelince titreşir), açı ve uzaklık; pusulası olmayan cihazda açı yazıyla.
 - İmsakiye: Ramazan'a geri sayım, sahur alarmı ve iftar bildirimi anahtarları, 29 günlük tablo, PDF paylaşma.
 - Vakit takvimi: aylık (kandiller işaretli) ve yıllık; PDF olarak paylaşma ve yazdırma.
-- Gelişim: bugünün namazları, bu hafta, kaza takibi ve hesaplayıcı.
+- Gelişim: Ağacım (sahne, aşama, sıradaki aşamaya kalan yaprak, bugünün yaprakları), bugünün namazları, bu hafta, kaza takibi ve hesaplayıcı. Okuma yaprağı Kur'an ve dualar bölümü gelince bağlanacak (`earnLeaf('okuma')`).
 - Daha fazla: yazı boyutu, görünüm, temalar (kilitli olanlar dahil), Bildirimler (önizleme, namaz vakitleri, diğer bildirimler, izin kontrolü, deneme bildirimi), konum, vakit takvimi, yedek.
 - Kur'an ve Hatim: yer tutucu.
 

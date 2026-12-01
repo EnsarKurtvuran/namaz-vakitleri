@@ -13,6 +13,8 @@ const th = require('../build/core/themes');
 const qb = require('../build/core/qibla');
 const zk = require('../build/core/zikir');
 const tk = require('../build/core/takvim');
+const tree = require('../build/core/tree');
+const sc = require('../build/core/scene');
 const refs = require('./refs');
 
 const IDS = ['imsak', 'gunes', 'ogle', 'ikindi', 'aksam', 'yatsi'];
@@ -175,11 +177,15 @@ test('yedek: bozuk ve yabancı dosyalar reddedilir, kötü kayıtlar ayıklanır
   assert.equal(r.data.settings.remindBeforeMin, 0);
 });
 
-test('tema kilitleri', () => {
-  const base = { today: '2026-12-01', joinedOn: '2026-12-01', invites: 0, activeDays: 1, treeStage: 'fidan', alreadyUnlocked: [] };
+test('tema kilitleri: 3 açık, 7 yolculuk teması', () => {
+  const base = { today: '2026-12-01', joinedOn: '2026-12-01', invites: 0, activeDays: 1, treeStage: 'tohum', alreadyUnlocked: [] };
   const byId = (id) => th.THEMES.find((t) => t.id === id);
   assert.equal(th.THEMES.length, 10);
+  assert.deepEqual(th.THEMES.filter((t) => th.isUnlocked(t, { ...base, joinedOn: '2027-03-01', today: '2027-03-01' }) && t.unlock.type === 'acik').map((t) => t.id), ['zumrut', 'lacivert', 'bordo']);
   assert.ok(th.isUnlocked(byId('zumrut'), base));
+  assert.ok(!th.isUnlocked(byId('zeytin'), base));
+  assert.ok(!th.isUnlocked(byId('zeytin'), { ...base, activeDays: 6 }));
+  assert.ok(th.isUnlocked(byId('zeytin'), { ...base, activeDays: 7 }));
   assert.ok(!th.isUnlocked(byId('kandil'), base));
   assert.ok(th.isUnlocked(byId('kandil'), { ...base, today: '2026-12-10' }));
   assert.ok(!th.isUnlocked(byId('kandil'), { ...base, today: '2027-01-10', joinedOn: '2027-01-05' }));
@@ -187,10 +193,99 @@ test('tema kilitleri', () => {
   assert.ok(!th.isUnlocked(byId('ebru'), { ...base, joinedOn: '2027-02-09', today: '2027-02-09' }));
   assert.ok(th.isUnlocked(byId('firuze'), { ...base, invites: 3 }));
   assert.ok(th.isUnlocked(byId('seher'), { ...base, activeDays: 30 }));
-  assert.ok(th.isUnlocked(byId('lale'), { ...base, treeStage: th.treeStage(60) }));
+  assert.ok(!th.isUnlocked(byId('lale'), { ...base, treeStage: th.treeStage(149) }));
+  assert.ok(th.isUnlocked(byId('lale'), { ...base, treeStage: th.treeStage(150) }));
+  assert.ok(th.isUnlocked(byId('lale'), { ...base, treeStage: 'asirlik' }));
   assert.ok(th.isUnlocked(byId('hurma'), { ...base, today: '2027-02-08' }));
   assert.ok(th.isUnlocked(byId('seher'), { ...base, alreadyUnlocked: ['seher'] }));
   assert.deepEqual(th.newlyUnlocked({ ...base, joinedOn: '2027-03-01', today: '2027-03-01' }).map((t) => t.id), ['hurma']);
+});
+
+test('ağaç: 7 aşama ve eşikler', () => {
+  assert.equal(tree.TREE_STAGES.length, 7);
+  assert.deepEqual(tree.TREE_STAGES.map((s) => s.min), [0, 15, 60, 150, 300, 480, 700]);
+  assert.equal(tree.treeStage(0), 'tohum');
+  assert.equal(tree.treeStage(14), 'tohum');
+  assert.equal(tree.treeStage(15), 'filiz');
+  assert.equal(tree.treeStage(299), 'genc');
+  assert.equal(tree.treeStage(700), 'asirlik');
+  assert.equal(tree.treeStage(5000), 'asirlik');
+  const p = tree.treeProgress(100);
+  assert.equal(p.stage.id, 'fidan');
+  assert.equal(p.next.id, 'genc');
+  assert.equal(p.toNext, 50);
+  assert.ok(Math.abs(p.ratio - 40 / 90) < 1e-9);
+  const top = tree.treeProgress(720);
+  assert.equal(top.next, null);
+  assert.equal(top.ratio, 1);
+  // En hızlı tempo: 22 Ocak'ta başlayan, her gün 15 yaprakla Asırlık ağaca 9 Mart'ta (bayramın 1. günü) ulaşır
+  const days = Math.ceil(700 / tree.DAILY_LEAF_MAX);
+  assert.equal(time.addDays('2027-01-22', days - 1), '2027-03-09');
+});
+
+test('yapraklar: alan başına günde en fazla 5, aynı gün geri alınır, biten gün kalıcı', () => {
+  const R = tree.leafReducer;
+  let s = R(tree.EMPTY_LEAVES, { type: 'namaz', today: '2027-01-10', count: 2 });
+  assert.equal(tree.totalLeaves(s), 2);
+  s = R(s, { type: 'kaza', today: '2027-01-10' });
+  s = R(s, { type: 'kaza', today: '2027-01-10' });
+  s = R(s, { type: 'namaz', today: '2027-01-10', count: 5 });
+  assert.equal(tree.dayLeaves(s).namaz, 5); // 5 vakit + 2 kaza, sınır 5
+  s = R(s, { type: 'zikir', today: '2027-01-10' });
+  s = R(s, { type: 'zikir', today: '2027-01-10' });
+  assert.equal(tree.dayLeaves(s).zikir, 5);
+  s = R(s, { type: 'okuma', today: '2027-01-10' });
+  assert.equal(tree.totalLeaves(s), 15);
+  assert.equal(tree.todayLeaves(s, '2027-01-10').total, 15);
+  assert.equal(tree.todayLeaves(s, '2027-01-11').total, 0);
+  // Aynı gün geri alınan "Kıldım" yaprağı geri alır (kaza ile hâlâ sınırda kalabilir)
+  s = R(s, { type: 'namaz', today: '2027-01-10', count: 2 });
+  assert.equal(tree.dayLeaves(s).namaz, 4);
+  assert.equal(tree.totalLeaves(s), 14);
+  // Yeni gün: önceki gün bankaya yazılır, bugün sıfırdan başlar
+  s = R(s, { type: 'namaz', today: '2027-01-11', count: 1 });
+  assert.equal(s.banked, 14);
+  assert.equal(s.day, '2027-01-11');
+  assert.equal(tree.totalLeaves(s), 15);
+  // Ara verilen günler cezasız: yaprak azalmaz
+  s = R(s, { type: 'namaz', today: '2027-01-20', count: 0 });
+  assert.equal(tree.totalLeaves(s), 15);
+});
+
+test('yapraklar: kayıttan yükleme, eski sürümden taşıma, yedekten geri yükleme', () => {
+  const R = tree.leafReducer;
+  assert.equal(tree.totalLeaves(R(tree.EMPTY_LEAVES, { type: 'yukle', state: null, legacy: 42 })), 42);
+  assert.equal(tree.totalLeaves(R(tree.EMPTY_LEAVES, { type: 'yukle', state: 'bozuk' })), 0);
+  const bad = R(tree.EMPTY_LEAVES, { type: 'yukle', state: { version: 1, banked: -5, day: 'dün', namaz: 99, kaza: 'x', okuma: 1, zikir: 0 } });
+  assert.deepEqual(bad, { version: 1, banked: 0, day: null, namaz: 5, kaza: 0, okuma: 1, zikir: 0 });
+  const g = R(tree.EMPTY_LEAVES, { type: 'geriYukle', leaves: 320, today: '2027-02-01', namazToday: 3 });
+  assert.equal(tree.totalLeaves(g), 320);
+  assert.equal(tree.treeStage(tree.totalLeaves(g)), 'olgun');
+});
+
+test('sahne: gökyüzü vakitle, ağaç mevsimle değişir; kandil ve Ramazan', () => {
+  const t = { imsak: 400, gunes: 480, ogle: 760, ikindi: 900, aksam: 1040, yatsi: 1120 };
+  assert.equal(sc.skyPhase(t, 100), 'gece');
+  assert.equal(sc.skyPhase(t, 400), 'safak');
+  assert.equal(sc.skyPhase(t, 480), 'gunduz');
+  assert.equal(sc.skyPhase(t, 800), 'gunduz');
+  assert.equal(sc.skyPhase(t, 950), 'ikindi');
+  assert.equal(sc.skyPhase(t, 1100), 'aksam');
+  assert.equal(sc.skyPhase(t, 1120), 'gece');
+  assert.equal(sc.season('2027-01-15'), 'kis');
+  assert.equal(sc.season('2027-04-01'), 'ilkbahar');
+  assert.equal(sc.season('2027-07-01'), 'yaz');
+  assert.equal(sc.season('2026-12-01'), 'kis');
+  assert.equal(sc.season('2026-10-01'), 'sonbahar');
+  // Regaip Kandili 10 Aralık akşamı başlar, 11 Aralık imsakta biter
+  assert.ok(!sc.sceneFor('2026-12-10', 900, t).kandil);
+  assert.ok(sc.sceneFor('2026-12-10', 1100, t).kandil);
+  assert.ok(sc.sceneFor('2026-12-11', 300, t).kandil);
+  assert.ok(!sc.sceneFor('2026-12-11', 500, t).kandil);
+  assert.ok(sc.sceneFor('2027-02-20', 600, t).ramazan);
+  assert.ok(!sc.sceneFor('2027-03-09', 600, t).ramazan);
+  assert.ok(sc.sceneFor('2027-03-09', 600, t).bayram);
+  assert.deepEqual(['tohum', 'fidan', 'genc', 'asirlik'].map(sc.birdCount), [0, 0, 1, 4]);
 });
 
 test('kıble: yön, uzaklık, açı farkı', () => {

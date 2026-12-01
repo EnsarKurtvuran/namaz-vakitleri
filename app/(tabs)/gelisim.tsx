@@ -1,16 +1,19 @@
 /**
- * Gelişim: bugünün namazları, bu hafta ve kaza takibi.
- * (Ağacım, şükür günlüğü ve güzel davranış hedefi sonraki adımlarda.)
+ * Gelişim: Ağacım (7 aşama, vakte göre sahne), bugünün namazları, bu hafta ve kaza takibi.
+ * (Şükür günlüğü ve güzel davranış hedefi sonraki adımlarda.)
  */
 import { useState } from 'react';
 import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { hasEntered, NAMAZ_IDS, NAMAZ_NAMES, NamazId, PrayerId } from '../../src/core/prayer';
+import { sceneFor } from '../../src/core/scene';
 import { estimateKaza, KAZA_IDS, kazaTotal, prayedCount, weekSummary } from '../../src/core/tracking';
+import { DAILY_LEAF_MAX, LEAF_CAP, todayLeaves, treeProgress } from '../../src/core/tree';
 import { GUNLER, dayOfWeek } from '../../src/core/time';
 import { useApp } from '../../src/state/AppState';
 import { showAlert } from '../../src/ui/alert';
 import { usePalette } from '../../src/ui/theme';
+import { TreeScene } from '../../src/ui/TreeScene';
 
 const NAMAZ_TO_PRAYER: Record<NamazId, PrayerId> = { sabah: 'imsak', ogle: 'ogle', ikindi: 'ikindi', aksam: 'aksam', yatsi: 'yatsi' };
 const KAZA_NAMES: Record<string, string> = { ...NAMAZ_NAMES, vitir: 'Vitir' };
@@ -18,8 +21,11 @@ const KAZA_NAMES: Record<string, string> = { ...NAMAZ_NAMES, vitir: 'Vitir' };
 export default function Gelisim() {
   const c = usePalette();
   const insets = useSafeAreaInsets();
-  const { now, getDay, tracking, dispatch } = useApp();
+  const { now, getDay, tracking, dispatch, leaves, leafState } = useApp();
   const today = getDay(now.date);
+  const progress = treeProgress(leaves);
+  const scene = sceneFor(now.date, now.minutes, today.times);
+  const todayLeaf = todayLeaves(leafState, now.date);
   const week = weekSummary(tracking, now.date);
   const [years, setYears] = useState('');
 
@@ -39,6 +45,52 @@ export default function Gelisim() {
   return (
     <ScrollView style={{ flex: 1, backgroundColor: c.bg }} contentContainerStyle={{ paddingTop: insets.top + 12, paddingHorizontal: 16, paddingBottom: 24, gap: 12 }}>
       <Text style={{ fontSize: c.fs(26), fontWeight: '700', color: c.text }}>Gelişim</Text>
+
+      <View style={[card, { padding: 0, overflow: 'hidden' }]}>
+        <TreeScene stage={progress.stage.id} scene={scene} />
+        <View style={{ padding: 14, gap: 10 }}>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }}>
+            <Text style={title}>Ağacım · {progress.stage.name}</Text>
+            <Text style={{ fontSize: c.fs(14), color: c.muted }}>{leaves} yaprak</Text>
+          </View>
+          <View
+            accessible
+            accessibilityRole="progressbar"
+            accessibilityValue={{ min: 0, max: 100, now: Math.round(progress.ratio * 100) }}
+            style={{ height: 8, borderRadius: 4, backgroundColor: c.divider, overflow: 'hidden' }}
+          >
+            <View style={{ width: `${Math.round(progress.ratio * 100)}%`, height: '100%', backgroundColor: c.accentText }} />
+          </View>
+          <Text style={{ fontSize: c.fs(14), color: c.muted }}>
+            {progress.next ? `${progress.next.name} aşamasına ${progress.toNext} yaprak kaldı` : 'Ağacın asırlık oldu. Yaprak toplamaya devam edebilirsin.'}
+          </Text>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 4 }}>
+            <Text style={{ fontSize: c.fs(15), fontWeight: '600', color: c.text }}>Bugün</Text>
+            <Text style={{ fontSize: c.fs(14), color: c.muted }}>
+              {todayLeaf.total} / {DAILY_LEAF_MAX} yaprak
+            </Text>
+          </View>
+          <View style={{ flexDirection: 'row', gap: 6 }}>
+            {(
+              [
+                ['Namaz', todayLeaf.namaz],
+                ['Okuma', todayLeaf.okuma],
+                ['Zikir', todayLeaf.zikir]
+              ] as [string, number][]
+            ).map(([name, n]) => (
+              <View key={name} accessible accessibilityLabel={`${name}: ${n} / ${LEAF_CAP} yaprak`} style={{ flex: 1, paddingVertical: 8, borderRadius: 12, alignItems: 'center', backgroundColor: n >= LEAF_CAP ? c.soft : c.bg, borderWidth: 1, borderColor: c.border }}>
+                <Text style={{ fontSize: c.fs(13), color: c.muted }}>{name}</Text>
+                <Text style={{ fontSize: c.fs(16), fontWeight: '700', color: n >= LEAF_CAP ? c.accentText : c.text }}>
+                  {n} / {LEAF_CAP}
+                </Text>
+              </View>
+            ))}
+          </View>
+          <Text style={{ fontSize: c.fs(13), lineHeight: c.fs(19), color: c.muted }}>
+            Her "Kıldım" ve kılınan kaza 1 yaprak, zikirmatik'te biten bir tur 5 yaprak verir. Okuma yaprakları Kur'an ve dualar bölümü açılınca gelecek. Ağacın hiç solmaz; ara verdiğin gün cezasız geçer.
+          </Text>
+        </View>
+      </View>
 
       <View style={card}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>

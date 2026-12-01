@@ -13,7 +13,7 @@ import { usePalette } from '../../../src/ui/theme';
 
 export default function Zikirmatik() {
   const c = usePalette();
-  const { now } = useApp();
+  const { now, earnLeaf } = useApp();
   const { width, height } = useWindowDimensions();
   const loaded = useRef(false);
   const last = useRef<ZikirState | null>(null);
@@ -22,8 +22,10 @@ export default function Zikirmatik() {
 
   const tap = () => {
     const action: ZikirAction = { type: 'tap', date: now.date };
-    if (completedRound(state, zikirReducer(state, action))) successHaptic();
-    else tapHaptic();
+    if (completedRound(state, zikirReducer(state, action))) {
+      successHaptic();
+      earnLeaf('zikir'); // Ağacım: tamamlanan tur zikir yaprağı verir
+    } else tapHaptic();
     dispatch(action);
   };
 

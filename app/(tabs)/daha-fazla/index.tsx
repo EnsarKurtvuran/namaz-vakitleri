@@ -43,12 +43,12 @@ export default function DahaFazla() {
     joinedOn: prefs.joinedOn ?? now.date,
     invites: prefs.invites,
     activeDays: prefs.activeDays.length,
-    treeStage: treeStage(prefs.leaves),
+    treeStage: treeStage(app.leaves),
     alreadyUnlocked: prefs.unlockedThemes
   };
 
   const onSave = async () => {
-    const ok = await saveBackup({ tracking: app.tracking, settings: app.settings, themeId: prefs.themeId, unlockedThemes: prefs.unlockedThemes });
+    const ok = await saveBackup({ tracking: app.tracking, settings: app.settings, themeId: prefs.themeId, unlockedThemes: prefs.unlockedThemes, tree: { leaves: app.leaves } });
     if (!ok) showAlert('Yedek', 'Bu telefonda paylaşım açılamadı.');
   };
 

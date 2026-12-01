@@ -10,7 +10,8 @@ export const KEYS = {
   prefs: 'vakit.prefs.v1',
   diyanetCache: 'vakit.diyanet.v1',
   pendingActions: 'vakit.pending.v1',
-  zikir: 'vakit.zikir.v1'
+  zikir: 'vakit.zikir.v1',
+  leaves: 'vakit.leaves.v1'
 } as const;
 
 export async function loadJson<T>(key: string, fallback: T): Promise<T> {
