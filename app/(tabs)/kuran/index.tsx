@@ -91,7 +91,7 @@ export default function Kuran() {
       )}
 
       {!q && hatim && (
-        <Pressable onPress={() => (benimCuz ? router.push({ pathname: '/kuran/oku', params: { cuz: String(benimCuz), hatim: hatim.id } }) : router.push('/hatim'))} accessibilityRole="button" style={{ backgroundColor: c.surface, borderRadius: 16, borderWidth: 1, borderColor: c.border, padding: 14, gap: 6 }}>
+        <Pressable onPress={() => (benimCuz ? router.push({ pathname: '/oku', params: { cuz: String(benimCuz), hatim: hatim.id } }) : router.push('/hatim'))} accessibilityRole="button" style={{ backgroundColor: c.surface, borderRadius: 16, borderWidth: 1, borderColor: c.border, padding: 14, gap: 6 }}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
             <Text style={{ fontSize: c.fs(13), fontWeight: '600', color: c.muted }}>Toplu hatim</Text>
             {benimCuz && <Text style={{ fontSize: c.fs(13), fontWeight: '700', color: c.accentText }}>Senin cüzün: {benimCuz}</Text>}
@@ -146,7 +146,7 @@ export default function Kuran() {
         if (item.tur === 'sure') {
           const s = item.sure;
           return (
-            <Pressable onPress={() => router.push({ pathname: '/kuran/oku', params: { sure: String(s.n) } })} accessibilityRole="button" accessibilityLabel={`${s.n}. ${s.ad} suresi, ${s.yer}, ${s.ayet} ayet`} style={[kutu, { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 60, paddingHorizontal: 14 }]}>
+            <Pressable onPress={() => router.push({ pathname: '/oku', params: { sure: String(s.n) } })} accessibilityRole="button" accessibilityLabel={`${s.n}. ${s.ad} suresi, ${s.yer}, ${s.ayet} ayet`} style={[kutu, { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 60, paddingHorizontal: 14 }]}>
               <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: c.soft, alignItems: 'center', justifyContent: 'center' }}>
                 <Text style={{ fontSize: 13, fontWeight: '700', color: c.accentText }}>{s.n}</Text>
               </View>
@@ -166,7 +166,7 @@ export default function Kuran() {
           const a = cuzAraligi(item.n);
           const sy = cuzSayfalari(item.n);
           return (
-            <Pressable onPress={() => router.push({ pathname: '/kuran/oku', params: { cuz: String(item.n) } })} accessibilityRole="button" style={[kutu, { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 60, paddingHorizontal: 14 }]}>
+            <Pressable onPress={() => router.push({ pathname: '/oku', params: { cuz: String(item.n) } })} accessibilityRole="button" style={[kutu, { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 60, paddingHorizontal: 14 }]}>
               <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: c.soft, alignItems: 'center', justifyContent: 'center' }}>
                 <Text style={{ fontSize: 13, fontWeight: '700', color: c.accentText }}>{item.n}</Text>
               </View>

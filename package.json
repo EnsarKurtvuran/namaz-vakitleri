@@ -10,7 +10,10 @@
     "build:core": "tsc -p tsconfig.core.json",
     "test:core": "npm run build:core && node --test tests/core.test.js tests/icerik.test.js",
     "typecheck": "tsc --noEmit",
-    "web": "expo start --web"
+    "web": "expo start --web",
+    "sunucu:esitle": "node scripts/sunucu-esitle.js",
+    "typecheck:server": "tsc -p server/tsconfig.json",
+    "test:server": "tsc -p server/tsconfig.json --noEmit false --outDir build/server --module ESNext && node server/test/sunucu-test.mjs"
   },
   "dependencies": {
     "@expo-google-fonts/amiri": "0.4.1",

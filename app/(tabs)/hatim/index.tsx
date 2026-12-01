@@ -161,7 +161,7 @@ export default function HatimSayfasi() {
 
         {okudugum && (
           <Pressable
-            onPress={() => router.push({ pathname: '/kuran/oku', params: { cuz: String(okudugum), hatim: h.id } })}
+            onPress={() => router.push({ pathname: '/oku', params: { cuz: String(okudugum), hatim: h.id } })}
             accessibilityRole="button"
             style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: 18, backgroundColor: c.accent }}
           >
@@ -329,7 +329,7 @@ function CuzPenceresi({ h, n, uye, yonetici, kapat }: { h: Hatim; n: number | nu
                 label="Okumaya başla"
                 onPress={() => {
                   kapat();
-                  router.push({ pathname: '/kuran/oku', params: { cuz: String(n), hatim: h.id } });
+                  router.push({ pathname: '/oku', params: { cuz: String(n), hatim: h.id } });
                 }}
               />
             )}

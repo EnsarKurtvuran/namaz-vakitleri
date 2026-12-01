@@ -136,3 +136,11 @@ test('Ağacım: görevler, yapraklar, kuşlar, mevsim', () => {
   assert.ok(!ag.kandilGecesi('2026-12-11'));
   assert.deepEqual(ag.agacDuzelt({ gunler: { '2026-12-01': ['zikir33', 'yok'], bozuk: ['x'] } }).gunler, { '2026-12-01': ['zikir33'] });
 });
+
+test('sunucudaki hatim kuralları uygulamadakiyle aynı', () => {
+  const fs = require('fs');
+  const path = require('path');
+  const { beklenen } = require('../scripts/sunucu-esitle.js');
+  const sunucu = fs.readFileSync(path.join(__dirname, '../server/lib/hatim.ts'), 'utf8');
+  assert.equal(sunucu, beklenen, 'server/lib/hatim.ts eski: npm run sunucu:esitle');
+});

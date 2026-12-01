@@ -10,7 +10,8 @@ import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { hasEntered, NAMAZ_IDS, NAMAZ_NAMES, NamazId, PrayerId } from '../../src/core/prayer';
 import { estimateKaza, KAZA_IDS, kazaTotal, prayedCount, weekSummary } from '../../src/core/tracking';
-import { GUNLER, dayOfWeek } from '../../src/core/time';
+import { GUN_KISA } from '../../src/core/takvim';
+import { dayOfWeek } from '../../src/core/time';
 import { useApp } from '../../src/state/AppState';
 import { showAlert } from '../../src/ui/alert';
 import { gorevTamamla } from '../../src/state/kayitlar';
@@ -91,7 +92,7 @@ export default function Gelisim() {
           {week.map((d) => (
             <View key={d.date} style={{ flex: 1, alignItems: 'center', gap: 4 }}>
               <View style={{ width: '70%', height: 8 + d.count * 10, borderRadius: 6, backgroundColor: d.count ? c.accentText : c.divider }} />
-              <Text style={{ fontSize: 12, color: c.muted }}>{GUNLER[dayOfWeek(d.date)].slice(0, 3)}</Text>
+              <Text style={{ fontSize: 12, color: c.muted }}>{GUN_KISA[dayOfWeek(d.date)]}</Text>
             </View>
           ))}
         </View>

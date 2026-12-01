@@ -1,52 +1,39 @@
-# Vakit — uygulama kodu
+# Vakit — namaz vakitleri, Kur'an ve toplu hatim
 
-Namaz vakitleri, toplu hatim ve manevi takip uygulaması. iPhone ve Android için tek kod (Expo SDK 58 / React Native 0.88).
+iPhone ve Android için tek kod (Expo SDK 58 / React Native 0.88). İlk sürüm tamamen ücretsiz; hesap yok, kayıtlar telefonda kalır.
 
 "Vakit" çalışma adıdır. Kalıcı ad seçilince `app.json` içindeki `name`, `slug`, `bundleIdentifier` ve `package` değiştirilecek (şu an `tr.vakit.app`).
 
-## Şu an neler hazır
+## Neler hazır
 
-Kod Expo 58 ile derleniyor (`tsc` hatasız, Android ve web paketleri oluşuyor) ve 18 çekirdek test geçiyor.
+| Bölüm | İçinde |
+| --- | --- |
+| Açılış | Konum izni ya da listeden il seçimi (81 il), hangi vakitte hangi sesle bildirim, bildirim ve Android alarm izni |
+| Bugün | Sıradaki vakit, kıldım işaretli vakit kutucukları, günün içerikleri (hikâyeler), 8 kısayol |
+| Zikirmatik | 5 zikir, sayaç, tur, günlük toplam, titreşim |
+| Kıble | Pusula, açı ve Mekke'ye uzaklık |
+| İmsakiye | Ramazan'a geri sayım, sahur alarmı, iftar bildirimi, 29 günlük tablo, PDF |
+| Vakit takvimi | Aylık ve yıllık; PDF olarak paylaşma ve yazdırma |
+| Kur'an | Sure, cüz ve yer imleri listeleri; arama (sure adı, `2:255`, `yasin 12`, Arapça kelime); ayet ayet okuma, üç yazı boyu, kaldığın yer |
+| Dualar ve sureler | Satır satır Arapça, okunuş ve Türkçe anlam (üçü ayrı açılıp kapanır); okuma listem, okudum, ezber; konulara göre |
+| Mesaj görselleri | Günün ayeti, hadisi, sözü, Cuma ve kandil mesajı; 4 renk; 9:16 görsel olarak paylaşma ya da galeriye kaydetme; Kur'an'dan bir ayeti paylaşma |
+| Hatim | 30 cüz; cüz alma, okundu, bırakma; telefonu olmayan biri adına cüz verme; listeyi WhatsApp'ta paylaşma; davet bağlantısıyla katılma (sunucu kurulunca) |
+| Gelişim | Ağacım (günlük 3 görev, yapraklar, kuşlar, mevsim ve kandil gecesi), namaz ve kaza takibi |
+| Daha fazla | Yazı boyutu, görünüm, 10 tema, bildirim ayarları, konum, yedek, Kurucu rozeti |
 
-**Çekirdek (test edildi):** `src/core/`
-- `prayerCalc.ts`: internetsiz yedek vakit hesabı. 12 ilçe-günde Diyanet vakitleriyle karşılaştırıldı; 72 vakitten 47'si dakikası dakikasına aynı, en büyük fark 2 dakika.
-- `prayer.ts`: sıradaki vakit, kalan süre, ilerleme.
-- `scheduler.ts`: bildirim planı (namaz vakitleri, vakitten önce hatırlatma, sabah duası, Cuma mesajı, günün hadisi, kandiller, Ramazan'da sahur alarmı ve iftar bildirimi). iPhone'un 64 bildirim sınırına uyar; namaz dışı hatırlatma günde en çok 2.
-- `tracking.ts`: namaz ve kaza takibi, kaza tahmini.
-- `backup.ts`: "Yedeğimi kaydet" ve "Yedekten geri yükle"; bozuk ya da yabancı dosyaları reddeder.
-- `themes.ts`: 10 tema ve kilit kuralları.
-- `calendar.ts`: 2026–27 dini günler, Hicri tarih, Ramazan aralığı.
-- `qibla.ts`: kıble açısı, Mekke'ye uzaklık, yön adı.
-- `zikir.ts`: zikirmatik sayacı, tur, günlük toplam.
-- `takvim.ts`: aylık/yıllık vakit takvimi, imsakiye, PDF için HTML.
+Ağacım görevleri, kullanıcı ilgili işi yapınca kendiliğinden işaretlenir (33 zikir, sabah duası, Kur'an'dan bir sayfa, namaz işaretleme, görsel paylaşma…).
 
-**Ekranlar:** `app/`
-- Açılış (ilk açılışta): konum izni ya da listeden il seçimi (81 il), hangi vakitte hangi sesle bildirim, bildirim ve Android alarm izni.
-- Bugün: sıradaki vakit kartı, kıldım işaretlenebilen vakit kutucukları, hikâyeler, 8 kısayol (büyük yazıda 3 sütun).
-- Zikirmatik: 5 zikir, büyük sayaç, tur, günlük toplam, titreşim, Tirmizî hadisi.
-- Kıble: pusula (Kâbe tepeye gelince titreşir), açı ve uzaklık; pusulası olmayan cihazda açı yazıyla.
-- İmsakiye: Ramazan'a geri sayım, sahur alarmı ve iftar bildirimi anahtarları, 29 günlük tablo, PDF paylaşma.
-- Vakit takvimi: aylık (kandiller işaretli) ve yıllık; PDF olarak paylaşma ve yazdırma.
-- Gelişim: bugünün namazları, bu hafta, kaza takibi ve hesaplayıcı.
-- Daha fazla: yazı boyutu, görünüm, temalar (kilitli olanlar dahil), Bildirimler (önizleme, namaz vakitleri, diğer bildirimler, izin kontrolü, deneme bildirimi), konum, vakit takvimi, yedek.
-- Kur'an ve Hatim: yer tutucu.
-
-**Bildirimler:** `src/services/notifications.ts`. Ezan bildiriminde "Kıldım" ve "15 dk sonra" düğmeleri. Uygulama kapalıyken basılan "Kıldım" sıraya yazılır, uygulama açılınca işlenir. Android'de "tam vaktinde alarm" izni Expo 58'in kendi işleviyle istenir.
-
-**Veri:** `src/data/iller.ts`: 81 il ve il merkezi koordinatları (memleketim-tr-cities, MIT Lisansı, © 2026 Oğuz Kaan Atıcı & ATICI Bilişim). İl seçenler için şimdilik il merkezinin vakti hesaplanır.
-
-**Sunucu:** `server/api/vakitler.ts`. Diyanet vakitlerini ilçe ilçe bir kez alıp saklayan küçük fonksiyon. Diyanet'in yol ve alan adları kayıt olunca doğrulanacak.
-
-## Çalıştırmak için
+## Denetimler
 
 ```bash
 npm install
-npm run test:core          # çekirdek testler
-npm run typecheck          # tür denetimi
-npx expo start             # geliştirme
+npm run typecheck      # uygulamanın tür denetimi
+npm run test:core      # 26 çekirdek test (vakit hesabı, bildirim planı, Kur'an, dualar, hatim, Ağacım…)
+npm run test:server    # hatim sunucusu, taklit bir veritabanıyla uçtan uca (14 deneme)
+npx expo start         # geliştirme
 ```
 
-Tarayıcı önizlemesi (bildirim, konum ve pusula hariç her şey çalışır):
+Tarayıcı önizlemesi (bildirim, konum, pusula, PDF ve görsel kaydetme hariç her şey çalışır):
 
 ```bash
 VAKIT_ONIZLEME=1 npx expo export --platform web
@@ -59,16 +46,48 @@ npx eas build --profile test --platform android   # kapalı test için
 npx eas build --profile test --platform ios       # TestFlight için
 ```
 
+## Kur'an metni
+
+`src/data/kuran/metin.json`: Medine Mushafı'na göre Osmanî yazım (Hafs), Tanzil kökenli QUL metni, değiştirilmeden. Üç bağımsız kaynakla harf harf karşılaştırıldı; ayrıntılar ve lisans: [src/data/kuran/KAYNAK.md](src/data/kuran/KAYNAK.md). Arapça yazı tipleri Amiri ve Amiri Quran (SIL Open Font License).
+
+## Sunucu (`server/`)
+
+Vercel'e ayrı bir proje olarak kurulur (kök klasör: `server`).
+
+- `api/hatim.ts`: toplu hatim. Hesap yok; telefon rastgele bir üye numarası üretir, başkalarının numarası gösterilmez. Aynı cüzü iki kişi aynı anda alamaz.
+- `api/davet.ts`: `https://<sunucu>/h/<kod>` davet sayfası (WhatsApp önizlemesi ve "Uygulamada aç").
+- `api/vakitler.ts`: Diyanet vakitlerini ilçe ilçe bir kez alıp saklar (Diyanet kaydı bekleniyor).
+- `lib/hatim.ts`, uygulamadaki `src/core/hatim.ts`'nin kopyasıdır: `npm run sunucu:esitle` ile güncellenir, testler ikisinin aynı olduğunu denetler.
+
+Kurulum adımları:
+
+1. Vercel'de yeni proje, bu depo, kök klasör `server`.
+2. Storage › Marketplace › "Upstash for Redis" ekle (ücretsiz plan yeter). `KV_REST_API_URL` ve `KV_REST_API_TOKEN` kendiliğinden gelir.
+3. Vakitler için Blob deposu ve `DIYANET_KULLANICI`, `DIYANET_SIFRE` (Diyanet kaydından sonra).
+4. Mağaza bağlantıları çıkınca `PLAY_STORE_URL` ve `APP_STORE_URL`.
+5. Sunucunun adresini `app.json` › `extra.hatimSunucu` alanına yaz. Bu alan boşken hatimler yalnızca telefonda tutulur.
+
+## Yayından önce
+
+- [ ] `src/data/dualar.ts` ve `src/data/icerik.ts`: okunuşlar, Türkçe anlamlar, Kur'an dışı duaların Arapçası, hadis metinleri ve kaynak numaraları bir hocanın kontrolünden geçecek (kontrol edilen duada `kontrol: true`).
+- [ ] Kur'an metninin bir hafız tarafından kontrolü; Tanzil kullanım koşullarının yeniden okunması.
+- [ ] Lisanslı meal (Sürüm 2) gelince günün ayetindeki anlamlar onunla değiştirilecek.
+- [ ] Ezan sesi kaydı ve kâri sesi izinleri.
+- [ ] Gizlilik politikası ve KVKK metni.
+
 ## Kapalı testte mutlaka denenecekler
+
 - Ezan bildirimi Samsung, Xiaomi, Oppo ve Huawei telefonlarda dakikasında geliyor mu (özellikle telefon bir süre kullanılmadıysa).
 - Uygulama kapalıyken bildirimdeki "Kıldım" takibe işleniyor mu.
-- Kıble pusulası farklı telefonlarda doğru yönü gösteriyor mu (bilinen bir caminin kıblesiyle karşılaştır).
+- Kıble pusulası farklı telefonlarda doğru yönü gösteriyor mu.
+- Kur'an'da Arapça yazı (harekeler, durak işaretleri) farklı telefonlarda düzgün görünüyor mu.
+- Mesaj görseli WhatsApp durumunda net görünüyor mu; galeriye kaydediliyor mu.
 - İmsakiye ve takvim PDF'i WhatsApp'ta düzgün açılıyor mu.
 - En küçük ekranda ve telefonun en büyük yazı boyutunda ekranlar bozuluyor mu.
 - Yedeği kaydedip başka telefona yükleme.
 
 ## Sıradaki adımlar
-1. Diyanet vakit servisine kullanıcı adı başvurusu ve sunucunun kurulması (Vercel). Sonra ilçe seçimi.
-2. Kur'an: sure ve cüz listesi, Arapça metin (Tanzil, kaynak gösterilerek). Çalışma alanından tanzil.net'e erişim kapalı; metin dosyası dışarıdan eklenecek.
-3. Toplu hatim (sunucu ile).
-4. Dualar ve sureler, mesaj görselleri, Ağacım, ezan sesi kaydı.
+
+1. Diyanet vakit servisine kayıt; sunucunun Vercel'e kurulması; ilçe seçimi.
+2. Hatim sunucusunun açılması (davet bağlantısıyla katılma).
+3. Sürüm 2: meal, dinleme (ayet ayet), okuma modu, "Ramazan'da Birlikte Hatim".

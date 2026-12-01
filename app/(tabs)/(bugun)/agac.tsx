@@ -54,7 +54,7 @@ export default function Agac() {
       const hk = hatimKaydi.get();
       const h = hk.hatimler.find((x) => x.id === hk.secili) ?? hk.hatimler[0];
       const n = h ? benimCuzlerim(h, uyeKaydi.get()).find((x) => h.cuzler[x - 1].durum === 'okunuyor') : undefined;
-      if (h && n) return router.push({ pathname: '/kuran/oku', params: { cuz: String(n), hatim: h.id } });
+      if (h && n) return router.push({ pathname: '/oku', params: { cuz: String(n), hatim: h.id } });
     }
     router.push(href as never);
   };

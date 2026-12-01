@@ -6,7 +6,7 @@ import { usePalette } from './theme';
 /** Kur'an'ı bir ayette açar */
 export function ayetAc(g: number) {
   const y = ayetYeri(g);
-  router.push({ pathname: '/kuran/oku', params: { sure: String(y.sure), ayet: String(y.ayet) } });
+  router.push({ pathname: '/oku', params: { sure: String(y.sure), ayet: String(y.ayet) } });
 }
 
 /** Hatim ilerleme çubuğu: okunan (yeşil) ve okunmakta olan (sarı) cüzler */

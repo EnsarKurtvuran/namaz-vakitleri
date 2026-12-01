@@ -4,17 +4,17 @@
  * Meal ve dinleme Sürüm 2'de gelecek.
  */
 import { router, useLocalSearchParams } from 'expo-router';
-import { useCallback, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { FlatList, ListViewToken, Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { arapRakam, Aralik, ayetYeri, cuzAraligi, cuzNo, cuzSayfalari, sayfaNo, sure, sureAraligi } from '../../../src/core/kuran';
-import { KAYNAK_NOTU, METIN } from '../../../src/data/kuran';
-import { useApp } from '../../../src/state/AppState';
-import { gorevTamamla, kuranKaydi } from '../../../src/state/kayitlar';
-import { Arapca, ARAPCA_BOY, BOY_ADI } from '../../../src/ui/Arapca';
-import { Icon } from '../../../src/ui/Icon';
-import { BackButton } from '../../../src/ui/kit';
-import { usePalette } from '../../../src/ui/theme';
+import { arapRakam, Aralik, ayetYeri, cuzAraligi, cuzNo, cuzSayfalari, sayfaNo, sure, sureAraligi } from '../src/core/kuran';
+import { KAYNAK_NOTU, METIN } from '../src/data/kuran';
+import { useApp } from '../src/state/AppState';
+import { gorevTamamla, kuranKaydi } from '../src/state/kayitlar';
+import { Arapca, ARAPCA_BOY, BOY_ADI } from '../src/ui/Arapca';
+import { Icon } from '../src/ui/Icon';
+import { BackButton } from '../src/ui/kit';
+import { usePalette } from '../src/ui/theme';
 
 type Oge = { tur: 'baslik'; sure: number } | { tur: 'ayet'; g: number };
 
@@ -27,7 +27,7 @@ export default function Oku() {
   const p = useLocalSearchParams<{ sure?: string; ayet?: string; cuz?: string; hatim?: string }>();
   const [k, setK] = kuranKaydi.use();
   const liste = useRef<FlatList<Oge>>(null);
-  const sonYazim = useRef(0);
+  const zamanlayici = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const cuz = p.cuz ? Math.max(1, Math.min(30, Number(p.cuz) || 1)) : null;
   const sureNo = p.sure ? Math.max(1, Math.min(114, Number(p.sure) || 1)) : 1;
@@ -52,20 +52,27 @@ export default function Oku() {
 
   const boy = ARAPCA_BOY[k.yazi];
 
+  // Ekranda görünen ilk ayet, kaydırma durduktan sonra "kaldığın yer" olur.
+  // (Açılışta hedef ayete kaydırılmadan önce görünen ayetler kaydedilmez.)
   const gorunenler = useRef(({ viewableItems }: { viewableItems: ListViewToken[] }) => {
     const ilk = viewableItems.find((v) => v.item?.tur === 'ayet')?.item as { tur: 'ayet'; g: number } | undefined;
     if (!ilk) return;
-    const simdi = Date.now();
-    if (simdi - sonYazim.current < 800) return;
-    sonYazim.current = simdi;
-    const sayfa = sayfaNo(ilk.g);
+    if (zamanlayici.current) clearTimeout(zamanlayici.current);
+    zamanlayici.current = setTimeout(() => kaydet(ilk.g), 700);
+  }).current;
+
+  const kaydet = (g: number) => {
+    const sayfa = sayfaNo(g);
     kuranKaydi.set((x) => {
       const bugun = x.bugun.tarih === now.date ? x.bugun : { tarih: now.date, sayfalar: [] };
-      return { ...x, son: ilk.g, bugun: bugun.sayfalar.includes(sayfa) ? bugun : { tarih: now.date, sayfalar: [...bugun.sayfalar, sayfa].slice(-60) } };
+      return { ...x, son: g, bugun: bugun.sayfalar.includes(sayfa) ? bugun : { tarih: now.date, sayfalar: [...bugun.sayfalar, sayfa].slice(-60) } };
     });
     gorevTamamla('kuranSayfa', now.date);
     if (p.hatim) gorevTamamla('hatimOku', now.date);
-  }).current;
+  };
+  useEffect(() => () => {
+    if (zamanlayici.current) clearTimeout(zamanlayici.current);
+  }, []);
 
   const imDegistir = useCallback(
     (g: number) => setK((x) => ({ ...x, imler: x.imler.includes(g) ? x.imler.filter((i) => i !== g) : [g, ...x.imler] })),

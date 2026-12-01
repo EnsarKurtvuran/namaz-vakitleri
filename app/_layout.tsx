@@ -1,5 +1,5 @@
-import { Amiri_400Regular } from '@expo-google-fonts/amiri';
-import { AmiriQuran_400Regular } from '@expo-google-fonts/amiri-quran';
+import { Amiri_400Regular } from '@expo-google-fonts/amiri/400Regular';
+import { AmiriQuran_400Regular } from '@expo-google-fonts/amiri-quran/400Regular';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
