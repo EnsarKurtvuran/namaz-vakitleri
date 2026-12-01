@@ -41,3 +41,29 @@ export async function sharePdf(html: string, fileName: string): Promise<boolean>
 export async function printHtml(html: string): Promise<void> {
   await Print.printAsync({ html });
 }
+
+/** Ekrandaki görsel kartı 1080×1920 PNG yapar. */
+async function goruntuAl(ref: unknown): Promise<string> {
+  const { captureRef } = await import('react-native-view-shot');
+  return captureRef(ref as never, { format: 'png', quality: 1, width: 1080, height: 1920, result: 'tmpfile' });
+}
+
+/** Görseli paylaşım ekranıyla gönderir (WhatsApp durumu, mesaj vb.). Paylaşım ekranı açıldıysa true. */
+export async function gorselPaylas(ref: unknown): Promise<boolean> {
+  if (Platform.OS === 'web') return false;
+  const uri = await goruntuAl(ref);
+  if (!(await Sharing.isAvailableAsync())) return false;
+  await Sharing.shareAsync(uri, { mimeType: 'image/png', UTI: 'public.png', dialogTitle: 'Görseli paylaş' });
+  return true;
+}
+
+/** Görseli telefonun galerisine kaydeder. İzin verilmezse false. */
+export async function gorselKaydet(ref: unknown): Promise<boolean> {
+  if (Platform.OS === 'web') return false;
+  const MediaLibrary = await import('expo-media-library');
+  const izin = await MediaLibrary.requestPermissionsAsync(true);
+  if (!izin.granted) return false;
+  const uri = await goruntuAl(ref);
+  await MediaLibrary.Asset.create(uri);
+  return true;
+}

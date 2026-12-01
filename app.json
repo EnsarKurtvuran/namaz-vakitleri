@@ -43,11 +43,27 @@
         {
           "locationWhenInUsePermission": "Namaz vakitlerini bulunduğun yere göre hesaplamak için konumunu kullanırız. Konumun telefonunda kalır."
         }
-      ]
+      ],
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "Hazırladığın mesaj görsellerini galerine kaydetmek için.",
+          "savePhotosPermission": "Hazırladığın mesaj görsellerini galerine kaydetmek için.",
+          "isAccessMediaLocationEnabled": false,
+          "granularPermissions": [
+            "photo"
+          ]
+        }
+      ],
+      "expo-font"
     ],
     "web": {
       "output": "single",
       "bundler": "metro"
+    },
+    "extra": {
+      "hatimSunucu": "",
+      "_not": "hatimSunucu: Vercel'e kurulan sunucunun adresi (ör. https://vakit-sunucu.vercel.app). Boşken hatimler yalnızca telefonda tutulur."
     }
   }
 }

@@ -26,6 +26,13 @@ export const ICONS = {
   indir: 'M12 4v11M7 10l5 5 5-5M5 20h14',
   yukle: 'M12 20V9M7 14l5-5 5 5M5 4h14',
   ara: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14ZM20 20l-4-4',
+  im: 'M7 4h10v16l-5-4-5 4Z',
+  imDolu: 'M7 4h10v16l-5-4-5 4Z',
+  arti: 'M12 5v14M5 12h14',
+  kapat: 'M6 6l12 12M18 6 6 18',
+  kitap: 'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3ZM5 17a3 3 0 0 1 3-3h11',
+  whatsapp: 'M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3ZM9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.6-2-1-1 .8a5 5 0 0 1-2.7-2.7l.8-1-1-2Z',
+  kaydet: 'M12 4v11M7 10l5 5 5-5M5 20h14',
   paylas: 'M12 3v12M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5',
   geri: 'm15 5-7 7 7 7',
   uyari: 'M12 4 2.5 20h19ZM12 10v4M12 17h.01',
@@ -35,9 +42,12 @@ export const ICONS = {
 
 export type IconName = keyof typeof ICONS;
 
+/** Dolu çizilen simgeler */
+const DOLU: Partial<Record<IconName, true>> = { imDolu: true };
+
 export function Icon({ name, size = 24, color, strokeWidth = 1.8 }: { name: IconName; size?: number; color: string; strokeWidth?: number }) {
   return (
-    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill={DOLU[name] ? color : 'none'} stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
       <Path d={ICONS[name]} />
     </Svg>
   );

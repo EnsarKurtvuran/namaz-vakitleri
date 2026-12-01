@@ -7,6 +7,10 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { RESTORE_MESSAGES } from '../../../src/core/backup';
 import { isUnlocked, THEMES, treeStage } from '../../../src/core/themes';
+import { formatLongDate } from '../../../src/core/time';
+
+/** Kurucu rozeti: Ramazan'dan önce (8 Şubat 2027'ye kadar) katılanlar */
+const KURUCU_SON = '2027-02-08';
 import { pickBackup, saveBackup } from '../../../src/services/backup';
 import { Appearance, useApp } from '../../../src/state/AppState';
 import { showAlert } from '../../../src/ui/alert';
@@ -71,6 +75,20 @@ export default function DahaFazla() {
   return (
     <ScrollView style={{ flex: 1, backgroundColor: c.bg }} contentContainerStyle={{ paddingTop: insets.top + 12, paddingHorizontal: 16, paddingBottom: 24, gap: 16 }}>
       <Text style={{ fontSize: c.fs(26), fontWeight: '700', color: c.text }}>Daha fazla</Text>
+
+      {!!app.prefs.joinedOn && app.prefs.joinedOn <= KURUCU_SON && (
+        <View accessibilityRole="summary" style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 16, backgroundColor: c.soft }}>
+          <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: c.amber, alignItems: 'center', justifyContent: 'center' }}>
+            <Icon name="tik" size={22} color="#14201B" strokeWidth={2.6} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={{ fontSize: c.fs(16), fontWeight: '700', color: c.accentText }}>Kurucu üyesin</Text>
+            <Text style={{ fontSize: c.fs(13), color: c.text }}>
+              Katıldığın gün: {formatLongDate(app.prefs.joinedOn).split(' ').slice(0, 3).join(' ')}. Ebru teması sana özel.
+            </Text>
+          </View>
+        </View>
+      )}
 
       <View>
         <Text style={h2}>Yazı boyutu</Text>

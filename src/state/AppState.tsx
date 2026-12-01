@@ -4,6 +4,8 @@
  */
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { Platform, AppState as RNAppState } from 'react-native';
+import { yapraklar } from '../core/agac';
+import { agacKaydi } from './kayitlar';
 import { HOLY_DAYS } from '../core/calendar';
 import { DayTimes } from '../core/prayer';
 import { DEFAULT_SETTINGS, NotificationSettings, planNotifications } from '../core/scheduler';
@@ -80,6 +82,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [newThemeIds, setNewThemeIds] = useState<string[]>([]);
   const restored = useRef(false);
 
+  // Ağacım'daki yapraklar temaların kilidi için profile yansır.
+  useEffect(() => agacKaydi.abone((k) => setPrefsState((p) => (p.leaves === yapraklar(k) ? p : { ...p, leaves: yapraklar(k) }))), []);
+
   // Açılış: kayıtları yükle. Bir adım hata verse de uygulama açılır.
   useEffect(() => {
     (async () => {
@@ -99,7 +104,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           ...DEFAULT_PREFS,
           ...pr,
           joinedOn: pr.joinedOn ?? today,
-          activeDays: pr.activeDays.includes(today) ? pr.activeDays : [...pr.activeDays, today].slice(-400)
+          activeDays: pr.activeDays.includes(today) ? pr.activeDays : [...pr.activeDays, today].slice(-400),
+          leaves: yapraklar(await agacKaydi.hazir())
         });
         for (const k of await takePending()) dispatch({ type: 'set', date: k.date, namaz: k.namaz, value: true });
         await setupNotifications().catch(() => {});

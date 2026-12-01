@@ -8,6 +8,7 @@ import { formatHijri, hijriDate } from '../../../src/core/calendar';
 import { findNextPrayer, hasEntered, PRAYER_IDS, PRAYER_NAMES, PRAYER_TO_NAMAZ } from '../../../src/core/prayer';
 import { formatLongDate, formatRemaining, minutesToHHMM } from '../../../src/core/time';
 import { useApp } from '../../../src/state/AppState';
+import { gorevTamamla } from '../../../src/state/kayitlar';
 import { Icon, IconName } from '../../../src/ui/Icon';
 import { usePalette } from '../../../src/ui/theme';
 
@@ -19,13 +20,13 @@ const STORIES: { label: string; icon: IconName }[] = [
 ];
 
 const SHORTCUTS: { label: string; icon: IconName; href: string }[] = [
-  { label: 'Dualar', icon: 'dualar', href: '/yakinda?ne=Dualar' },
+  { label: 'Dualar', icon: 'dualar', href: '/dualar' },
   { label: 'Zikirmatik', icon: 'zikir', href: '/zikirmatik' },
   { label: 'Kıble', icon: 'kible', href: '/kible' },
   { label: 'İmsakiye', icon: 'imsakiye', href: '/imsakiye' },
   { label: 'Kaza', icon: 'kaza', href: '/gelisim' },
   { label: 'Takvim', icon: 'takvim', href: '/takvim' },
-  { label: 'Görseller', icon: 'gorsel', href: '/yakinda?ne=Mesaj görselleri' },
+  { label: 'Görseller', icon: 'gorsel', href: '/paylas' },
   { label: "Kur'an", icon: 'kuran', href: '/kuran' }
 ];
 
@@ -49,7 +50,7 @@ export default function Bugun() {
             {formatLongDate(now.date)} · {formatHijri(hijriDate(now.date))}
           </Text>
         </View>
-        <Pressable onPress={() => router.push('/yakinda?ne=Ağacım')} accessibilityRole="button" accessibilityLabel="Ağacım" style={{ alignItems: 'center', gap: 2 }}>
+        <Pressable onPress={() => router.push('/agac')} accessibilityRole="button" accessibilityLabel="Ağacım" style={{ alignItems: 'center', gap: 2 }}>
           <View style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: c.soft, alignItems: 'center', justifyContent: 'center' }}>
             <Icon name="agac" size={26} color={c.accentText} />
           </View>
@@ -87,7 +88,11 @@ export default function Bugun() {
             <Pressable
               key={id}
               disabled={!canMark}
-              onPress={() => namaz && dispatch({ type: 'toggle', date: now.date, namaz })}
+              onPress={() => {
+                if (!namaz) return;
+                if (!tracking.days[now.date]?.[namaz]) gorevTamamla('namazIsaret', now.date);
+                dispatch({ type: 'toggle', date: now.date, namaz });
+              }}
               accessibilityRole="button"
               accessibilityState={{ selected: done, disabled: !canMark }}
               accessibilityLabel={`${PRAYER_NAMES[id]} ${minutesToHHMM(today.times[id])}${canMark ? (done ? ', kıldım' : ', kıldım olarak işaretle') : ''}`}
@@ -130,8 +135,8 @@ export default function Bugun() {
       </View>
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 14 }}>
-        {STORIES.map((s) => (
-          <Pressable key={s.label} onPress={() => router.push(`/yakinda?ne=${encodeURIComponent(s.label)}`)} accessibilityRole="button" style={{ width: 74, alignItems: 'center', gap: 6 }}>
+        {STORIES.map((s, i) => (
+          <Pressable key={s.label} onPress={() => router.push({ pathname: '/paylas', params: { sekme: String(i) } })} accessibilityRole="button" style={{ width: 74, alignItems: 'center', gap: 6 }}>
             <View style={{ width: 66, height: 66, borderRadius: 33, backgroundColor: c.amber, alignItems: 'center', justifyContent: 'center' }}>
               <View style={{ width: 58, height: 58, borderRadius: 29, backgroundColor: c.surface, alignItems: 'center', justifyContent: 'center' }}>
                 <Icon name={s.icon} size={26} color={c.accentText} />

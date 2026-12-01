@@ -13,6 +13,8 @@ export interface Kayit<T> {
   set(next: T | ((prev: T) => T)): void;
   use(): [T, (next: T | ((prev: T) => T)) => void, boolean];
   hazir(): Promise<T>;
+  /** Değişiklikleri dinle; dinlemeyi bırakmak için dönen işlevi çağır. */
+  abone(f: (v: T) => void): () => void;
 }
 
 export function kayit<T>(key: string, varsayilan: T, duzelt: (ham: unknown) => T = (h) => (h as T) ?? varsayilan): Kayit<T> {
@@ -49,6 +51,13 @@ export function kayit<T>(key: string, varsayilan: T, duzelt: (ham: unknown) => T
     get: () => deger,
     set,
     hazir,
+    abone(f) {
+      dinleyenler.add(f);
+      hazir().then(f);
+      return () => {
+        dinleyenler.delete(f);
+      };
+    },
     use() {
       const [v, setV] = useState<T>(deger);
       const [ok, setOk] = useState(yuklendi);

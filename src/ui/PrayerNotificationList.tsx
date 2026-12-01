@@ -6,6 +6,7 @@ import { Pressable, Text, View } from 'react-native';
 import { PRAYER_IDS, PRAYER_NAMES } from '../core/prayer';
 import { NotificationSettings, SoundId } from '../core/scheduler';
 import { minutesToHHMM } from '../core/time';
+import { iyelikEki } from '../core/turkce';
 import { useApp } from '../state/AppState';
 import { Card, Chip, Toggle } from './kit';
 import { usePalette } from './theme';
@@ -16,12 +17,7 @@ export const SOUND_NAMES: Record<SoundId, string> = { ezan: 'Ezan', kisa: 'Kısa
 export function summarizePrayers(s: NotificationSettings): string {
   const on = PRAYER_IDS.filter((id) => s.prayers[id].on);
   const ezan = on.some((id) => s.prayers[id].sound === 'ezan');
-  return `6 vakitten ${on.length}'${suffix(on.length)} açık${ezan ? ' · ezan sesiyle' : ''}`;
-}
-
-/** Türkçe sayı eki: 5'i, 6'sı, 4'ü, 3'ü, 2'si, 1'i, 0'ı */
-function suffix(n: number): string {
-  return ['ı', 'i', 'si', 'ü', 'ü', 'i', 'sı'][n] ?? 'i';
+  return `6 vakitten ${on.length}'${iyelikEki(on.length)} açık${ezan ? ' · ezan sesiyle' : ''}`;
 }
 
 export function PrayerNotificationList() {
