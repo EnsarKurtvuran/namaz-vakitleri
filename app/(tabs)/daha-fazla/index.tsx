@@ -12,6 +12,7 @@ import { formatLongDate } from '../../../src/core/time';
 /** Kurucu rozeti: Ramazan'dan önce (8 Şubat 2027'ye kadar) katılanlar */
 const KURUCU_SON = '2027-02-08';
 import { pickBackup, saveBackup } from '../../../src/services/backup';
+import { agacKaydi } from '../../../src/state/kayitlar';
 import { Appearance, useApp } from '../../../src/state/AppState';
 import { showAlert } from '../../../src/ui/alert';
 import { Icon, IconName } from '../../../src/ui/Icon';
@@ -52,7 +53,7 @@ export default function DahaFazla() {
   };
 
   const onSave = async () => {
-    const ok = await saveBackup({ tracking: app.tracking, settings: app.settings, themeId: prefs.themeId, unlockedThemes: prefs.unlockedThemes });
+    const ok = await saveBackup({ tracking: app.tracking, settings: app.settings, themeId: prefs.themeId, unlockedThemes: prefs.unlockedThemes, agac: agacKaydi.get() });
     if (!ok) showAlert('Yedek', 'Bu telefonda paylaşım açılamadı.');
   };
 

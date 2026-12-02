@@ -4,12 +4,12 @@
  */
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { Platform, AppState as RNAppState } from 'react-native';
-import { yapraklar } from '../core/agac';
+import { agacBirlestir, AgacKaydi, yapraklar } from '../core/agac';
 import { agacKaydi } from './kayitlar';
 import { HOLY_DAYS } from '../core/calendar';
 import { DayTimes } from '../core/prayer';
 import { DEFAULT_SETTINGS, NotificationSettings, planNotifications } from '../core/scheduler';
-import { newlyUnlocked, treeStage } from '../core/themes';
+import { newlyUnlocked, THEMES, treeStage } from '../core/themes';
 import { addDays, DateKey, toLocal } from '../core/time';
 import { EMPTY_TRACKING, TrackingAction, trackingReducer, TrackingState } from '../core/tracking';
 import { applyPlan, listenForActions, setupNotifications, takePending } from '../services/notifications';
@@ -60,7 +60,7 @@ interface AppContextValue {
   setSettings: (s: NotificationSettings) => void;
   prefs: Prefs;
   setPrefs: (update: Partial<Prefs>) => void;
-  replaceAll: (data: { tracking: TrackingState; settings: NotificationSettings; themeId?: string; unlockedThemes?: string[] }) => void;
+  replaceAll: (data: { tracking: TrackingState; settings: NotificationSettings; themeId?: string; unlockedThemes?: string[]; agac?: AgacKaydi }) => void;
   getDay: (date: DateKey) => DayTimes;
   refreshNotifications: () => Promise<void>;
   newThemeIds: string[];
@@ -100,9 +100,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         setSettingsState({ ...DEFAULT_SETTINGS, ...s, ramazan: { ...DEFAULT_SETTINGS.ramazan, ...(s.ramazan ?? {}) } });
         setPlaceState(p);
         const today = readNow(p.coords.offsetMin).date;
+        // Seçili tema artık kilitli bir temaysa (eski sürümde açıktı) kullanıcıda açık kalır.
+        const secili = THEMES.find((th) => th.id === pr.themeId);
+        const koru = secili && secili.unlock.type !== 'acik' && !(pr.unlockedThemes ?? []).includes(secili.id) ? [secili.id] : [];
         setPrefsState({
           ...DEFAULT_PREFS,
           ...pr,
+          unlockedThemes: [...(pr.unlockedThemes ?? []), ...koru],
           joinedOn: pr.joinedOn ?? today,
           activeDays: pr.activeDays.includes(today) ? pr.activeDays : [...pr.activeDays, today].slice(-400),
           leaves: yapraklar(await agacKaydi.hazir())
@@ -209,6 +213,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           themeId: data.themeId ?? p.themeId,
           unlockedThemes: Array.from(new Set([...p.unlockedThemes, ...(data.unlockedThemes ?? [])]))
         }));
+        // Ağacım: yedekteki günler telefondakilerle birleşir, yaprak kaybolmaz.
+        const yedekAgac = data.agac;
+        if (yedekAgac) agacKaydi.hazir().then(() => agacKaydi.set((k) => agacBirlestir(k, yedekAgac)));
       },
       getDay,
       refreshNotifications,

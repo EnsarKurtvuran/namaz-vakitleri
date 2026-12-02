@@ -4,6 +4,12 @@ iPhone ve Android için tek kod (Expo SDK 58 / React Native 0.88). İlk sürüm 
 
 "Vakit" çalışma adıdır. Kalıcı ad seçilince `app.json` içindeki `name`, `slug`, `bundleIdentifier` ve `package` değiştirilecek (şu an `tr.vakit.app`).
 
+## Belgeler
+
+- [docs/KARARLAR.md](docs/KARARLAR.md): bütün sohbetlerde alınan kararlar
+- [docs/plan-agac-temalar-plus.md](docs/plan-agac-temalar-plus.md): Ağacım, temalar ve Plus planı
+- [CLAUDE.md](CLAUDE.md): yeni bir sohbette Claude'un önce okuyacağı notlar
+
 ## Neler hazır
 
 | Bölüm | İçinde |
@@ -18,8 +24,8 @@ iPhone ve Android için tek kod (Expo SDK 58 / React Native 0.88). İlk sürüm 
 | Dualar ve sureler | Satır satır Arapça, okunuş ve Türkçe anlam (üçü ayrı açılıp kapanır); okuma listem, okudum, ezber; konulara göre |
 | Mesaj görselleri | Günün ayeti, hadisi, sözü, Cuma ve kandil mesajı; 4 renk; 9:16 görsel olarak paylaşma ya da galeriye kaydetme; Kur'an'dan bir ayeti paylaşma |
 | Hatim | 30 cüz; cüz alma, okundu, bırakma; telefonu olmayan biri adına cüz verme; listeyi WhatsApp'ta paylaşma; davet bağlantısıyla katılma (sunucu kurulunca) |
-| Gelişim | Ağacım (günlük 3 görev, yapraklar, kuşlar, mevsim ve kandil gecesi), namaz ve kaza takibi |
-| Daha fazla | Yazı boyutu, görünüm, 10 tema, bildirim ayarları, konum, yedek, Kurucu rozeti |
+| Gelişim | Ağacım (7 aşama, günlük 3 görev, yapraklar, 8 kuş; gökyüzü o günün vakitlerine, ağaç mevsime göre; kandil gecesi, Ramazan mahyası, bayram süsü), namaz ve kaza takibi |
+| Daha fazla | Yazı boyutu, görünüm, 10 tema (3 açık, 7 tema kullandıkça açılır), bildirim ayarları, konum, yedek (Ağacım dahil), Kurucu rozeti |
 
 Ağacım görevleri, kullanıcı ilgili işi yapınca kendiliğinden işaretlenir (33 zikir, sabah duası, Kur'an'dan bir sayfa, namaz işaretleme, görsel paylaşma…).
 
@@ -28,7 +34,7 @@ Ağacım görevleri, kullanıcı ilgili işi yapınca kendiliğinden işaretleni
 ```bash
 npm install
 npm run typecheck      # uygulamanın tür denetimi
-npm run test:core      # 26 çekirdek test (vakit hesabı, bildirim planı, Kur'an, dualar, hatim, Ağacım…)
+npm run test:core      # 28 çekirdek test (vakit hesabı, bildirim planı, Kur'an, dualar, hatim, Ağacım…)
 npm run test:server    # hatim sunucusu, taklit bir veritabanıyla uçtan uca (14 deneme)
 npx expo start         # geliştirme
 ```

@@ -5,6 +5,7 @@
  * kullanıcının kendisinin saklayacağı bir JSON dosyasıdır (WhatsApp'tan kendine
  * gönderebilir, Drive'a koyabilir). Dosyada konum ya da kimlik bilgisi yoktur.
  */
+import { agacDuzelt, AgacKaydi } from './agac';
 import { NAMAZ_IDS, NamazId } from './prayer';
 import { DEFAULT_SETTINGS, NotificationSettings } from './scheduler';
 import { EMPTY_TRACKING, KAZA_IDS, TrackingState } from './tracking';
@@ -19,6 +20,8 @@ export interface BackupData {
   unlockedThemes?: string[];
   readingList?: string[];
   tree?: { leaves: number };
+  /** Ağacım: gün gün tamamlanan görevler (yapraklar bundan hesaplanır) */
+  agac?: AgacKaydi;
 }
 
 export interface BackupFile {
@@ -121,6 +124,7 @@ export function parseBackup(text: string): RestoreResult {
   if (Array.isArray(d.unlockedThemes)) data.unlockedThemes = d.unlockedThemes.filter((x): x is string => typeof x === 'string');
   if (Array.isArray(d.readingList)) data.readingList = d.readingList.filter((x): x is string => typeof x === 'string');
   if (isObj(d.tree) && typeof d.tree.leaves === 'number' && d.tree.leaves >= 0) data.tree = { leaves: Math.round(d.tree.leaves) };
+  if (isObj(d.agac)) data.agac = agacDuzelt(d.agac);
   return { ok: true, data, exportedAt: typeof raw.exportedAt === 'string' ? raw.exportedAt : '' };
 }
 

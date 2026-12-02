@@ -1,12 +1,13 @@
 /**
- * Ağacım: küçük bir oyun. Her gün 3 küçük görev, her görev 5 yaprak.
+ * Ağacım: küçük bir oyun. Her gün 3 küçük görev, her görev 5 yaprak. Ağaç 7 aşamada büyür.
  * Yapılan görevler kendiliğinden işaretlenir; istenirse elle de işaretlenir.
  * Ağaç yalnızca büyür, hiç kurumaz. Sıralama ve kıyas yoktur.
+ * Gökyüzü o günün gerçek vakitlerine göre değişir (docs/plan-agac-temalar-plus.md).
  */
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { ASAMA_ADI, bugununGorevleri, GorevId, gorevDegistir, ilerleme, kandilGecesi, kuslar, mevsim, yapraklar } from '../../../src/core/agac';
+import { ASAMA_ADI, ASAMA_SAYISI, bugununGorevleri, GorevId, gorevDegistir, ilerleme, kuslar, sahne, yapraklar } from '../../../src/core/agac';
 import { benimCuzlerim } from '../../../src/core/hatim';
 import { ZikirState } from '../../../src/core/zikir';
 import { KEYS, loadJson } from '../../../src/services/storage';
@@ -20,14 +21,14 @@ import { usePalette } from '../../../src/ui/theme';
 
 export default function Agac() {
   const c = usePalette();
-  const { now, tracking } = useApp();
+  const { now, tracking, getDay } = useApp();
   const [k, setK] = agacKaydi.use();
   const gorevler = bugununGorevleri(now.date);
   const yapilan = k.gunler[now.date] ?? [];
   const yaprak = yapraklar(k);
   const il = ilerleme(yaprak);
   const kus = kuslar(k);
-  const gece = now.minutes >= 19 * 60 || now.minutes < 6 * 60;
+  const sh = sahne(now.date, now.minutes, getDay(now.date).times);
 
   // Ekran açılınca başka bölümlerde yapılanları işaretle
   useFocusEffect(
@@ -72,13 +73,13 @@ export default function Agac() {
       }
     >
       <View style={{ alignItems: 'center' }}>
-        <AgacCizimi asama={il.asama} mevsim={mevsim(now.date)} kandil={kandilGecesi(now.date) && gece} gece={gece} kuslar={kus} genislik={300} />
+        <AgacCizimi asama={il.asama} sahne={sh} kuslar={kus} genislik={300} />
       </View>
 
       <Card padded>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }}>
           <Text style={{ fontSize: c.fs(18), fontWeight: '700', color: c.text }}>{ASAMA_ADI[il.asama]}</Text>
-          <Text style={{ fontSize: c.fs(13), color: c.muted }}>{il.sira}. aşama / 3</Text>
+          <Text style={{ fontSize: c.fs(13), color: c.muted }}>{il.sira}. aşama / {ASAMA_SAYISI}</Text>
         </View>
         <View accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 100, now: il.yuzde }} style={{ marginTop: 10, height: 10, borderRadius: 5, backgroundColor: c.dark ? c.divider : '#E3E6E1', overflow: 'hidden' }}>
           <View style={{ width: `${il.yuzde}%` as `${number}%`, height: 10, borderRadius: 5, backgroundColor: c.accent }} />
@@ -89,7 +90,7 @@ export default function Agac() {
               {il.sonraki} <Text style={{ fontWeight: '700', color: c.text }}>{il.kalan} yaprak</Text> kaldı
             </>
           ) : (
-            'Ağacın ulu bir ağaç oldu. Büyümeye devam ediyor.'
+            'Ağacın asırlık bir ağaç oldu. Yaprak toplamaya devam edebilirsin.'
           )}
         </Text>
       </Card>
@@ -128,7 +129,7 @@ export default function Agac() {
             {kus.filter((x) => x.geldi).length} / {kus.length}
           </Text>
         </View>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 14 }}>
           {kus.map((b) => (
             <View key={b.id} style={{ alignItems: 'center', gap: 4, width: '24%' }} accessibilityLabel={`${b.ad}: ${b.not}`}>
               <View
@@ -154,7 +155,7 @@ export default function Agac() {
       </Card>
 
       <Text style={{ marginHorizontal: 4, fontSize: c.fs(12), lineHeight: c.fs(18), color: c.muted }}>
-        Ağaç hiç kurumaz; günlerin art arda olması gerekmez. Mevsimler gerçek takvimle değişir, kandil gecelerinde ağaçta kandiller yanar.
+        Ağaç hiç kurumaz; günlerin art arda olması gerekmez. Gökyüzü bulunduğun yerin namaz vakitlerine, ağaç gerçek mevsime göre değişir. Kandil gecelerinde dallarda kandiller yanar, Ramazan akşamlarında mahya çıkar.
       </Text>
     </Page>
   );

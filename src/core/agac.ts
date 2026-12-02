@@ -1,14 +1,16 @@
 /**
- * Ağacım: küçük bir oyun. Her gün 3 küçük görev, her görev 5 yaprak.
- * Ağaç yalnızca büyür, hiç kurumaz; art arda gün şartı, sıralama ve kıyas yoktur.
+ * Ağacım: küçük bir oyun. Her gün 3 küçük görev, her görev 5 yaprak (günde en fazla 15).
+ * Ağaç 7 aşamada büyür (docs/plan-agac-temalar-plus.md); hiç küçülmez, kurumaz;
+ * art arda gün şartı, sıralama ve kıyas yoktur. Yaprak satın alınamaz.
+ * Sahne: gökyüzü o günün gerçek vakitlerine, ağaç gerçek mevsime göre değişir.
  */
-import { holyDaysOn } from './calendar';
-import { treeStage, TreeStage } from './themes';
-import { DateKey, parseDateKey } from './time';
+import { HOLY_DAYS, HolyDay, holyDaysOn, isRamadanDay } from './calendar';
+import { DayTimes } from './prayer';
+import { AGAC_ASAMALARI, stageIndex, treeStage, TreeStage } from './themes';
+import { addDays, DateKey, parseDateKey } from './time';
 
 export const YAPRAK_GOREV = 5;
-export const GENC_ESIK = 60;
-export const ULU_ESIK = 170;
+export const GUNLUK_EN_FAZLA = 3 * YAPRAK_GOREV;
 
 export type GorevId = 'zikir33' | 'sabahDuasi' | 'sozGonder' | 'kuranSayfa' | 'ayetelkursi' | 'namazIsaret' | 'aksamDuasi' | 'hatimOku';
 
@@ -80,6 +82,13 @@ export function gorevDegistir(k: AgacKaydi, date: DateKey, id: GorevId, yapildi:
   return { ...k, gunler: { ...k.gunler, [date]: yeni } };
 }
 
+/** Yedekten geri yüklerken: iki kaydın günleri birleşir, hiçbir görev kaybolmaz. */
+export function agacBirlestir(a: AgacKaydi, b: AgacKaydi): AgacKaydi {
+  const gunler: Record<DateKey, GorevId[]> = { ...a.gunler };
+  for (const [d, list] of Object.entries(b.gunler)) gunler[d] = Array.from(new Set([...(gunler[d] ?? []), ...list]));
+  return { version: 1, gunler };
+}
+
 export function yapraklar(k: AgacKaydi): number {
   return Object.values(k.gunler).reduce((t, l) => t + l.length * YAPRAK_GOREV, 0);
 }
@@ -97,25 +106,47 @@ export interface Kus {
   not: string;
 }
 
+/**
+ * Sürüm 1'de 8 kuş ücretsiz gelir: bir kısmı görev yapılan gün sayısıyla, bir kısmı ağaç büyüdükçe.
+ * (Nadir kuşlar Sürüm 2'de Plus ile gelecek.)
+ */
 export function kuslar(k: AgacKaydi): Kus[] {
   const gun = gorevGunleri(k);
-  const asama = treeStage(yapraklar(k));
+  const sira = stageIndex(treeStage(yapraklar(k)));
+  const gunle = (n: number) => ({ geldi: gun >= n, not: gun >= n ? 'Geldi' : n === 1 ? 'İlk görevde' : `${n}. günde` });
+  const asamayla = (a: TreeStage) => {
+    const ok = sira >= stageIndex(a);
+    return { geldi: ok, not: ok ? 'Geldi' : `${AGAC_ASAMALARI[stageIndex(a)].ad}ta` };
+  };
   return [
-    { id: 'serce', ad: 'Serçe', renk: '#A0785A', geldi: gun >= 1, not: gun >= 1 ? 'Geldi' : 'İlk görevde' },
-    { id: 'kumru', ad: 'Kumru', renk: '#B7A491', geldi: gun >= 5, not: gun >= 5 ? 'Geldi' : '5. günde' },
-    { id: 'bulbul', ad: 'Bülbül', renk: '#8E6B4A', geldi: gun >= 10, not: gun >= 10 ? 'Geldi' : '10. günde' },
-    { id: 'ibibik', ad: 'İbibik', renk: '#C98B4B', geldi: asama === 'ulu', not: asama === 'ulu' ? 'Geldi' : 'Ulu ağaçta' }
+    { id: 'serce', ad: 'Serçe', renk: '#A0785A', ...gunle(1) },
+    { id: 'kumru', ad: 'Kumru', renk: '#B7A491', ...gunle(5) },
+    { id: 'bulbul', ad: 'Bülbül', renk: '#8E6B4A', ...gunle(10) },
+    { id: 'kirlangic', ad: 'Kırlangıç', renk: '#2E3A55', ...asamayla('genc') },
+    { id: 'saka', ad: 'Saka', renk: '#D9B23A', ...gunle(20) },
+    { id: 'ispinoz', ad: 'İspinoz', renk: '#B5653E', ...asamayla('olgun') },
+    { id: 'ibibik', ad: 'İbibik', renk: '#C98B4B', ...asamayla('ulu') },
+    { id: 'arikusu', ad: 'Arıkuşu', renk: '#2F9C9A', ...asamayla('asirlik') }
   ];
 }
 
-export const ASAMA_ADI: Record<TreeStage, string> = { fidan: 'Fidan', genc: 'Genç ağaç', ulu: 'Ulu ağaç' };
+export const ASAMA_ADI = Object.fromEntries(AGAC_ASAMALARI.map((a) => [a.id, a.ad])) as Record<TreeStage, string>;
+
+export const ASAMA_SAYISI = AGAC_ASAMALARI.length;
 
 export function ilerleme(leaves: number): { asama: TreeStage; sira: number; yuzde: number; kalan: number; sonraki: string | null } {
   const asama = treeStage(leaves);
-  if (asama === 'fidan') return { asama, sira: 1, yuzde: Math.round((leaves / GENC_ESIK) * 100), kalan: GENC_ESIK - leaves, sonraki: 'Genç ağaca' };
-  if (asama === 'genc')
-    return { asama, sira: 2, yuzde: Math.round(((leaves - GENC_ESIK) / (ULU_ESIK - GENC_ESIK)) * 100), kalan: ULU_ESIK - leaves, sonraki: 'Ulu ağaca' };
-  return { asama, sira: 3, yuzde: 100, kalan: 0, sonraki: null };
+  const i = stageIndex(asama);
+  const bu = AGAC_ASAMALARI[i];
+  const sonra = AGAC_ASAMALARI[i + 1];
+  if (!sonra) return { asama, sira: i + 1, yuzde: 100, kalan: 0, sonraki: null };
+  return {
+    asama,
+    sira: i + 1,
+    yuzde: Math.round(((leaves - bu.esik) / (sonra.esik - bu.esik)) * 100),
+    kalan: sonra.esik - leaves,
+    sonraki: sonra.yonelme
+  };
 }
 
 export type Mevsim = 'ilkbahar' | 'yaz' | 'sonbahar' | 'kis';
@@ -131,4 +162,51 @@ export function mevsim(date: DateKey): Mevsim {
 /** Kandil gecesi: kandilin olduğu gün akşamdan sabaha */
 export function kandilGecesi(date: DateKey): boolean {
   return holyDaysOn(date).some((h) => h.kind === 'kandil' || h.kind === 'kadir');
+}
+
+// ---------------------------------------------------------------------------
+// Sahne
+
+export type Gokyuzu = 'safak' | 'gunduz' | 'ikindi' | 'aksam' | 'gece';
+
+export const GOKYUZU_ADI: Record<Gokyuzu, string> = {
+  safak: 'şafak',
+  gunduz: 'gündüz',
+  ikindi: 'ikindi ışığı',
+  aksam: 'gün batımı',
+  gece: 'gece'
+};
+
+/**
+ * İmsak → Güneş: şafak · Güneş → İkindi: gündüz · İkindi → Akşam: ikindi ışığı ·
+ * Akşam → Yatsı: gün batımı · Yatsı → İmsak: gece.
+ */
+export function gokyuzu(times: DayTimes['times'], dakika: number): Gokyuzu {
+  if (dakika < times.imsak || dakika >= times.yatsi) return 'gece';
+  if (dakika < times.gunes) return 'safak';
+  if (dakika < times.ikindi) return 'gunduz';
+  if (dakika < times.aksam) return 'ikindi';
+  return 'aksam';
+}
+
+export interface Sahne {
+  gok: Gokyuzu;
+  mevsim: Mevsim;
+  /** Kandil ya da Kadir gecesi: dallarda kandiller (akşamdan ertesi imsaka) */
+  kandil: boolean;
+  /** Ramazan günü: hava kararınca mahya */
+  ramazan: boolean;
+  /** Bayram günü: süs */
+  bayram: boolean;
+}
+
+export function sahne(date: DateKey, dakika: number, times: DayTimes['times'], holy: HolyDay[] = HOLY_DAYS): Sahne {
+  const gecesi = (d: DateKey) => holy.some((h) => (h.kind === 'kandil' || h.kind === 'kadir') && h.date === d);
+  return {
+    gok: gokyuzu(times, dakika),
+    mevsim: mevsim(date),
+    kandil: (gecesi(date) && dakika >= times.aksam) || (gecesi(addDays(date, -1)) && dakika < times.imsak),
+    ramazan: isRamadanDay(date, holy),
+    bayram: holy.some((h) => h.kind === 'bayram' && h.date === date)
+  };
 }

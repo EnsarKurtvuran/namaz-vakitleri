@@ -128,13 +128,52 @@ test('Ağacım: görevler, yapraklar, kuşlar, mevsim', () => {
   // 5 farklı gün (art arda olmak zorunda değil) → kumru gelir
   for (const d of ['2026-12-01', '2026-12-03', '2026-12-07', '2026-12-20', '2027-01-02']) k = ag.gorevDegistir(k, d, ag.bugununGorevleri(d)[0].id, true);
   const ku = ag.kuslar(k);
-  assert.deepEqual(ku.map((x) => x.geldi), [true, true, false, false]);
-  assert.deepEqual(ag.ilerleme(123), { asama: 'genc', sira: 2, yuzde: 57, kalan: 47, sonraki: 'Ulu ağaca' });
-  assert.equal(ag.ilerleme(30).yuzde, 50);
+  assert.equal(ku.length, 8);
+  assert.deepEqual(ku.map((x) => x.geldi), [true, true, false, false, false, false, false, false]);
+  assert.equal(ku.find((x) => x.id === 'kirlangic').not, 'Genç ağaçta');
+  // 7 aşama
+  assert.deepEqual(ag.ilerleme(0), { asama: 'tohum', sira: 1, yuzde: 0, kalan: 15, sonraki: 'Filize' });
+  assert.deepEqual(ag.ilerleme(123), { asama: 'fidan', sira: 3, yuzde: 70, kalan: 27, sonraki: 'Genç ağaca' });
+  assert.deepEqual(ag.ilerleme(720), { asama: 'asirlik', sira: 7, yuzde: 100, kalan: 0, sonraki: null });
+  assert.equal(ag.ASAMA_SAYISI, 7);
+  assert.equal(ag.ASAMA_ADI.olgun, 'Olgun ağaç');
+  // En hızlı tempo (günde 15 yaprak): 22 Ocak'ta başlayan Asırlık ağaca 9 Mart'ta, bayramın 1. günü ulaşır
+  const tm = require('../build/core/time');
+  assert.equal(tm.addDays('2027-01-22', Math.ceil(700 / ag.GUNLUK_EN_FAZLA) - 1), '2027-03-09');
   assert.equal(ag.mevsim('2026-12-01'), 'kis');
   assert.ok(ag.kandilGecesi('2026-12-10'));
   assert.ok(!ag.kandilGecesi('2026-12-11'));
   assert.deepEqual(ag.agacDuzelt({ gunler: { '2026-12-01': ['zikir33', 'yok'], bozuk: ['x'] } }).gunler, { '2026-12-01': ['zikir33'] });
+});
+
+test('Ağacım yedeğe dahil: yedekten dönünce günler birleşir', () => {
+  const bk = require('../build/core/backup');
+  const tr = require('../build/core/tracking');
+  const sch = require('../build/core/scheduler');
+  const g1 = ag.bugununGorevleri('2026-12-01')[0].id;
+  const g2 = ag.bugununGorevleri('2026-12-02')[1].id;
+  const yedek = ag.gorevDegistir(ag.BOS_AGAC, '2026-12-01', g1, true);
+  const metin = bk.createBackup({ tracking: tr.EMPTY_TRACKING, settings: sch.DEFAULT_SETTINGS, agac: yedek }, new Date('2026-12-02T10:00:00Z'));
+  const r = bk.parseBackup(metin);
+  assert.ok(r.ok);
+  assert.deepEqual(r.data.agac, yedek);
+  const telefondaki = ag.gorevDegistir(ag.BOS_AGAC, '2026-12-02', g2, true);
+  assert.equal(ag.yapraklar(ag.agacBirlestir(telefondaki, r.data.agac)), 10);
+  assert.equal(ag.yapraklar(ag.agacBirlestir(yedek, yedek)), 5);
+});
+
+test('Ağacım sahnesi: gökyüzü vakitle değişir; kandil akşamdan imsaka, Ramazan, bayram', () => {
+  const t = { imsak: 400, gunes: 480, ogle: 760, ikindi: 900, aksam: 1040, yatsi: 1120 };
+  assert.deepEqual([100, 400, 480, 800, 950, 1100, 1120].map((m) => ag.gokyuzu(t, m)), ['gece', 'safak', 'gunduz', 'gunduz', 'ikindi', 'aksam', 'gece']);
+  // Regaip Kandili: 10 Aralık akşamı başlar, 11 Aralık imsakta biter
+  assert.ok(!ag.sahne('2026-12-10', 900, t).kandil);
+  assert.ok(ag.sahne('2026-12-10', 1100, t).kandil);
+  assert.ok(ag.sahne('2026-12-11', 300, t).kandil);
+  assert.ok(!ag.sahne('2026-12-11', 500, t).kandil);
+  assert.equal(ag.sahne('2027-04-20', 600, t).mevsim, 'ilkbahar');
+  assert.ok(ag.sahne('2027-02-20', 600, t).ramazan);
+  assert.ok(!ag.sahne('2027-03-09', 600, t).ramazan);
+  assert.ok(ag.sahne('2027-03-09', 600, t).bayram);
 });
 
 test('sunucudaki hatim kuralları uygulamadakiyle aynı', () => {
