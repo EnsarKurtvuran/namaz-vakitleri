@@ -1,10 +1,53 @@
-// Tarayıcı önizlemesi: VAKIT_ONIZLEME=1 iken web'de bütün ekranlar tek dosyada
-// toplanır (artifact sayfası ek dosyaları kök adresten yükleyemediği için).
-// Telefon derlemelerini etkilemez.
+/**
+ * Uygulama ayarlarının son hâli (app.json'ın üstüne eklenir).
+ *
+ * 1. Supabase adresi ve herkese açık anahtarı: .env dosyası varsa oradan, yoksa app.json → extra'dan.
+ * 2. Özel ezan sesi: assets/sounds/ezan.wav varsa uygulamaya gömülür.
+ * 3. Firebase: firebase/google-services.json (Android) ve firebase/GoogleService-Info.plist (iPhone)
+ *    varsa Firebase eklentileri açılır. Dosyalar yokken uygulama Firebase'siz derlenir.
+ * 4. Tarayıcı önizlemesi: VAKIT_ONIZLEME=1 iken web'de bütün ekranlar tek dosyada toplanır.
+ */
+const fs = require('fs');
+const path = require('path');
+
+const var_ = (p) => fs.existsSync(path.join(__dirname, p));
+
+const EZAN_DOSYASI = 'assets/sounds/ezan.wav';
+const FIREBASE_ANDROID = 'firebase/google-services.json';
+const FIREBASE_IOS = 'firebase/GoogleService-Info.plist';
+
 module.exports = ({ config }) => {
-  if (process.env.VAKIT_ONIZLEME !== '1') return config;
-  return {
-    ...config,
-    plugins: config.plugins.map((p) => (p === 'expo-router' ? ['expo-router', { asyncRoutes: false }] : p))
-  };
+  const extra = { ...(config.extra ?? {}) };
+  extra.supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL || extra.supabaseUrl || '';
+  extra.supabaseAnonKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY || extra.supabaseAnonKey || '';
+
+  let plugins = [...(config.plugins ?? [])];
+  const android = { ...(config.android ?? {}) };
+  const ios = { ...(config.ios ?? {}) };
+
+  // Özel ezan sesi
+  const ezanVar = var_(EZAN_DOSYASI);
+  extra.ezanSesi = ezanVar ? path.basename(EZAN_DOSYASI) : '';
+  plugins = plugins.map((p) =>
+    Array.isArray(p) && p[0] === 'expo-notifications' ? ['expo-notifications', { ...(p[1] ?? {}), sounds: ezanVar ? ['./' + EZAN_DOSYASI] : [] }] : p
+  );
+
+  // Firebase (FCM). EAS Build hangi telefon için derlediğini EAS_BUILD_PLATFORM ile söyler.
+  const fbAndroid = var_(FIREBASE_ANDROID);
+  const fbIos = var_(FIREBASE_IOS);
+  if (fbAndroid) android.googleServicesFile = './' + FIREBASE_ANDROID;
+  if (fbIos) ios.googleServicesFile = './' + FIREBASE_IOS;
+  const platform = process.env.EAS_BUILD_PLATFORM;
+  const firebaseAcik = platform === 'android' ? fbAndroid : platform === 'ios' ? fbIos : fbAndroid && fbIos;
+  if (firebaseAcik) plugins.push('@react-native-firebase/app', '@react-native-firebase/messaging');
+  extra.firebase = !!firebaseAcik;
+
+  // Firebase'in iPhone kütüphanesi dinamik framework ister.
+  plugins.push(['expo-build-properties', { ios: { useFrameworks: 'dynamic' } }]);
+
+  if (process.env.VAKIT_ONIZLEME === '1') {
+    plugins = plugins.map((p) => (p === 'expo-router' ? ['expo-router', { asyncRoutes: false }] : p));
+  }
+
+  return { ...config, android, ios, plugins, extra };
 };

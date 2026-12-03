@@ -73,8 +73,8 @@ export default function Bugun() {
           </View>
         </View>
       )}
-      {today.source === 'hesap' && (
-        <Text style={{ marginTop: -6, fontSize: c.fs(12), color: c.muted }}>Vakitler şimdilik hesapla gösteriliyor; Diyanet verisi inince kesinleşir.</Text>
+      {today.source !== 'diyanet' && (
+        <Text style={{ marginTop: -6, fontSize: c.fs(12), color: c.muted }}>Vakitler şimdilik Diyanet yöntemiyle hesaplanıyor; resmî Diyanet verisi inince kesinleşir.</Text>
       )}
 
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>

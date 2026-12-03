@@ -40,9 +40,21 @@ export const PRAYER_TO_NAMAZ: Record<PrayerId, NamazId | null> = {
 export interface DayTimes {
   date: DateKey;
   times: Record<PrayerId, number>;
-  /** "diyanet" resmî veri, "hesap" ise internetsiz yedek hesap. */
-  source: 'diyanet' | 'hesap';
+  /**
+   * "diyanet": resmî Diyanet verisi (bizim sunucumuzdan) ·
+   * "aladhan": Aladhan API'sinden Diyanet yöntemiyle hesaplanmış, telefonda saklanan aylık veri ·
+   * "hesap": internetsiz yedek hesap (telefonun kendisi hesaplar).
+   */
+  source: VakitKaynagi;
 }
+
+export type VakitKaynagi = 'diyanet' | 'aladhan' | 'hesap';
+
+export const KAYNAK_ADI: Record<VakitKaynagi, string> = {
+  diyanet: 'Diyanet vakitleri',
+  aladhan: 'Diyanet yöntemiyle hesaplanan vakitler',
+  hesap: 'Hesaplanan vakitler (yaklaşık)'
+};
 
 export interface NextPrayer {
   id: PrayerId;

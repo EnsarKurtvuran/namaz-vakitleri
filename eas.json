@@ -7,9 +7,17 @@
       "developmentClient": true,
       "distribution": "internal"
     },
+    "preview": {
+      "distribution": "internal",
+      "android": {
+        "buildType": "apk"
+      }
+    },
     "test": {
       "distribution": "store",
-      "android": { "buildType": "app-bundle" },
+      "android": {
+        "buildType": "app-bundle"
+      },
       "channel": "test"
     },
     "production": {
@@ -19,7 +27,9 @@
   },
   "submit": {
     "test": {
-      "android": { "track": "alpha" }
+      "android": {
+        "track": "alpha"
+      }
     },
     "production": {}
   }

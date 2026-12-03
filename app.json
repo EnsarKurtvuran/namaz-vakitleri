@@ -55,15 +55,19 @@
           ]
         }
       ],
-      "expo-font"
+      "expo-font",
+      "expo-background-task"
     ],
     "web": {
       "output": "single",
       "bundler": "metro"
     },
     "extra": {
+      "supabaseUrl": "https://eukxdowlcalwlxmhmlnj.supabase.co",
+      "supabaseAnonKey": "sb_publishable_0CZCrFe7xg8SoygK5Pf71g_iHdaKu5N",
+      "vakitSunucu": "",
       "hatimSunucu": "",
-      "_not": "hatimSunucu: Vercel'e kurulan sunucunun adresi (ör. https://vakit-sunucu.vercel.app). Boşken hatimler yalnızca telefonda tutulur."
+      "_not": "supabaseUrl ve supabaseAnonKey herkese açık değerlerdir (veriyi Supabase'teki güvenlik kuralları korur); .env dosyası varsa onun değerleri kullanılır. vakitSunucu: Diyanet vakitlerini veren Vercel sunucusunun adresi; boşken vakitler Aladhan'dan ve telefonun hesabından gelir. hatimSunucu: hatim sunucusunun adresi (ör. https://vakit-sunucu.vercel.app); boşken hatimler yalnızca telefonda tutulur."
     }
   }
 }

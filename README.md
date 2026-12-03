@@ -9,6 +9,7 @@ iPhone ve Android için tek kod (Expo SDK 58 / React Native 0.88). İlk sürüm 
 - [docs/KARARLAR.md](docs/KARARLAR.md): bütün sohbetlerde alınan kararlar
 - [docs/plan-agac-temalar-plus.md](docs/plan-agac-temalar-plus.md): Ağacım, temalar ve Plus planı
 - [CLAUDE.md](CLAUDE.md): yeni bir sohbette Claude'un önce okuyacağı notlar
+- [docs/KURULUM.md](docs/KURULUM.md): Supabase, Firebase ve ezan sesi kurulumu (adım adım)
 
 ## Neler hazır
 
@@ -26,6 +27,10 @@ iPhone ve Android için tek kod (Expo SDK 58 / React Native 0.88). İlk sürüm 
 | Hatim | 30 cüz; cüz alma, okundu, bırakma; telefonu olmayan biri adına cüz verme; listeyi WhatsApp'ta paylaşma; davet bağlantısıyla katılma (sunucu kurulunca) |
 | Gelişim | Ağacım (7 aşama, günlük 3 görev, yapraklar, 8 kuş; gökyüzü o günün vakitlerine, ağaç mevsime göre; kandil gecesi, Ramazan mahyası, bayram süsü), namaz ve kaza takibi |
 | Daha fazla | Yazı boyutu, görünüm, 10 tema (3 açık, 7 tema kullandıkça açılır), bildirim ayarları, konum, yedek (Ağacım dahil), Kurucu rozeti |
+| Vakitler | Diyanet sunucusu → aylık Aladhan verisi (Diyanet yöntemi, telefonda saklı) → telefonun kendi hesabı; internetsiz çalışır |
+| Ezan bildirimleri | Sunucusuz, telefonda önceden kurulur: Android 30 gün, iPhone 64 bildirim; arka planda günde bir yenilenir; özel ezan sesi (`assets/sounds/ezan.wav`) |
+| Bulut | Supabase, misafir girişi: il/ilçe ve bildirim ayarlarının kopyası (`user_settings`, RLS) |
+| Uzaktan hatırlatıcılar | Firebase Cloud Messaging, `genel_hatirlaticilar` konusu; Firebase panelinden herkese tek tıkla |
 
 Ağacım görevleri, kullanıcı ilgili işi yapınca kendiliğinden işaretlenir (33 zikir, sabah duası, Kur'an'dan bir sayfa, namaz işaretleme, görsel paylaşma…).
 
@@ -34,7 +39,7 @@ Ağacım görevleri, kullanıcı ilgili işi yapınca kendiliğinden işaretleni
 ```bash
 npm install
 npm run typecheck      # uygulamanın tür denetimi
-npm run test:core      # 28 çekirdek test (vakit hesabı, bildirim planı, Kur'an, dualar, hatim, Ağacım…)
+npm run test:core      # 32 çekirdek test (vakit hesabı, bildirim planı, Supabase satırı, Aladhan, Kur'an, dualar, hatim, Ağacım…)
 npm run test:server    # hatim sunucusu, taklit bir veritabanıyla uçtan uca (14 deneme)
 npx expo start         # geliştirme
 ```

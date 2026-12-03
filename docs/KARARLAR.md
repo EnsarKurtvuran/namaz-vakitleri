@@ -2,24 +2,28 @@
 
 Bu dosya, uygulamanın sahibiyle farklı sohbetlerde verilen kararları tek yerde toplar. Yeni bir sohbette koda dokunmadan önce bu dosyayı ve [plan-agac-temalar-plus.md](plan-agac-temalar-plus.md) dosyasını oku. Bir karar değişirse bu dosyayı da güncelle.
 
-Son güncelleme: 2 Aralık 2026
+Son güncelleme: 3 Aralık 2026
 
 ## Uygulama
 
 - Türkçe bir İslami mobil uygulama (iPhone ve Android). Çalışma adı "Vakit"; kalıcı ad "… Vakti" kalıbında aranıyor, henüz seçilmedi.
 - Sürüm 1 ücretsiz ve Ramazan 2027'den (8 Şubat 2027) önce yayınlanacak.
 - **İbadet özellikleri her zaman ücretsiz:** namaz vakitleri ve ezan, Kur'an, hatim, namaz ve kaza takibi, dualar, bildirimler. Ücretli olan yalnızca görünüş ve süs olabilir (bkz. Gelir).
-- Sürüm 1'de hesap yok. Kayıtlar telefonda kalır; "Yedeğimi kaydet" bir JSON dosyası verir, kullanıcı bunu kendisi saklar.
+- Kullanıcı hesap açmaz. Kayıtlar önce telefonda durur (internetsiz çalışır); "Yedeğimi kaydet" bir JSON dosyası verir.
+- **3 Aralık 2026:** Yer (il, ilçe) ve vakit bildirimi ayarlarının bir kopyası Supabase'e gider. Uygulama Supabase'e "misafir" (anonymous) olarak girer; her misafir yalnızca kendi satırını görür (RLS). GPS koordinatı gönderilmez. Misafir kimliği telefon değişince kaybolur; ileride e-posta / Apple / Google girişi bağlanabilir.
+- Cafe & Merge oyunu bu uygulamanın parçası değil; ayrı tutulur.
 - Arayüz Instagram'a benzer sadelikte; telefon ekranına tam uymalı, yazı boyutu büyütülebilir.
 
 ## Menü
 
 - Alt çubuk: **Bugün · Kur'an · Hatim (ortada, öne çıkan) · Gelişim · Daha fazla**.
-- Açılış ekranında üç madde: "Konumun yalnızca telefonunda kalır", "İbadet özellikleri her zaman ücretsiz", "İnternetsiz çalışır".
+- Açılış ekranında üç madde: "Konumun telefonunda kalır, yalnızca ilçen saklanır", "İbadet özellikleri her zaman ücretsiz", "İnternetsiz çalışır".
 
 ## Namaz vakitleri
 
 - Vakitler Diyanet'in vakitlerine tam uymalı. Kaynak, Diyanet'in awqatsalah API'si. Bu API kullanıcı adı ve şifre istiyor ve her uç nokta kullanıcı başına az sayıda isteğe izin veriyor. Bu yüzden vakitleri uygulama değil sunucu (Vercel fonksiyonu) çeker: her ilçe ve yıl için bir kez, sonra saklar.
+- Sunucu hazır olana kadar (ve sunucu yoksa) vakitler **Aladhan API**'sinden Diyanet yöntemiyle (13) bu ay ve gelecek ay için iner ve telefona yazılır. Aladhan resmî Diyanet tablosu değil, aynı kurallarla yapılan hesaptır; temkin dakikaları uygulamanın kendi hesabıyla aynı ayarlandı (Diyanet'le en fazla 1–2 dk fark).
+- Sıra: Diyanet sunucusu → Aladhan (aylık, telefonda saklı) → telefonun kendi hesabı.
 - İnternet yoksa uygulama vakitleri kendisi hesaplar (Diyanet'e yakın ayarlar: imsak 18°, yatsı 17°, ikindi gölge 1 ve temkin dakikaları). Referans satırlarla en fazla 2 dakika fark ölçüldü.
 - Diyanet kaydı uygulama sahibinin adına yapılır. Sunucudaki uç nokta yolları kayıttan sonra doğrulanacak.
 - Ek olarak: kıble, imsakiye, aylık ve yıllık vakit takvimi (PDF), Hicri tarih.
@@ -33,7 +37,10 @@ Son güncelleme: 2 Aralık 2026
 
 - Namaz vakti bildirimi; vakit başına ses seçimi (ezan, kısa ses, sessiz). Bildirimde "Kıldım" ve "Ertele" düğmeleri.
 - Ek bildirimler (kullanıcı açıp kapatabilir): sabah duası, Cuma mesajı, günün hadisi, kandil ve mübarek gün hatırlatması.
-- iPhone'da aynı anda en fazla 64 bekleyen bildirim olabilir; plan buna göre yapılır. Android 14'te tam zamanlı alarm izni ayrıca istenir.
+- Bildirimler sunucusuz, telefonda önceden kurulur: Android'de 30 gün; iPhone'da 64 bekleyen bildirim sınırı yüzünden en yakın 64 bildirim (~10–12 gün). Uygulama açıldıkça ve arka planda günde bir yenilenir. Bir vakit kapatılınca, ses değişince ya da yer değişince eski plan silinip yenisi kurulur.
+- Özel ezan sesi: `assets/sounds/ezan.wav` (WAV, 30 sn'den kısa). Android'de ayrı "ezan_sesli" kanalı, iPhone'da bildirim sesi. Telefon sessizdeyken çalmaz.
+- Uzaktan genel hatırlatıcılar: Firebase Cloud Messaging; her telefon `genel_hatirlaticilar` konusuna abone olur, Firebase panelinden herkese gönderilir.
+- iPhone'da aynı anda en fazla 64 bekleyen bildirim olabilir. Android 14'te tam zamanlı alarm izni ayrıca istenir.
 
 ## Kur'an, dualar ve sesler
 
@@ -77,6 +84,8 @@ Ayrıntılar: [plan-agac-temalar-plus.md](plan-agac-temalar-plus.md).
 
 - Apple Developer, Google Play, GitHub, Expo, Vercel ve Diyanet hesapları uygulama sahibinin kendi adına ve kendi kartıyla açılır.
 - Şifreler kimseyle paylaşılmaz; sohbette de yazılmaz.
+- Supabase'in Project URL'si ve publishable (anon) anahtarı herkese açıktır, `app.json`'da durur; veriyi RLS korur. `service_role` / `secret` anahtarı hiçbir yere yazılmaz.
+- Firebase dosyaları (`google-services.json`, `GoogleService-Info.plist`) gizli değildir, `firebase/` klasöründe durur.
 - Gizli bilgiler (Diyanet kullanıcı adı ve şifresi, veritabanı anahtarları) repoya ya da uygulamaya konmaz; yalnızca sunucunun ortam değişkenlerine sahibi tarafından girilir (örneğin `DIYANET_KULLANICI`, `DIYANET_SIFRE`).
 - Repo şu an herkese açık (public).
 
@@ -95,3 +104,4 @@ Ayrıntılar: [plan-agac-temalar-plus.md](plan-agac-temalar-plus.md).
 - Ağaç, kuş ve tema çizimleri için çizer.
 - Tasarım panosunun 7 aşama ve 3 + 7 temaya göre güncellenmesi.
 - Plus fiyatları.
+- Supabase'de misafir girişinin açılması; Firebase projesi, iki dosya ve iPhone için APNs anahtarı; ezan ses kaydı (bkz. [KURULUM.md](KURULUM.md)).

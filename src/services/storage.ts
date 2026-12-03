@@ -1,5 +1,6 @@
 /**
- * Telefonda kalıcı kayıt. Hesap yok; her şey bu cihazda durur.
+ * Telefonda kalıcı kayıt (AsyncStorage). Uygulama internetsiz çalışır; bütün kayıtlar önce burada durur.
+ * Ayarların bir kopyası misafir girişiyle Supabase'e de gider (src/services/bulut.ts).
  */
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
@@ -10,7 +11,15 @@ export const KEYS = {
   prefs: 'vakit.prefs.v1',
   diyanetCache: 'vakit.diyanet.v1',
   pendingActions: 'vakit.pending.v1',
-  zikir: 'vakit.zikir.v1'
+  zikir: 'vakit.zikir.v1',
+  /** Aladhan'dan inen aylık vakitler */
+  aylikVakit: 'vakit.aylik.v1',
+  /** Telefona en son kurulan bildirim planının imzası */
+  planImzasi: 'vakit.planimza.v1',
+  /** Supabase'e en son gönderilen ayarların imzası */
+  bulutImzasi: 'vakit.bulutimza.v1',
+  /** Firebase (FCM) cihaz kodu */
+  fcmToken: 'vakit.fcmtoken.v1'
 } as const;
 
 export async function loadJson<T>(key: string, fallback: T): Promise<T> {
