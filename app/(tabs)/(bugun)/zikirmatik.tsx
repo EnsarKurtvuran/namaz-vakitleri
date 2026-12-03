@@ -8,6 +8,7 @@ import { completedRound, emptyZikir, todayTotal, ZIKIRS, zikirReducer, ZikirActi
 import { successHaptic, tapHaptic } from '../../../src/services/device';
 import { KEYS, loadJson, saveJson } from '../../../src/services/storage';
 import { useApp } from '../../../src/state/AppState';
+import { gorevTamamla } from '../../../src/state/kayitlar';
 import { Card, Page, SecondaryButton } from '../../../src/ui/kit';
 import { usePalette } from '../../../src/ui/theme';
 
@@ -22,8 +23,10 @@ export default function Zikirmatik() {
 
   const tap = () => {
     const action: ZikirAction = { type: 'tap', date: now.date };
-    if (completedRound(state, zikirReducer(state, action))) successHaptic();
+    const sonra = zikirReducer(state, action);
+    if (completedRound(state, sonra)) successHaptic();
     else tapHaptic();
+    if (todayTotal(sonra, now.date) === 33) gorevTamamla('zikir33', now.date);
     dispatch(action);
   };
 

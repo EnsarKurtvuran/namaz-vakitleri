@@ -1,0 +1,119 @@
+/**
+ * Telefonda kalan kayıtlar: Kur'an (kaldığın yer, yer imleri), dualar,
+ * Ağacım, hatimler ve bu telefonun üye numarası. Hepsi yedeğe girer.
+ */
+import { agacDuzelt, AgacKaydi, BOS_AGAC, bugununGorevleri, GorevId, gorevDegistir } from '../core/agac';
+import { Hatim } from '../core/hatim';
+import { TOPLAM_AYET } from '../core/kuran';
+import { dateKey, DateKey } from '../core/time';
+import { VARSAYILAN_LISTE } from '../data/dualar';
+import { kayit } from './store';
+
+const sayi = (x: unknown, min: number, max: number): x is number => typeof x === 'number' && Number.isInteger(x) && x >= min && x <= max;
+
+// ---------- Kur'an ----------
+
+export interface KuranKaydi {
+  son: number | null;
+  imler: number[];
+  yazi: 0 | 1 | 2;
+  bugun: { tarih: DateKey; sayfalar: number[] };
+}
+
+export const kuranKaydi = kayit<KuranKaydi>('vakit.kuran.v1', { son: null, imler: [], yazi: 0, bugun: { tarih: '', sayfalar: [] } }, (ham) => {
+  const h = (ham ?? {}) as Partial<KuranKaydi>;
+  return {
+    son: sayi(h.son, 0, TOPLAM_AYET - 1) ? h.son : null,
+    imler: Array.isArray(h.imler) ? h.imler.filter((x) => sayi(x, 0, TOPLAM_AYET - 1)).slice(0, 500) : [],
+    yazi: h.yazi === 1 || h.yazi === 2 ? h.yazi : 0,
+    bugun: h.bugun && typeof h.bugun.tarih === 'string' && Array.isArray(h.bugun.sayfalar) ? { tarih: h.bugun.tarih, sayfalar: h.bugun.sayfalar.filter((x) => sayi(x, 1, 604)) } : { tarih: '', sayfalar: [] }
+  };
+});
+
+// ---------- Dualar ----------
+
+export interface DuaKaydi {
+  liste: string[];
+  okunan: Record<DateKey, string[]>;
+  ezber: string[];
+  katman: { ar: boolean; ok: boolean; tr: boolean };
+  yazi: 0 | 1 | 2;
+}
+
+export const duaKaydi = kayit<DuaKaydi>('vakit.dualar.v1', { liste: VARSAYILAN_LISTE, okunan: {}, ezber: [], katman: { ar: true, ok: true, tr: true }, yazi: 0 }, (ham) => {
+  const h = (ham ?? {}) as Partial<DuaKaydi>;
+  const str = (a: unknown) => (Array.isArray(a) ? a.filter((x): x is string => typeof x === 'string') : []);
+  const okunan: Record<DateKey, string[]> = {};
+  if (h.okunan && typeof h.okunan === 'object') {
+    const gunler = Object.keys(h.okunan).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort().slice(-120);
+    for (const d of gunler) okunan[d] = str((h.okunan as Record<string, unknown>)[d]);
+  }
+  const k = h.katman ?? { ar: true, ok: true, tr: true };
+  const katman = { ar: k.ar !== false, ok: k.ok !== false, tr: k.tr !== false };
+  return {
+    liste: Array.isArray(h.liste) ? str(h.liste) : VARSAYILAN_LISTE,
+    okunan,
+    ezber: str(h.ezber),
+    katman: katman.ar || katman.ok || katman.tr ? katman : { ar: true, ok: true, tr: true },
+    yazi: h.yazi === 1 || h.yazi === 2 ? h.yazi : 0
+  };
+});
+
+/** Son 7 günde kaç kez okundu */
+export function haftalikOkuma(k: DuaKaydi, id: string, bugun: DateKey): number {
+  const [y, m, d] = bugun.split('-').map(Number);
+  let n = 0;
+  for (let i = 0; i < 7; i++) {
+    const t = new Date(Date.UTC(y, m - 1, d - i));
+    const key = dateKey(t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate());
+    if (k.okunan[key]?.includes(id)) n++;
+  }
+  return n;
+}
+
+// ---------- Ağacım ----------
+
+export const agacKaydi = kayit<AgacKaydi>('vakit.agac.v1', BOS_AGAC, agacDuzelt);
+
+/** Bugünün görevlerinden biriyse işaretler (başka ekranlardan çağrılır). */
+export function gorevTamamla(id: GorevId, bugun: DateKey): void {
+  if (!bugununGorevleri(bugun).some((g) => g.id === id)) return;
+  agacKaydi.hazir().then(() => agacKaydi.set((k) => gorevDegistir(k, bugun, id, true)));
+}
+
+// ---------- Hatim ----------
+
+export interface HatimKaydi {
+  hatimler: Hatim[];
+  secili: string | null;
+  /** Bu telefonun hatimlerdeki adı */
+  ad: string;
+}
+
+export const hatimKaydi = kayit<HatimKaydi>('vakit.hatim.v1', { hatimler: [], secili: null, ad: '' }, (ham) => {
+  const h = (ham ?? {}) as Partial<HatimKaydi>;
+  const hatimler = Array.isArray(h.hatimler)
+    ? h.hatimler.filter((x) => x && typeof x.id === 'string' && Array.isArray(x.cuzler) && x.cuzler.length === 30)
+    : [];
+  return { hatimler, secili: typeof h.secili === 'string' ? h.secili : null, ad: typeof h.ad === 'string' ? h.ad.slice(0, 30) : '' };
+});
+
+// ---------- Üye numarası ----------
+
+/** Bu telefonu hatimlerde tanıtan rastgele numara (hesap yok). */
+export const uyeKaydi = kayit<string>('vakit.uye.v1', '', (ham) => (typeof ham === 'string' && /^[a-z0-9]{16}$/.test(ham) ? ham : ''));
+
+export function rastgeleKimlik(uzunluk = 16): string {
+  const harfler = 'abcdefghijkmnpqrstuvwxyz23456789';
+  let s = '';
+  for (let i = 0; i < uzunluk; i++) s += harfler[Math.floor(Math.random() * harfler.length)];
+  return s;
+}
+
+export async function uyeNo(): Promise<string> {
+  const v = await uyeKaydi.hazir();
+  if (v) return v;
+  const yeni = rastgeleKimlik();
+  uyeKaydi.set(yeni);
+  return yeni;
+}

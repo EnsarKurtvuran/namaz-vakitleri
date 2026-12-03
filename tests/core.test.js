@@ -175,11 +175,14 @@ test('yedek: bozuk ve yabancı dosyalar reddedilir, kötü kayıtlar ayıklanır
   assert.equal(r.data.settings.remindBeforeMin, 0);
 });
 
-test('tema kilitleri', () => {
-  const base = { today: '2026-12-01', joinedOn: '2026-12-01', invites: 0, activeDays: 1, treeStage: 'fidan', alreadyUnlocked: [] };
+test('tema kilitleri: 3 açık, 7 yolculuk teması; ağaç 7 aşama', () => {
+  const base = { today: '2026-12-01', joinedOn: '2026-12-01', invites: 0, activeDays: 1, treeStage: 'tohum', alreadyUnlocked: [] };
   const byId = (id) => th.THEMES.find((t) => t.id === id);
   assert.equal(th.THEMES.length, 10);
+  assert.deepEqual(th.THEMES.filter((t) => t.unlock.type === 'acik').map((t) => t.id), ['zumrut', 'lacivert', 'bordo']);
   assert.ok(th.isUnlocked(byId('zumrut'), base));
+  assert.ok(!th.isUnlocked(byId('zeytin'), { ...base, activeDays: 6 }));
+  assert.ok(th.isUnlocked(byId('zeytin'), { ...base, activeDays: 7 }));
   assert.ok(!th.isUnlocked(byId('kandil'), base));
   assert.ok(th.isUnlocked(byId('kandil'), { ...base, today: '2026-12-10' }));
   assert.ok(!th.isUnlocked(byId('kandil'), { ...base, today: '2027-01-10', joinedOn: '2027-01-05' }));
@@ -187,10 +190,15 @@ test('tema kilitleri', () => {
   assert.ok(!th.isUnlocked(byId('ebru'), { ...base, joinedOn: '2027-02-09', today: '2027-02-09' }));
   assert.ok(th.isUnlocked(byId('firuze'), { ...base, invites: 3 }));
   assert.ok(th.isUnlocked(byId('seher'), { ...base, activeDays: 30 }));
-  assert.ok(th.isUnlocked(byId('lale'), { ...base, treeStage: th.treeStage(60) }));
+  assert.ok(!th.isUnlocked(byId('lale'), { ...base, treeStage: th.treeStage(149) }));
+  assert.ok(th.isUnlocked(byId('lale'), { ...base, treeStage: th.treeStage(150) }));
+  assert.ok(th.isUnlocked(byId('lale'), { ...base, treeStage: 'asirlik' }));
   assert.ok(th.isUnlocked(byId('hurma'), { ...base, today: '2027-02-08' }));
   assert.ok(th.isUnlocked(byId('seher'), { ...base, alreadyUnlocked: ['seher'] }));
   assert.deepEqual(th.newlyUnlocked({ ...base, joinedOn: '2027-03-01', today: '2027-03-01' }).map((t) => t.id), ['hurma']);
+  // 7 aşama: 0 / 15 / 60 / 150 / 300 / 480 / 700
+  assert.deepEqual(th.AGAC_ASAMALARI.map((a) => a.esik), [0, 15, 60, 150, 300, 480, 700]);
+  assert.deepEqual([0, 14, 15, 59, 60, 299, 300, 480, 699, 700, 5000].map(th.treeStage), ['tohum', 'tohum', 'filiz', 'filiz', 'fidan', 'genc', 'olgun', 'ulu', 'ulu', 'asirlik', 'asirlik']);
 });
 
 test('kıble: yön, uzaklık, açı farkı', () => {

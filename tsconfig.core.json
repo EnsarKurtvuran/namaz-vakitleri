@@ -2,13 +2,22 @@
   "compilerOptions": {
     "target": "ES2020",
     "module": "commonjs",
-    "lib": ["ES2020"],
+    "lib": [
+      "ES2020"
+    ],
     "strict": true,
     "noUnusedLocals": true,
     "noImplicitReturns": true,
     "outDir": "build",
     "rootDir": "src",
-    "types": []
+    "types": [],
+    "resolveJsonModule": true
   },
-  "include": ["src/core/**/*.ts"]
+  "include": [
+    "src/core/**/*.ts",
+    "src/data/kuran/meta.ts",
+    "src/data/dualar.ts",
+    "src/data/icerik.ts",
+    "src/data/iller.ts"
+  ]
 }

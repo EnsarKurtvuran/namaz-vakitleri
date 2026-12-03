@@ -1,0 +1,104 @@
+/**
+ * Günün içerikleri: paylaşım görselleri ve Bugün ekranındaki hikâyeler.
+ *
+ * - Ayetlerin Arapçası Kur'an metninden gelir (kelime sırasıyla bir bölümü alınabilir).
+ *   Türkçe anlamlar bu proje için yazıldı; lisanslı meal gelince onunla değiştirilecek.
+ * - Hadisler bilinen sahih kaynaklardan, kaynaklarıyla birlikte.
+ * - Sözler Yunus Emre'nin divanından (telif süresi dolmuş).
+ * - Cuma ve kandil mesajları bu proje için yazıldı.
+ *
+ * YAYINDAN ÖNCE: Anlamlar, hadis metinleri ve kaynak numaraları bir hocanın kontrolünden geçecek.
+ */
+import { SURELER } from './kuran/meta';
+
+const k = (sure: number, ayet: number) => SURELER[sure - 1].bas + ayet - 1;
+
+export interface GununAyeti {
+  g: number;
+  kirp?: { bas: number; son?: number };
+  tr: string;
+}
+
+export const AYETLER: GununAyeti[] = [
+  { g: k(94, 5), tr: 'Şüphesiz zorlukla beraber bir kolaylık vardır.' },
+  { g: k(13, 28), kirp: { bas: 7 }, tr: 'Bilesiniz ki kalpler ancak Allah\'ı anmakla huzur bulur.' },
+  { g: k(2, 152), tr: 'Siz beni anın ki ben de sizi anayım. Bana şükredin, nankörlük etmeyin.' },
+  { g: k(3, 139), tr: 'Gevşemeyin, üzülmeyin. Eğer gerçekten inanıyorsanız üstün gelecek olan sizsiniz.' },
+  { g: k(39, 53), kirp: { bas: 7 }, tr: "Allah'ın rahmetinden ümidinizi kesmeyin. Şüphesiz Allah bütün günahları bağışlar. O çok bağışlayan, çok merhamet edendir." },
+  { g: k(2, 286), kirp: { bas: 0, son: 6 }, tr: 'Allah hiç kimseye gücünün yetmeyeceği bir yük yüklemez.' },
+  { g: k(65, 3), kirp: { bas: 6, son: 12 }, tr: "Kim Allah'a güvenip dayanırsa, O ona yeter." },
+  { g: k(20, 114), kirp: { bas: 15 }, tr: 'Ve de ki: Rabbim, ilmimi artır.' },
+  { g: k(2, 153), tr: 'Ey iman edenler! Sabır ve namazla yardım isteyin. Şüphesiz Allah sabredenlerle beraberdir.' },
+  { g: k(49, 10), kirp: { bas: 0, son: 3 }, tr: 'Müminler ancak kardeştir.' },
+  { g: k(93, 5), tr: 'Rabbin sana verecek, sen de razı olacaksın.' },
+  { g: k(50, 16), kirp: { bas: 9 }, tr: 'Biz ona şah damarından daha yakınız.' },
+  { g: k(40, 60), kirp: { bas: 0, son: 5 }, tr: 'Rabbiniz dedi ki: Bana dua edin, size karşılık vereyim.' },
+  { g: k(17, 23), kirp: { bas: 1, son: 9 }, tr: 'Rabbin, yalnız kendisine kulluk etmenizi ve anne babaya iyilik etmenizi emretti.' },
+  { g: k(3, 173), kirp: { bas: 13 }, tr: 'Allah bize yeter; O ne güzel vekildir.' },
+  { g: k(21, 87), kirp: { bas: 14 }, tr: 'Senden başka ilah yoktur. Seni bütün eksiklerden uzak tutarım. Gerçekten ben kendine yazık edenlerden oldum.' },
+  { g: k(2, 186), kirp: { bas: 0, son: 12 }, tr: 'Kullarım sana beni sorarsa, şüphesiz ben çok yakınım. Bana dua edince dua edenin dileğine karşılık veririm.' }
+];
+
+export interface Hadis {
+  metin: string;
+  kaynak: string;
+}
+
+export const HADISLER: Hadis[] = [
+  { metin: 'Ameller niyetlere göredir.', kaynak: "Buhârî, Bed'ü'l-vahy 1; Müslim, İmâre 155" },
+  { metin: 'Kolaylaştırın, zorlaştırmayın; müjdeleyin, nefret ettirmeyin.', kaynak: 'Buhârî, İlim 11; Müslim, Cihâd 8' },
+  { metin: "Sizin en hayırlınız Kur'an'ı öğrenen ve öğretendir.", kaynak: "Buhârî, Fezâilü'l-Kur'ân 21" },
+  { metin: 'Temizlik imanın yarısıdır.', kaynak: 'Müslim, Tahâret 1' },
+  { metin: 'Güzel söz sadakadır.', kaynak: 'Buhârî, Cihâd 128; Müslim, Zekât 56' },
+  { metin: 'Kişi sevdiğiyle beraberdir.', kaynak: 'Buhârî, Edeb 96; Müslim, Birr 165' },
+  { metin: 'Allah sizin suretlerinize ve mallarınıza bakmaz; kalplerinize ve amellerinize bakar.', kaynak: 'Müslim, Birr 34' },
+  { metin: 'Müslüman, elinden ve dilinden diğer insanların güvende olduğu kimsedir.', kaynak: 'Buhârî, Îmân 4; Müslim, Îmân 64' },
+  { metin: 'Sizden biriniz kendisi için istediğini kardeşi için de istemedikçe gerçek anlamda iman etmiş olmaz.', kaynak: 'Buhârî, Îmân 7; Müslim, Îmân 71' },
+  { metin: 'Kardeşine gülümsemen sadakadır.', kaynak: 'Tirmizî, Birr 36' },
+  { metin: "Allah'a ve ahiret gününe iman eden ya hayır söylesin ya da sussun.", kaynak: 'Buhârî, Edeb 31; Müslim, Îmân 74' },
+  { metin: 'Merhamet etmeyene merhamet olunmaz.', kaynak: 'Buhârî, Edeb 18; Müslim, Fezâil 65' },
+  { metin: "Amellerin Allah'a en sevimli olanı, az da olsa devamlı olanıdır.", kaynak: 'Buhârî, Rikâk 18; Müslim, Müsâfirîn 218' },
+  { metin: 'Bir hayra vesile olan, o hayrı yapan gibi sevap alır.', kaynak: 'Müslim, İmâre 133; Tirmizî, İlim 14' },
+  { metin: 'Güçlü kimse güreşte rakibini yenen değil, öfkelendiğinde kendine hâkim olandır.', kaynak: 'Buhârî, Edeb 76; Müslim, Birr 107' },
+  { metin: 'Dua ibadetin özüdür.', kaynak: 'Tirmizî, Deavât 1' },
+  { metin: "İnsanlara teşekkür etmeyen Allah'a da şükretmez.", kaynak: 'Tirmizî, Birr 35; Ebû Dâvûd, Edeb 11' },
+  { metin: 'Hayâ imandandır.', kaynak: 'Buhârî, Îmân 16; Müslim, Îmân 57' },
+  { metin: 'Birbirinize hediye verin ki birbirinizi sevesiniz.', kaynak: "Buhârî, el-Edebü'l-müfred 594" },
+  { metin: 'Kim bir müminin dünya sıkıntılarından birini giderirse, Allah da onun ahiret sıkıntılarından birini giderir.', kaynak: 'Müslim, Zikir 38' }
+];
+
+export interface Soz {
+  metin: string;
+  kaynak: string;
+}
+
+export const SOZLER: Soz[] = [
+  { metin: 'Gelin tanış olalım, işi kolay kılalım\nSevelim sevilelim, dünya kimseye kalmaz', kaynak: 'Yunus Emre' },
+  { metin: 'Ben gelmedim dava için, benim işim sevi için\nDostun evi gönüllerdir, gönüller yapmaya geldim', kaynak: 'Yunus Emre' },
+  { metin: 'Bir kez gönül yıktın ise, bu kıldığın namaz değil\nYetmiş iki millet dahi elin yüzün yumaz değil', kaynak: 'Yunus Emre' },
+  { metin: 'Hak bir gönül verdi bana, hâ demeden hayran olur\nBir dem gelir şâdân olur, bir dem gelir giryân olur', kaynak: 'Yunus Emre' }
+];
+
+export const CUMA_MESAJLARI: string[] = [
+  'Rabbim dualarımızı kabul eylesin.',
+  'Cumanın bereketi evinize, gönlünüze dolsun.',
+  'Bu mübarek günde dualarımız bir olsun.',
+  'Rabbim kalplerimize huzur, sofralarımıza bereket versin.',
+  'Cumamız mübarek, dualarımız makbul olsun.',
+  'Sevdiklerinizle birlikte hayırlı bir Cuma dilerim.'
+];
+
+export function kandilMesaji(kandil: string): { baslik: string; metin: string } {
+  return { baslik: `${kandil} Kandiliniz mübarek olsun`, metin: 'Rabbim dualarımızı kabul eylesin, bu geceyi hepimize hayırlara vesile kılsın.' };
+}
+
+/** Yılın günü (0'dan); içerik her gün sırayla değişsin diye */
+export function gunSirasi(date: string): number {
+  const [y, m, d] = date.split('-').map(Number);
+  return Math.floor((Date.UTC(y, m - 1, d) - Date.UTC(y, 0, 1)) / 86400000);
+}
+
+export function gununOgesi<T>(liste: T[], date: string): T {
+  const [y] = date.split('-').map(Number);
+  return liste[(gunSirasi(date) + y) % liste.length];
+}
