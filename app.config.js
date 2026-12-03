@@ -25,6 +25,10 @@ module.exports = ({ config }) => {
   const android = { ...(config.android ?? {}) };
   const ios = { ...(config.ios ?? {}) };
 
+  // Derleme makinesi sürüm numarası verirse (GitHub Actions), Android güncellemeleri sırayla kurulabilsin.
+  const kod = Number(process.env.VAKIT_SURUM_KODU);
+  if (Number.isInteger(kod) && kod > 0) android.versionCode = kod;
+
   // Özel ezan sesi
   const ezanVar = var_(EZAN_DOSYASI);
   extra.ezanSesi = ezanVar ? path.basename(EZAN_DOSYASI) : '';

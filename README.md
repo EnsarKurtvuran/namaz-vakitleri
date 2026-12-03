@@ -10,6 +10,7 @@ iPhone ve Android için tek kod (Expo SDK 58 / React Native 0.88). İlk sürüm 
 - [docs/plan-agac-temalar-plus.md](docs/plan-agac-temalar-plus.md): Ağacım, temalar ve Plus planı
 - [CLAUDE.md](CLAUDE.md): yeni bir sohbette Claude'un önce okuyacağı notlar
 - [docs/KURULUM.md](docs/KURULUM.md): Supabase, Firebase ve ezan sesi kurulumu (adım adım)
+- [docs/YAYIN.md](docs/YAYIN.md): deneme APK'sı, Google Play ve App Store için gerekenler
 
 ## Neler hazır
 

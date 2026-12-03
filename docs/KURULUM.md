@@ -12,8 +12,8 @@ Proje: **Namaz Vakitleri** (`eukxdowlcalwlxmhmlnj`).
    - `supabaseAnonKey`: `sb_publishable_...`
 
    Başka bir projeye geçersen bu iki değeri değiştir ya da proje klasöründe `.env.example` dosyasının bir kopyasını `.env` adıyla kaydedip içine yaz. Bu iki değer herkese açıktır. **`service_role` ya da `secret` anahtarını hiçbir yere yazma.**
-2. **Tablo:** `user_settings` tablosu ve güvenlik kuralları `supabase/migrations/20261203150000_user_settings.sql` dosyasında. Claude bunu senin onayınla Supabase'e kurar. İstersen kendin de kurabilirsin: Supabase → **SQL Editor** → **New query** → dosyanın içeriğini yapıştır → **Run**.
-3. **Misafir girişini aç:** Supabase → **Authentication** → **Sign In / Providers** → **Allow anonymous sign-ins** anahtarını aç → **Save**. Bu açık olmazsa ayarlar buluta gitmez; uygulama yine çalışır.
+2. **Tablo:** `user_settings` tablosu ve güvenlik kuralları Supabase'e kuruldu (3 Aralık 2026). Kaynağı `supabase/migrations/` klasöründe; Supabase güvenlik denetiminin önerileri de uygulandı.
+3. **Misafir girişi:** açık (3 Aralık 2026). Kapatılırsa ayarlar buluta gitmez; uygulama yine çalışır.
 4. (Önerilir, yayından önce) Kötüye kullanıma karşı: **Authentication → Attack Protection** bölümünden CAPTCHA (Cloudflare Turnstile) açılabilir; misafir girişinde IP başına saatte 30 istek sınırı zaten var.
 
 ## 2. Firebase (zikir ve Kur'an hatırlatıcıları)
