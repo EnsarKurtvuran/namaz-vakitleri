@@ -6,7 +6,7 @@ Son güncelleme: 3 Aralık 2026
 
 - APK'lar GitHub'da **Releases** bölümünde "ön sürüm" olarak yayınlanır:
   <https://github.com/EnsarKurtvuran/namaz-vakitleri/releases>
-- Yeni bir APK için: Claude'a "yeni APK çıkar" demen yeterli (`apk-…` etiketi gönderilir). Ya da GitHub → **Actions** → **Android APK (deneme)** → **Run workflow**. Bu yoldan APK yalnızca Actions sayfasında indirilebilir dosya olarak çıkar, Releases'e yazılmaz.
+- Yeni bir APK için: Claude'a "yeni APK çıkar" demen yeterli (kod `apk-yayin` dalına gönderilir). Ya da GitHub → **Actions** → **Android APK (deneme)** → **Run workflow**. İki yoldan da APK Releases'e yazılır.
 - Derleme GitHub'ın makinelerinde yaklaşık 20–30 dakika sürer; herkese açık repoda ücretsizdir.
 - **İmza:** Şimdilik APK, React Native'in herkese açık deneme anahtarıyla imzalı. Bu yalnızca deneme için uygundur. Mağaza sürümü ayrı, gizli bir anahtarla imzalanır (aşağıda EAS). Deneme APK'sını kuran, Play sürümüne geçerken önce onu silmeli; kayıtları **Yedeğimi kaydet** ile korunur.
 - **2027'den sonra:** Android, mağaza dışından kurulan uygulamalarda da doğrulanmış geliştirici ve kayıtlı uygulama istemeye başlıyor (dünya genelinde 2027'de). Play Console'da kimliğini doğrulayınca Play uygulamaların kendiliğinden kaydedilir. Mağaza dışı APK dağıtmaya devam edeceksen uygulamayı kalıcı imza anahtarıyla Android Developer Console'a kaydetmek gerekecek.
