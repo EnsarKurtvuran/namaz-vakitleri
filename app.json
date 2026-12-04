@@ -31,14 +31,20 @@
       "blockedPermissions": [
         "ACCESS_FINE_LOCATION",
         "ACCESS_BACKGROUND_LOCATION"
-      ]
+      ],
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#0F5A44"
+      }
     },
     "plugins": [
       "expo-router",
       [
         "expo-notifications",
         {
-          "sounds": []
+          "sounds": [],
+          "icon": "./assets/notification-icon.png",
+          "color": "#0F5A44"
         }
       ],
       [
@@ -59,7 +65,16 @@
         }
       ],
       "expo-font",
-      "expo-background-task"
+      "expo-background-task",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#0F5A44"
+        }
+      ]
     ],
     "web": {
       "output": "single",
@@ -71,6 +86,7 @@
       "vakitSunucu": "",
       "hatimSunucu": "",
       "_not": "supabaseUrl ve supabaseAnonKey herkese açık değerlerdir (veriyi Supabase'teki güvenlik kuralları korur); .env dosyası varsa onun değerleri kullanılır. vakitSunucu: Diyanet vakitlerini veren Vercel sunucusunun adresi; boşken vakitler Aladhan'dan ve telefonun hesabından gelir. hatimSunucu: hatim sunucusunun adresi (ör. https://vakit-sunucu.vercel.app); boşken hatimler yalnızca telefonda tutulur."
-    }
+    },
+    "icon": "./assets/icon.png"
   }
 }

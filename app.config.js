@@ -17,6 +17,12 @@ const EZAN_DOSYASI = 'assets/sounds/ezan.wav';
 const FIREBASE_ANDROID = 'firebase/google-services.json';
 const FIREBASE_IOS = 'firebase/GoogleService-Info.plist';
 
+const PROGUARD_KURALLARI = [
+  '# Room / WorkManager: yansıma ile oluşturulan veritabanı sınıfları silinmesin',
+  '-keep class * extends androidx.room.RoomDatabase { <init>(); }',
+  '-keep class androidx.work.impl.WorkDatabase_Impl { *; }'
+].join('\n');
+
 module.exports = ({ config }) => {
   const extra = { ...(config.extra ?? {}) };
   extra.supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL || extra.supabaseUrl || '';
@@ -47,8 +53,17 @@ module.exports = ({ config }) => {
   if (firebaseAcik) plugins.push('@react-native-firebase/app', '@react-native-firebase/messaging');
   extra.firebase = !!firebaseAcik;
 
-  // Firebase'in iPhone kütüphanesi dinamik framework ister; Firebase yokken gerek yok.
-  if (fbIos) plugins.push(['expo-build-properties', { ios: { useFrameworks: 'dynamic' } }]);
+  // Android: R8 küçültmesi WorkManager'ın veritabanı sınıfının yapıcısını siliyordu; uygulama açılışta
+  // "NoSuchMethodException: androidx.work.impl.WorkDatabase_Impl.<init>" ile çöküyordu (4 Aralık 2026,
+  // emülatör kaydı). Room veritabanı sınıfları korunur.
+  // iPhone: Firebase'in kütüphanesi dinamik framework ister; Firebase yokken gerek yok.
+  plugins.push([
+    'expo-build-properties',
+    {
+      android: { extraProguardRules: PROGUARD_KURALLARI },
+      ...(fbIos ? { ios: { useFrameworks: 'dynamic' } } : {})
+    }
+  ]);
 
   if (process.env.VAKIT_ONIZLEME === '1') {
     plugins = plugins.map((p) => (p === 'expo-router' ? ['expo-router', { asyncRoutes: false }] : p));

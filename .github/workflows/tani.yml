@@ -19,8 +19,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - ad: android-eski
-            ref: 588dfd79be7f7ffd5a17c986561aded26d22c7a2
           - ad: android-yeni
             ref: ''
     env:
