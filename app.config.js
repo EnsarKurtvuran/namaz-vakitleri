@@ -4,7 +4,8 @@
  * 1. Supabase adresi ve herkese açık anahtarı: .env dosyası varsa oradan, yoksa app.json → extra'dan.
  * 2. Özel ezan sesi: assets/sounds/ezan.wav varsa uygulamaya gömülür.
  * 3. Firebase: firebase/google-services.json (Android) ve firebase/GoogleService-Info.plist (iPhone)
- *    varsa Firebase eklentileri açılır. Dosyalar yokken uygulama Firebase'siz derlenir.
+ *    varsa Firebase eklentileri açılır. Dosyalar yokken uygulama Firebase'siz derlenir
+ *    (yerel kodu da eklenmez: react-native.config.js).
  * 4. Tarayıcı önizlemesi: VAKIT_ONIZLEME=1 iken web'de bütün ekranlar tek dosyada toplanır.
  */
 const fs = require('fs');
@@ -46,8 +47,8 @@ module.exports = ({ config }) => {
   if (firebaseAcik) plugins.push('@react-native-firebase/app', '@react-native-firebase/messaging');
   extra.firebase = !!firebaseAcik;
 
-  // Firebase'in iPhone kütüphanesi dinamik framework ister.
-  plugins.push(['expo-build-properties', { ios: { useFrameworks: 'dynamic' } }]);
+  // Firebase'in iPhone kütüphanesi dinamik framework ister; Firebase yokken gerek yok.
+  if (fbIos) plugins.push(['expo-build-properties', { ios: { useFrameworks: 'dynamic' } }]);
 
   if (process.env.VAKIT_ONIZLEME === '1') {
     plugins = plugins.map((p) => (p === 'expo-router' ? ['expo-router', { asyncRoutes: false }] : p));

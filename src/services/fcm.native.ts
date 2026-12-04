@@ -5,10 +5,17 @@
  * Uygulama açılınca telefon "genel_hatirlaticilar" konusuna abone olur. Firebase panelinde
  * Messaging → yeni kampanya → hedef olarak bu konuyu seçince herkese tek tıkla gider.
  *
- * Bu dosya yalnızca telefonda çalışır (web için fcm.ts). Firebase'in yerel kodu Expo Go'da yoktur
- * ve google-services.json / GoogleService-Info.plist eklenmeden derlenen uygulamada Firebase kurulmaz;
- * bu durumlarda her şey sessizce atlanır, uygulamanın geri kalanı normal çalışır.
+ * Bu dosya yalnızca telefonda çalışır (web için fcm.ts).
+ *
+ * ÖNEMLİ: Firebase dosyaları (firebase/google-services.json, firebase/GoogleService-Info.plist) olmadan
+ * derlenen uygulamada Firebase'e HİÇ dokunulmaz. Android'de Firebase kurulmadan messaging modülüne
+ * erişmek, JavaScript'in yakalayamadığı yerel bir hatayla uygulamayı açılışta çökertir
+ * (FirebaseMessaging.getInstance → "Default FirebaseApp is not initialized"). Bu yüzden:
+ *   1. app.config.js, Firebase eklentisi açıksa extra.firebase = true yazar; burada önce o okunur.
+ *   2. react-native.config.js, dosya yokken Firebase'in yerel kodunu uygulamaya hiç eklemez.
+ * Expo Go'da da Firebase yoktur; orada da her şey sessizce atlanır.
  */
+import Constants from 'expo-constants';
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 import { HATIRLATICI_KANALI } from './notifications';
@@ -18,7 +25,11 @@ export const FCM_KONU = 'genel_hatirlaticilar';
 
 type MessagingModulu = typeof import('@react-native-firebase/messaging');
 
+/** Bu derlemede Firebase kurulu mu (app.config.js yazar). */
+export const firebaseKurulu = (Constants.expoConfig?.extra as { firebase?: boolean } | undefined)?.firebase === true;
+
 function modul(): MessagingModulu | null {
+  if (!firebaseKurulu) return null;
   try {
     // Firebase eklenmemiş derlemede ya da Expo Go'da burası hata verir.
     // eslint-disable-next-line @typescript-eslint/no-require-imports
