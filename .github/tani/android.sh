@@ -12,6 +12,8 @@ python3 "$T/dokun.py" "Listeden il seç" >> "$OUT/adimlar.txt"; sleep 8; ekran 2
 python3 "$T/dokun.py" "Adana" >> "$OUT/adimlar.txt"; sleep 8; ekran 3-bildirim
 python3 "$T/dokun.py" "Bildirimlere izin ver" >> "$OUT/adimlar.txt"; sleep 10
 python3 "$T/dokun.py" "Allow" >> "$OUT/adimlar.txt"; sleep 20; ekran 4-ana
+python3 "$T/dokun.py" "Gelişim" >> "$OUT/adimlar.txt"; sleep 6; ekran 5-gelisim
+python3 "$T/dokun.py" "Daha fazla" >> "$OUT/adimlar.txt"; sleep 6; ekran 6-daha-fazla
 (adb shell pidof tr.vakit.app || echo "UYGULAMA ÇALIŞMIYOR") > "$OUT/pid.txt"
 adb logcat -d > "$OUT/logcat.txt"
 adb logcat -d -b crash > "$OUT/crash.txt"

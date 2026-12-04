@@ -17,12 +17,13 @@
       "distribution": "store",
       "android": {
         "buildType": "app-bundle"
-      },
-      "channel": "test"
+      }
     },
     "production": {
       "autoIncrement": true,
-      "channel": "production"
+      "android": {
+        "buildType": "app-bundle"
+      }
     }
   },
   "submit": {
