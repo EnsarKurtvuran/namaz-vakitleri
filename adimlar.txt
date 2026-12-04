@@ -1,0 +1,4 @@
+bulunamadı: Listeden il seç
+bulunamadı: Adana
+bulunamadı: Bildirimlere izin ver
+bulunamadı: Allow

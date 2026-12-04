@@ -1,0 +1,31 @@
+--------- beginning of crash
+12-04 13:24:57.451  3371  3371 E AndroidRuntime: FATAL EXCEPTION: main
+12-04 13:24:57.451  3371  3371 E AndroidRuntime: Process: tr.vakit.app, PID: 3371
+12-04 13:24:57.451  3371  3371 E AndroidRuntime: java.lang.RuntimeException: Unable to get provider androidx.startup.InitializationProvider: mn: java.lang.NoSuchMethodException: androidx.work.impl.WorkDatabase_Impl.<init> []
+12-04 13:24:57.451  3371  3371 E AndroidRuntime: 	at android.app.ActivityThread.installProvider(ActivityThread.java:7770)
+12-04 13:24:57.451  3371  3371 E AndroidRuntime: 	at android.app.ActivityThread.installContentProviders(ActivityThread.java:7276)
+12-04 13:24:57.451  3371  3371 E AndroidRuntime: 	at android.app.ActivityThread.handleBindApplication(ActivityThread.java:6983)
+12-04 13:24:57.451  3371  3371 E AndroidRuntime: 	at android.app.ActivityThread.-$$Nest$mhandleBindApplication(Unknown Source:0)
+12-04 13:24:57.451  3371  3371 E AndroidRuntime: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2236)
+12-04 13:24:57.451  3371  3371 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:106)
+12-04 13:24:57.451  3371  3371 E AndroidRuntime: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-04 13:24:57.451  3371  3371 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:294)
+12-04 13:24:57.451  3371  3371 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-04 13:24:57.451  3371  3371 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+12-04 13:24:57.451  3371  3371 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-04 13:24:57.451  3371  3371 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-04 13:24:57.451  3371  3371 E AndroidRuntime: Caused by: mn: java.lang.NoSuchMethodException: androidx.work.impl.WorkDatabase_Impl.<init> []
+12-04 13:24:57.451  3371  3371 E AndroidRuntime: 	at mb0.x(r8-map-id-02eb2f5ec8cb3abd013ee299055478373504e98083f53eb5b48edba957c8fda2:104)
+12-04 13:24:57.451  3371  3371 E AndroidRuntime: 	at mb0.w(r8-map-id-02eb2f5ec8cb3abd013ee299055478373504e98083f53eb5b48edba957c8fda2:86)
+12-04 13:24:57.451  3371  3371 E AndroidRuntime: 	at androidx.startup.InitializationProvider.onCreate(r8-map-id-02eb2f5ec8cb3abd013ee299055478373504e98083f53eb5b48edba957c8fda2:57)
+12-04 13:24:57.451  3371  3371 E AndroidRuntime: 	at android.content.ContentProvider.attachInfo(ContentProvider.java:2619)
+12-04 13:24:57.451  3371  3371 E AndroidRuntime: 	at android.content.ContentProvider.attachInfo(ContentProvider.java:2589)
+12-04 13:24:57.451  3371  3371 E AndroidRuntime: 	at android.app.ActivityThread.installProvider(ActivityThread.java:7765)
+12-04 13:24:57.451  3371  3371 E AndroidRuntime: 	... 11 more
+12-04 13:24:57.451  3371  3371 E AndroidRuntime: Caused by: java.lang.NoSuchMethodException: androidx.work.impl.WorkDatabase_Impl.<init> []
+12-04 13:24:57.451  3371  3371 E AndroidRuntime: 	at java.lang.Class.getConstructor0(Class.java:3325)
+12-04 13:24:57.451  3371  3371 E AndroidRuntime: 	at java.lang.Class.getDeclaredConstructor(Class.java:3063)
+12-04 13:24:57.451  3371  3371 E AndroidRuntime: 	at lr4.n(r8-map-id-02eb2f5ec8cb3abd013ee299055478373504e98083f53eb5b48edba957c8fda2:551)
+12-04 13:24:57.451  3371  3371 E AndroidRuntime: 	at androidx.work.WorkManagerInitializer.create(r8-map-id-02eb2f5ec8cb3abd013ee299055478373504e98083f53eb5b48edba957c8fda2:59)
+12-04 13:24:57.451  3371  3371 E AndroidRuntime: 	at mb0.x(r8-map-id-02eb2f5ec8cb3abd013ee299055478373504e98083f53eb5b48edba957c8fda2:90)
+12-04 13:24:57.451  3371  3371 E AndroidRuntime: 	... 16 more
