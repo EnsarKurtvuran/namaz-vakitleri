@@ -1,18 +1,17 @@
 /**
  * Ağacım: küçük bir oyun. Her gün 3 küçük görev, her görev 5 yaprak. Ağaç 7 aşamada büyür.
- * Yapılan görevler kendiliğinden işaretlenir; istenirse elle de işaretlenir.
+ * Üç görev bitince art arda ek görevler gelir (her biri 1 yaprak, günde en çok 10).
+ * Yapılan görevler kendiliğinden işaretlenir (GunlukIzleyici); istenirse elle de işaretlenir.
  * Ağaç yalnızca büyür, hiç kurumaz. Sıralama ve kıyas yoktur.
  * Gökyüzü o günün gerçek vakitlerine göre değişir (docs/plan-agac-temalar-plus.md).
  */
-import { router, useFocusEffect } from 'expo-router';
-import { useCallback } from 'react';
+import { router } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
-import { ASAMA_ADI, ASAMA_SAYISI, bugununGorevleri, GorevId, gorevDegistir, ilerleme, kuslar, sahne, yapraklar } from '../../../src/core/agac';
+import { ASAMA_ADI, ASAMA_SAYISI, EK_GUNLUK_EN_FAZLA, GorevId, gorevDegistir, ilerleme, kuslar, sahne, yapraklar } from '../../../src/core/agac';
 import { benimCuzlerim } from '../../../src/core/hatim';
-import { ZikirState } from '../../../src/core/zikir';
-import { KEYS, loadJson } from '../../../src/services/storage';
 import { useApp } from '../../../src/state/AppState';
-import { agacKaydi, duaKaydi, gorevTamamla, hatimKaydi, kuranKaydi, uyeKaydi } from '../../../src/state/kayitlar';
+import { hatimKaydi, uyeKaydi } from '../../../src/state/kayitlar';
+import { useEkGorevler } from '../../../src/state/useEkGorevler';
 import { AgacCizimi } from '../../../src/ui/AgacCizimi';
 import { Isaret } from '../../../src/ui/duaParca';
 import { Icon } from '../../../src/ui/Icon';
@@ -21,34 +20,12 @@ import { usePalette } from '../../../src/ui/theme';
 
 export default function Agac() {
   const c = usePalette();
-  const { now, tracking, getDay } = useApp();
-  const [k, setK] = agacKaydi.use();
-  const gorevler = bugununGorevleri(now.date);
-  const yapilan = k.gunler[now.date] ?? [];
+  const { now, getDay } = useApp();
+  const { temel: gorevler, yapilan, temelBitti, ek, agac: k, setAgac: setK } = useEkGorevler();
   const yaprak = yapraklar(k);
   const il = ilerleme(yaprak);
   const kus = kuslar(k);
   const sh = sahne(now.date, now.minutes, getDay(now.date).times);
-
-  // Ekran açılınca başka bölümlerde yapılanları işaretle
-  useFocusEffect(
-    useCallback(() => {
-      const d = now.date;
-      const otomatik: GorevId[] = [];
-      const gun = tracking.days?.[d];
-      if (gun && Object.values(gun).some(Boolean)) otomatik.push('namazIsaret');
-      const dua = duaKaydi.get().okunan[d] ?? [];
-      if (dua.includes('sabah')) otomatik.push('sabahDuasi');
-      if (dua.includes('aksam')) otomatik.push('aksamDuasi');
-      if (dua.includes('ayetelkursi')) otomatik.push('ayetelkursi');
-      const kr = kuranKaydi.get().bugun;
-      if (kr.tarih === d && kr.sayfalar.length > 0) otomatik.push('kuranSayfa');
-      otomatik.forEach((id) => gorevTamamla(id, d));
-      loadJson<ZikirState | null>(KEYS.zikir, null).then((z) => {
-        if (z && (z.totals?.[d] ?? 0) >= 33) gorevTamamla('zikir33', d);
-      });
-    }, [now.date, tracking])
-  );
 
   const git = (id: GorevId, href: string) => {
     if (id === 'hatimOku') {
@@ -119,6 +96,45 @@ export default function Agac() {
           );
         })}
       </Card>
+
+      {temelBitti ? (
+        <Card>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 14, paddingTop: 12, paddingBottom: ek.gorunen.length ? 0 : 4 }}>
+            <Text accessibilityRole="header" style={{ fontSize: c.fs(17), fontWeight: '700', color: c.text }}>
+              Sıradaki görevler
+            </Text>
+            <Text style={{ fontSize: c.fs(14), fontWeight: '600', color: c.accentText }} accessibilityLabel={`Bugün ek görevlerden ${ek.yaprak} yaprak, en çok ${EK_GUNLUK_EN_FAZLA}`}>
+              +{ek.yaprak} / {EK_GUNLUK_EN_FAZLA}
+            </Text>
+          </View>
+          {ek.gorunen.map((g, i) => (
+            <Pressable
+              key={g.id}
+              onPress={() => router.push(g.href as never)}
+              accessibilityRole="button"
+              accessibilityHint={`${g.nerede} açılır`}
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 60, paddingHorizontal: 14, borderBottomWidth: i < ek.gorunen.length - 1 ? 1 : 0, borderBottomColor: c.divider }}
+            >
+              <View style={{ width: 28, height: 28, borderRadius: 14, borderWidth: 2, borderColor: c.border }} />
+              <View style={{ flex: 1 }}>
+                <Text style={{ fontSize: c.fs(16), fontWeight: '600', color: c.text }}>{g.ad}</Text>
+                <Text style={{ fontSize: c.fs(13), color: c.muted }}>
+                  {g.durum} · {g.nerede}
+                </Text>
+              </View>
+              <Text style={{ fontSize: c.fs(14), fontWeight: '700', color: c.muted }}>+1</Text>
+              <Icon name="ileri" size={18} color={c.muted} strokeWidth={2} />
+            </Pressable>
+          ))}
+          {(ek.hepsiBitti || ek.yaprak >= EK_GUNLUK_EN_FAZLA) && (
+            <Text style={{ paddingHorizontal: 14, paddingBottom: 12, fontSize: c.fs(14), lineHeight: c.fs(20), color: c.muted }}>
+              {ek.hepsiBitti ? 'Bugünün bütün görevleri tamam. Yarın yenileri gelecek.' : 'Bugünlük ek yaprakların doldu; görevlerin yine sayılıyor.'}
+            </Text>
+          )}
+        </Card>
+      ) : (
+        <Text style={{ marginHorizontal: 4, fontSize: c.fs(14), lineHeight: c.fs(20), color: c.muted }}>Üç görev bitince sıradaki görevler gelir: sıradaki namaz, 100 zikir, birkaç sayfa Kur'an…</Text>
+      )}
 
       <Card padded>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>

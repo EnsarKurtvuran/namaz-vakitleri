@@ -123,3 +123,8 @@ export async function uyeNo(): Promise<string> {
 
 /** Okuma ekranında okunuş ve meal açık mı, hangi kaynaktan (src/core/kuranCeviri.ts) */
 export const kuranGosterimKaydi = kayit<KuranGosterimAyari>('vakit.kuran.gosterim.v1', VARSAYILAN_GOSTERIM, gosterimDuzelt);
+
+// ---------- Kaza kartı ----------
+
+/** Bugün ekranındaki "dün kazana eklendi" kartının kapatıldığı gün */
+export const kazaKartiKaydi = kayit<string>('vakit.kazakarti.v1', '', (ham) => (typeof ham === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(ham) ? ham : ''));

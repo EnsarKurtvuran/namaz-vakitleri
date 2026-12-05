@@ -7,6 +7,7 @@ import { Pressable, Text, useWindowDimensions, View } from 'react-native';
 import { completedRound, emptyZikir, todayTotal, ZIKIRS, zikirReducer, ZikirAction, ZikirState } from '../../../src/core/zikir';
 import { successHaptic, tapHaptic } from '../../../src/services/device';
 import { KEYS, loadJson, saveJson } from '../../../src/services/storage';
+import { zikirToplamlariniYaz } from '../../../src/state/zikirOzeti';
 import { useApp } from '../../../src/state/AppState';
 import { gorevTamamla } from '../../../src/state/kayitlar';
 import { Card, Page, SecondaryButton } from '../../../src/ui/kit';
@@ -42,6 +43,7 @@ export default function Zikirmatik() {
     if (!loaded.current || last.current === state) return;
     last.current = state;
     saveJson(KEYS.zikir, state);
+    zikirToplamlariniYaz(state.totals);
   }, [state]);
 
   const zikir = ZIKIRS[state.idx];
