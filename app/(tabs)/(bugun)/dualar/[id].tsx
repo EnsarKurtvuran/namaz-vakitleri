@@ -8,13 +8,11 @@ import { duaBul, satirArapca } from '../../../../src/data/dualar';
 import { METIN } from '../../../../src/data/kuran';
 import { useApp } from '../../../../src/state/AppState';
 import { duaKaydi, gorevTamamla, haftalikOkuma } from '../../../../src/state/kayitlar';
-import { Arapca, ARAPCA_BOY, BOY_ADI } from '../../../../src/ui/Arapca';
+import { ANLAM_BOY, Arapca, ARAPCA_BOY, BOY_ADI, OKUNUS_BOY } from '../../../../src/ui/Arapca';
 import { Icon } from '../../../../src/ui/Icon';
 import { Card, Page } from '../../../../src/ui/kit';
 import { usePalette } from '../../../../src/ui/theme';
 
-const OKUNUS_BOY = [17, 20, 23];
-const ANLAM_BOY = [16, 19, 22];
 const GOREV: Record<string, 'sabahDuasi' | 'aksamDuasi' | 'ayetelkursi'> = { sabah: 'sabahDuasi', aksam: 'aksamDuasi', ayetelkursi: 'ayetelkursi' };
 
 export default function DuaOku() {

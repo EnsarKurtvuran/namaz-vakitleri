@@ -23,7 +23,9 @@ Son güncelleme: 3 Aralık 2026
 
 - Vakitler Diyanet'in vakitlerine tam uymalı. Kaynak, Diyanet'in awqatsalah API'si. Bu API kullanıcı adı ve şifre istiyor ve her uç nokta kullanıcı başına az sayıda isteğe izin veriyor. Bu yüzden vakitleri uygulama değil sunucu (Vercel fonksiyonu) çeker: her ilçe ve yıl için bir kez, sonra saklar.
 - Sunucu hazır olana kadar (ve sunucu yoksa) vakitler **Aladhan API**'sinden Diyanet yöntemiyle (13) bu ay ve gelecek ay için iner ve telefona yazılır. Aladhan resmî Diyanet tablosu değil, aynı kurallarla yapılan hesaptır; temkin dakikaları uygulamanın kendi hesabıyla aynı ayarlandı (Diyanet'le en fazla 1–2 dk fark).
-- Sıra: Diyanet sunucusu → Aladhan (aylık, telefonda saklı) → telefonun kendi hesabı.
+- Sahibinin isteğiyle (Aralık 2026) iki ücretsiz açık servis eklendi; ikisi de Diyanet'in vakitlerini Diyanet'in ilçe numaralarıyla verir ve şifre istemez: **ezanvakti.imsakiyem.com** (asıl, 60 gün iner; IP başına 5 dakikada 100 istek) ve **namazvakti.mtopal.dev** (yedek, yıl sonuna kadar). Kod: `src/services/prayerTimesService.ts`.
+- Sıra: bizim Diyanet sunucumuz (varsa) → imsakiyem → mtopal → Aladhan (aylık, telefonda saklı) → telefonun kendi hesabı. Telefonda 31 günlük Diyanet vakti varsa hiçbir servise gidilmez; azalınca yeniden iner (yaklaşık ayda bir).
+- İl ve ilçe seçimi: önce il, sonra ilçe (liste servislerden gelir, 30 gün telefonda saklanır). Konum izni verenlerde adresteki il ve ilçe listede telefonda aranır; Diyanet ilçeyi ayrı vermiyorsa (ör. İstanbul'da Üsküdar) ilin merkezi seçilir. İnternet yoksa il merkezi hesabıyla devam edilir.
 - İnternet yoksa uygulama vakitleri kendisi hesaplar (Diyanet'e yakın ayarlar: imsak 18°, yatsı 17°, ikindi gölge 1 ve temkin dakikaları). Referans satırlarla en fazla 2 dakika fark ölçüldü.
 - Diyanet kaydı uygulama sahibinin adına yapılır. Sunucudaki uç nokta yolları kayıttan sonra doğrulanacak.
 - Ek olarak: kıble, imsakiye, aylık ve yıllık vakit takvimi (PDF), Hicri tarih.
@@ -46,6 +48,10 @@ Son güncelleme: 3 Aralık 2026
 
 - Kur'an metni ve lisansı: [src/data/kuran/KAYNAK.md](../src/data/kuran/KAYNAK.md). Yayından önce metin bir hafıza kontrol ettirilecek.
 - Dualar ve sureler: Arapça, okunuş ve Türkçe anlam birlikte; okuma listesi, okudum, ezber.
+- Kur'an okuma ekranında okunuş ve Türkçe meal (sahibinin isteğiyle Sürüm 1'e alındı): Arapçanın altında ikisi ayrı ayrı açılıp kapatılır, kaynakları seçilir. Arapça metin her zaman uygulamanın içindeki doğrulanmış metindir; servislerden yalnızca okunuş ve meal gelir. Sure sure iner, telefonda saklanır, sonra internetsiz açılır. Kod: `src/services/quranService.ts`, ayar: `kuranGosterimKaydi`.
+  - Varsayılan okunuş: Açık Kuran (sade Türkçe okunuş); yedeği AlQuran Cloud çeviriyazısı (Muhammet Abay).
+  - Varsayılan meal: Diyanet İşleri (AlQuran Cloud üzerinden). Listede Diyanet Vakfı, Elmalılı, Süleyman Ateş, Suat Yıldırım, Gölpınarlı, Ali Bulaç ve Açık Kuran'daki Türkçe mealler de var.
+  - **Yayından önce lisans**: Açık Kuran verisi CC BY-NC-SA 4.0 (ticari olmayan kullanım; Plus gelince sorun olabilir). Diyanet mealinin uygulamada kullanımı için Diyanet'ten yazılı izin istenecek. AlQuran Cloud'daki meallerin ve çeviriyazının hakları çevirmenlerindedir. Kaynak notları ekranın altında gösteriliyor.
 - Kur'an'ı sesli dinleme (huzur veren bir hocanın sesiyle) isteniyor. Kaynağı ve lisansı henüz seçilmedi.
 
 ## Ağacım
@@ -101,6 +107,7 @@ Ayrıntılar: [plan-agac-temalar-plus.md](plan-agac-temalar-plus.md).
 - Diyanet kaydı ve sunucudaki uç nokta yollarının doğrulanması.
 - GitHub, Vercel ve Expo kurulumu; mağaza hesapları.
 - Kur'an sesi için kaynak ve lisans.
+- Okunuş ve meal kaynaklarının kullanım izinleri (Diyanet meali, Açık Kuran CC BY-NC-SA, AlQuran Cloud çevirmenleri).
 - Ağaç, kuş ve tema çizimleri için çizer.
 - Tasarım panosunun 7 aşama ve 3 + 7 temaya göre güncellenmesi.
 - Plus fiyatları.

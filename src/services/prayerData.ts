@@ -1,12 +1,11 @@
 /**
- * Vakit verisi (internetsiz önce).
+ * Vakit verisi (internetsiz önce): telefondaki önbellek ve tek tek kaynaklar.
  *
- * Telefon vakitleri şu sırayla arar:
- *   1. Diyanet verisi: bizim küçük sunucumuzdan ilçe ilçe bir yıllık iner (bkz. server/).
- *      Telefonlar Diyanet'e doğrudan bağlanmaz: servisin kullanıcı başına istek sınırı
- *      çok düşük ve şifremiz uygulamanın içinde durmamalı. Sunucu adresi app.json → extra.vakitSunucu.
- *   2. Aylık Aladhan verisi: api.aladhan.com'dan Diyanet yöntemiyle (13) bu ay ve gelecek ay iner,
- *      telefona (AsyncStorage) yazılır. İnternet yokken de bu kayıttan okunur.
+ * Telefon bir günün vakitlerini şu sırayla arar (getDay):
+ *   1. Diyanet verisi: telefona daha önce inmiş ilçe vakitleri. Üç yoldan gelir:
+ *      bizim sunucumuz (extra.vakitSunucu), ezanvakti.imsakiyem.com, namazvakti.mtopal.dev.
+ *      Hangisinin ne zaman deneneceği prayerTimesService.ts → vakitleriHazirla'da.
+ *   2. Aylık Aladhan verisi: Diyanet yöntemiyle (13) hesaplanmış, telefonda saklı aylık veri.
  *   3. Telefonun kendi hesabı: hiç veri yoksa (ilk açılış, internet yok) aynı kurallarla hesaplanır.
  *
  * Ekranlar `getDay` ile eşzamanlı okur; önce `warmUp` çağrılmalı.
@@ -25,8 +24,9 @@ export interface Place {
   coords: Coordinates;
 }
 
+/** Diyanet İstanbul'un merkez ilçelerini (Üsküdar dahil) tek ilçe olarak verir: 9541 */
 export const DEFAULT_PLACE: Place = {
-  diyanetId: null,
+  diyanetId: 9541,
   name: 'İstanbul, Üsküdar',
   coords: { lat: 41.0256, lon: 29.0153, offsetMin: 180 }
 };
@@ -74,14 +74,36 @@ export function getDays(place: Place, from: DateKey, count: number): DayTimes[] 
 const extra = (Constants.expoConfig?.extra ?? {}) as { vakitSunucu?: string };
 export const API_BASE = (extra.vakitSunucu ?? '').replace(/\/$/, '');
 
-/** Sunucudan gelen bir yıllık veriyi telefona yazar. */
-export async function storeDiyanetYear(diyanetId: number, days: DayTimes[]): Promise<void> {
+/**
+ * İnen Diyanet vakitlerini telefona yazar. `bugun` verilirse 40 günden eski günler silinir
+ * (takvim ve imsakiye geçen ayı da gösterebilsin, telefonda gereksiz veri birikmesin).
+ */
+export async function storeDiyanetYear(diyanetId: number, days: DayTimes[], bugun?: DateKey): Promise<void> {
   await warmUp();
   const c = diyanet!;
   const bucket = { ...(c[String(diyanetId)] ?? {}) };
   for (const d of days) bucket[d.date] = d.times;
   c[String(diyanetId)] = bucket;
+  if (bugun) {
+    const esik = addDays(bugun, -40);
+    for (const id of Object.keys(c)) {
+      for (const gun of Object.keys(c[id])) if (gun < esik) delete c[id][gun];
+      if (Object.keys(c[id]).length === 0) delete c[id];
+    }
+  }
   await saveJson(KEYS.diyanetCache, c);
+}
+
+/** Bu ilçenin bu günü için Diyanet vakti telefonda var mı? */
+export function diyanetGunuVar(diyanetId: number, date: DateKey): boolean {
+  return tamGun(diyanet?.[String(diyanetId)]?.[date]);
+}
+
+/** Bugünden başlayarak kaç gün art arda Diyanet vakti telefonda (en çok `enCok` gün bakılır). */
+export function diyanetKapsami(diyanetId: number, bugun: DateKey, enCok: number): number {
+  let n = 0;
+  while (n < enCok && diyanetGunuVar(diyanetId, addDays(bugun, n))) n++;
+  return n;
 }
 
 /** Sunucudan bir yıllık vakitleri ister. Sunucu adresi yoksa ya da ilçe numarası bilinmiyorsa false. */
@@ -102,7 +124,7 @@ export async function fetchYear(place: Place, year: number): Promise<boolean> {
 // ---------------------------------------------------------------------------
 // 2. Aylık Aladhan verisi
 
-async function zamanAsimiylaGetir(url: string, ms = 15000): Promise<Response> {
+export async function zamanAsimiylaGetir(url: string, ms = 15000): Promise<Response> {
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), ms);
   try {
@@ -145,34 +167,7 @@ function budama(c: AylikCache) {
   }
 }
 
-function ayVarMi(place: Place, ay: string, kaynak: 'diyanet' | 'aladhan'): boolean {
-  if (kaynak === 'diyanet') {
-    const b = place.diyanetId != null ? diyanet?.[String(place.diyanetId)] : undefined;
-    return !!b && Object.keys(b).some((d) => d.startsWith(ay));
-  }
+/** Bu yer için o ayın ("2026-12") Aladhan verisi telefonda var mı? */
+export function aladhanAyiVar(place: Place, ay: string): boolean {
   return !!aylik?.[yerAnahtari(place)]?.[ay];
-}
-
-/**
- * Bu ayın ve gelecek ayın vakitlerini hazırlar (uygulama açılışında, yer değişince ve
- * arka planda günde bir çağrılır). Yeni veri indiyse true döner.
- */
-export async function aylikVakitleriHazirla(place: Place, today: DateKey): Promise<boolean> {
-  await warmUp();
-  let yeni = false;
-  const [y, m] = today.split('-').map(Number);
-  const aylar: [number, number][] = [
-    [y, m],
-    m === 12 ? [y + 1, 1] : [y, m + 1]
-  ];
-  for (const [yy, mm] of aylar) {
-    const ay = `${yy}-${String(mm).padStart(2, '0')}`;
-    if (ayVarMi(place, ay, 'diyanet') || ayVarMi(place, ay, 'aladhan')) continue;
-    if (API_BASE && place.diyanetId != null && (await fetchYear(place, yy))) {
-      yeni = true;
-      continue;
-    }
-    if (await aladhanAyiIndir(place, yy, mm)) yeni = true;
-  }
-  return yeni;
 }

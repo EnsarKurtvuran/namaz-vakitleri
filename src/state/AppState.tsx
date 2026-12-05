@@ -17,7 +17,8 @@ import { listenForActions, setupNotifications, takePending } from '../services/n
 import { gunlukYenilemeyiKaydet } from '../services/arkaPlan';
 import { ayarlariGonder } from '../services/bulut';
 import { fcmBaslat } from '../services/fcm';
-import { aylikVakitleriHazirla, DEFAULT_PLACE, getDay as readDay, Place, warmUp } from '../services/prayerData';
+import { DEFAULT_PLACE, getDay as readDay, Place, warmUp } from '../services/prayerData';
+import { vakitleriHazirla } from '../services/prayerTimesService';
 import { bildirimleriKur } from '../services/vakitPlani';
 import { KEYS, loadJson, saveJson } from '../services/storage';
 
@@ -187,11 +188,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const getDay = useCallback((date: DateKey) => readDay(place, date), [place, vakitSurumu]);
 
-  // Bu ayın ve gelecek ayın vakitlerini indir (yer değişince ve gün dönünce). İnternet yoksa telefonun hesabı kullanılır.
+  // Vakitleri indir (yer değişince ve gün dönünce): Diyanet ilçe vakitleri, olmazsa Aladhan.
+  // İnternet yoksa telefondaki kayıt, o da yoksa telefonun hesabı kullanılır. Yeni veri inince bildirimler yeniden kurulur.
   useEffect(() => {
     if (!ready) return;
     let iptal = false;
-    aylikVakitleriHazirla(place, now.date)
+    vakitleriHazirla(place, now.date)
       .then((yeni) => {
         if (yeni && !iptal) setVakitSurumu((v) => v + 1);
       })

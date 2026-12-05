@@ -1,10 +1,11 @@
 /**
  * Telefonda kalan kayıtlar: Kur'an (kaldığın yer, yer imleri), dualar,
- * Ağacım, hatimler ve bu telefonun üye numarası. Hepsi yedeğe girer.
+ * Ağacım, hatimler, Kur'an okunuş/meal gösterimi ve bu telefonun üye numarası.
  */
 import { agacDuzelt, AgacKaydi, BOS_AGAC, bugununGorevleri, GorevId, gorevDegistir } from '../core/agac';
 import { Hatim } from '../core/hatim';
 import { TOPLAM_AYET } from '../core/kuran';
+import { gosterimDuzelt, KuranGosterimAyari, VARSAYILAN_GOSTERIM } from '../core/kuranCeviri';
 import { dateKey, DateKey } from '../core/time';
 import { VARSAYILAN_LISTE } from '../data/dualar';
 import { kayit } from './store';
@@ -117,3 +118,8 @@ export async function uyeNo(): Promise<string> {
   uyeKaydi.set(yeni);
   return yeni;
 }
+
+// ---------- Kur'an okunuş ve meal gösterimi ----------
+
+/** Okuma ekranında okunuş ve meal açık mı, hangi kaynaktan (src/core/kuranCeviri.ts) */
+export const kuranGosterimKaydi = kayit<KuranGosterimAyari>('vakit.kuran.gosterim.v1', VARSAYILAN_GOSTERIM, gosterimDuzelt);

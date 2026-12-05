@@ -8,7 +8,7 @@
     "android": "expo run:android",
     "ios": "expo run:ios",
     "build:core": "tsc -p tsconfig.core.json",
-    "test:core": "npm run build:core && node --test tests/core.test.js tests/icerik.test.js tests/bulut.test.js",
+    "test:core": "npm run build:core && node --test tests/core.test.js tests/icerik.test.js tests/bulut.test.js tests/servisler.test.js",
     "typecheck": "tsc --noEmit",
     "web": "expo start --web",
     "sunucu:esitle": "node scripts/sunucu-esitle.js",

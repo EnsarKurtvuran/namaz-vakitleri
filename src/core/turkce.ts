@@ -12,3 +12,33 @@ export function iyelikEki(n: number): string {
   if (onlar !== 0) return ONLAR[onlar];
   return Math.abs(n) % 1000 === 0 ? 'i' : 'ü'; // 100'ü, 1000'i
 }
+
+/**
+ * Arama ve eşleştirme anahtarı: büyük/küçük harf ve Türkçe harf farkı gözetmez.
+ * "İstanbul", "ISTANBUL", "istanbul" aynı; "Çorum" ile "corum" aynı.
+ */
+export function aramaAnahtari(s: string): string {
+  return s
+    .replace(/İ/g, 'i')
+    .replace(/I/g, 'ı')
+    .toLowerCase()
+    .replace(/[çc]/g, 'c')
+    .replace(/[ğg]/g, 'g')
+    .replace(/[ıiîİ]/g, 'i')
+    .replace(/[öo]/g, 'o')
+    .replace(/[şs]/g, 's')
+    .replace(/[üuû]/g, 'u')
+    .replace(/[âa]/g, 'a')
+    .trim();
+}
+
+const kucuk = (s: string) => s.replace(/I/g, 'ı').replace(/İ/g, 'i').toLowerCase();
+const buyuk = (s: string) => s.replace(/i/g, 'İ').replace(/ı/g, 'I').toUpperCase();
+
+/** "BÜYÜKÇEKMECE" → "Büyükçekmece", "ŞEHİTKAMİL" → "Şehitkamil", "KAHRAMANMARAŞ" → "Kahramanmaraş" */
+export function turkceBaslik(s: string): string {
+  return kucuk(s.trim().replace(/\s+/g, ' '))
+    .split(/([ -])/)
+    .map((p) => (p === ' ' || p === '-' || !p ? p : buyuk(p[0]) + p.slice(1)))
+    .join('');
+}
