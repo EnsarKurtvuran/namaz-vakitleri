@@ -1,0 +1,400 @@
+2026-12-05 14:14:58.582 A  Vakit[76207:31375] (RunningBoardServices) didChangeInheritances
+2026-12-05 14:14:58.582 Df Vakit[76207:31371] [com.apple.xpc:connection] [0x1091c83c0] activating connection: mach=false listener=false peer=false name=(anonymous)
+2026-12-05 14:14:58.582 Df Vakit[76207:31372] [com.apple.runningboard:connection] Handshake succeeded
+2026-12-05 14:14:58.590 Df Vakit[76207:31372] [com.apple.runningboard:connection] Identity resolved as app<tr.vakit.app((null))>
+2026-12-05 14:14:58.591 Df Vakit[76207:31369] [com.apple.UIKit:BackgroundTask] Incrementing reference count for background assertion <BKSProcessAssertion: 0x106c9d4e0>
+2026-12-05 14:14:58.591 Df Vakit[76207:31369] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x1090d9140>: taskID = 1, taskName = Launch Background Task for Coalescing, creationTime = 2476 (elapsed = 0).
+2026-12-05 14:14:58.591 Df Vakit[76207:31369] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UIApplicationSceneKeyboardSettings on FBSSceneSettings
+2026-12-05 14:14:58.592 Df Vakit[76207:3135c] [com.apple.UIKit:Application] Deactivation reason added: 10; deactivation reasons: 0 -> 1024; animating application lifecycle event: 0
+2026-12-05 14:14:58.592 Df Vakit[76207:3135c] [com.apple.BoardServices:Injection] activating monitor for service com.apple.frontboard.open
+2026-12-05 14:14:58.592 Df Vakit[76207:3135c] [com.apple.BoardServices:Injection] activating monitor for service com.apple.frontboard.workspace-service
+2026-12-05 14:14:58.594 Df Vakit[76207:3135c] [com.apple.FrontBoard:Common] FBSWorkspace registering source: com.apple.frontboard.systemappservices
+2026-12-05 14:14:58.594 Df Vakit[76207:31369] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneOcclusionSettings> on FBSSceneSettings
+2026-12-05 14:14:58.595 Df Vakit[76207:31369] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneInterfaceProtectionSettings> on FBSSceneSettings
+2026-12-05 14:14:58.595 Df Vakit[76207:3135c] [com.apple.FrontBoard:Common] FBSWorkspace connected to endpoint : <BSServiceConnectionEndpoint: 0x1091b8660; target: com.apple.frontboard.systemappservices; service: com.apple.frontboard.workspace-service>
+2026-12-05 14:14:58.595 Df Vakit[76207:3135c] [com.apple.FrontBoard:Common] <FBSWorkspaceScenesClient:0x109134460 com.apple.frontboard.systemappservices> attempting immediate handshake from activate
+2026-12-05 14:14:58.595 Df Vakit[76207:3135c] [com.apple.FrontBoard:Common] <FBSWorkspaceScenesClient:0x109134460 com.apple.frontboard.systemappservices> sent handshake
+2026-12-05 14:14:58.595 Df Vakit[76207:3135c] [com.apple.runningboard:general] Added observer for process assertions expiration warning: <_RBSExpirationWarningClient: 0x1091b9300>
+2026-12-05 14:14:58.596 Df Vakit[76207:31369] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UISceneLayoutPreferencesHostSettingsExtension on FBSSceneSettings
+2026-12-05 14:14:58.597 Df Vakit[76207:31369] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UISceneSafeAreaSettingsExtension on FBSSceneSettings
+2026-12-05 14:14:58.599 Df Vakit[76207:31369] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UISceneLayoutPreferenceClientSettingsExtension on FBSSceneClientSettings
+2026-12-05 14:14:58.600 Df Vakit[76207:31369] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UIHomeAffordanceHostSceneSettings> on FBSSceneSettings
+2026-12-05 14:14:58.600 Df Vakit[76207:3135c] [com.apple.UIKit:UIScreen] Evaluated capturing state as 0 on <UIScreen: 0x1091c8500> for initial
+2026-12-05 14:14:58.600 Df Vakit[76207:3135c] [com.apple.UIKit:UIScreen] Evaluated capturing state as 0 on <UIScreen: 0x1091c8500> for CADisplay KVO
+2026-12-05 14:14:58.600 Df Vakit[76207:31369] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UISystemShellSceneHostingEnvironmentSettings on FBSSceneSettings
+2026-12-05 14:14:58.601 Df Vakit[76207:31369] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UISceneRenderingEnvironmentSettings on FBSSceneSettings
+2026-12-05 14:14:58.602 Df Vakit[76207:3135c] [com.apple.Accessibility:AXSupportCommon] Read CategoryName: per-app = 1, category name = (null)
+2026-12-05 14:14:58.602 Df Vakit[76207:31369] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneRenderingEnvironmentClientSettings> on FBSSceneClientSettings
+2026-12-05 14:14:58.603 Df Vakit[76207:3135c] [com.apple.Accessibility:AXSupportCommon] Read CategoryName: per-app = 0, category name = (null)
+2026-12-05 14:14:58.603 Df Vakit[76207:31369] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneTransitioningHostSettings> on FBSSceneSettings
+2026-12-05 14:14:58.603 Df Vakit[76207:31369] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneFocusSystemSettings> on FBSSceneSettings
+2026-12-05 14:14:58.604 Df Vakit[76207:31369] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UISceneOrientationSettingsExtension on FBSSceneSettings
+2026-12-05 14:14:58.604 Df Vakit[76207:31369] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UISceneOrientationClientSettingsExtension on FBSSceneClientSettings
+2026-12-05 14:14:58.604 Df Vakit[76207:31369] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UISceneWindowingControlClientSettings on FBSSceneClientSettings
+2026-12-05 14:14:58.605 Df Vakit[76207:31369] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneHostingContentSizePreferenceClientSettings> on FBSSceneClientSettings
+2026-12-05 14:14:58.605 Df Vakit[76207:31369] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UISceneHostingTraitCollectionPropagationSettings on FBSSceneSettings
+2026-12-05 14:14:58.608 Df Vakit[76207:31369] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneHostingSheetPresentationSettings> on FBSSceneSettings
+2026-12-05 14:14:58.609 Df Vakit[76207:31369] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneHostingSheetPresentationClientSettings> on FBSSceneClientSettings
+2026-12-05 14:14:58.609 Df Vakit[76207:31369] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneHostingEventDeferringSettings> on FBSSceneSettings
+2026-12-05 14:14:58.609 Df Vakit[76207:3135c] [com.apple.dt.xctest:Default] Registering for test daemon availability notify post.
+2026-12-05 14:14:58.609 Df Vakit[76207:3135c] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-12-05 14:14:58.609 Df Vakit[76207:3135c] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-12-05 14:14:58.609 Df Vakit[76207:3135c] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-12-05 14:14:58.610 Df Vakit[76207:31369] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <UIKit__UITypedKeyValueSceneSettings> on FBSSceneSettings
+2026-12-05 14:14:58.610 Df Vakit[76207:3135c] [com.apple.UIKit:Application] Deactivation reason added: 11; deactivation reasons: 1024 -> 3072; animating application lifecycle event: 0
+2026-12-05 14:14:58.610 Df Vakit[76207:31369] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <UIKit__UITypedKeyValueSceneSettings> on FBSSceneClientSettings
+2026-12-05 14:14:58.610 Df Vakit[76207:31369] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneHostingViewControllerPreferencePropagationClientSettings> on FBSSceneClientSettings
+2026-12-05 14:14:58.611 Df Vakit[76207:31369] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneZoomTransitionSettings> on FBSSceneSettings
+2026-12-05 14:14:58.612 Df Vakit[76207:31371] [com.apple.FrontBoard:SceneExtension] Realizing settings extension FBSSceneSettingsCore on FBSSceneSettings
+2026-12-05 14:14:58.612 Df Vakit[76207:3135c] (React) _setUpFeatureFlags called with release level 2
+2026-12-05 14:14:58.613 Df Vakit[76207:31371] [com.apple.FrontBoard:SceneExtension] Realizing settings extension FBSSceneClientSettingsCore on FBSSceneClientSettings
+2026-12-05 14:14:58.615 Df Vakit[76207:3135c] [com.apple.UIKit:Application] Deactivation reason removed: 10; deactivation reasons: 3072 -> 2048; animating application lifecycle event: 0
+2026-12-05 14:14:58.616 Df Vakit[76207:3135c] [com.apple.UIKit:EventBus] Event Timing Profile for Touch: not found, path="/System/Library/EventTimingProfiles/Sim.Touch.plist"
+2026-12-05 14:14:58.616 Df Vakit[76207:3135c] [com.apple.UIKit:EventBus] Event Timing Profile for Pencil: not found, path="/System/Library/EventTimingProfiles/Sim.Pencil.plist"
+2026-12-05 14:14:58.616 Df Vakit[76207:3135c] [com.apple.UIKit:UpdateScheduler] Selected display: name=LCD (PurpleMain), id=1
+2026-12-05 14:14:58.621 Df Vakit[76207:3135c] [com.apple.xpc:connection] [0x1091c8a00] activating connection: mach=true listener=false peer=false name=com.apple.lsd.mapdb
+2026-12-05 14:14:58.623 Df Vakit[76207:31371] [com.apple.FrontBoard:SceneExtension] UIMutableApplicationSceneSettings setting counterpart class: UIApplicationSceneSettings
+2026-12-05 14:14:58.623 Df Vakit[76207:31371] [com.apple.FrontBoard:SceneExtension] UIMutableApplicationSceneClientSettings setting counterpart class: UIApplicationSceneClientSettings
+2026-12-05 14:14:58.624 Df Vakit[76207:31371] [com.apple.FrontBoard:SceneExtension] Realizing settings extension FBSSceneTransitionContextCore on FBSSceneTransitionContext
+2026-12-05 14:14:58.645 Df Vakit[76207:3135c] [com.apple.BoardServices:XPCErrors] [C:2] Alloc com.apple.backboard.hid-services.xpc
+2026-12-05 14:14:58.645 Df Vakit[76207:3135c] [com.apple.xpc:connection] [0x1091c8c80] activating connection: mach=false listener=false peer=false name=(anonymous)
+2026-12-05 14:14:58.650 Df Vakit[76207:3135c] [com.apple.app_launch_measurement:ApplicationLaunch] alm_acquire_pageins_recording_assertion: acquired pageins recording assertion!
+2026-12-05 14:14:58.651 Df Vakit[76207:31371] [com.apple.BackBoard:EventDelivery] BKSHIDEventDeliveryManager - connection activation
+2026-12-05 14:14:58.653 Df Vakit[76207:3135c] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: Persistent SceneSession Map Update, expirationHandler: <__NSGlobalBlock__: 0x1e78c84e8>
+2026-12-05 14:14:58.653 Df Vakit[76207:3135c] [com.apple.UIKit:BackgroundTask] Reusing background assertion <BKSProcessAssertion: 0x106c9d4e0>
+2026-12-05 14:14:58.653 Df Vakit[76207:3135c] [com.apple.UIKit:BackgroundTask] Incrementing reference count for background assertion <BKSProcessAssertion: 0x106c9d4e0>
+2026-12-05 14:14:58.653 Df Vakit[76207:3135c] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x109295bc0>: taskID = 2, taskName = Persistent SceneSession Map Update, creationTime = 2476 (elapsed = 0).
+2026-12-05 14:14:58.653 Df Vakit[76207:3135c] [com.apple.UIKit:Application] Deactivation reason added: 5; deactivation reasons: 2048 -> 2080; animating application lifecycle event: 1
+2026-12-05 14:14:58.654 Df Vakit[76207:3135c] [com.apple.UIKit:InterfaceStyle] Should send trait collection or coordinate space update, interface style 1 -> 1, <UIWindowScene: 0x106c98890> (E832E465-72BE-4418-97DE-66ECB432E9F7)
+2026-12-05 14:14:58.654 Df Vakit[76207:3135c] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x106c98890> (E832E465-72BE-4418-97DE-66ECB432E9F7)
+2026-12-05 14:14:58.655 Df Vakit[76207:3135c] [com.apple.UIKit:HomeAffordanceObservation] Initializing: <_UIHomeAffordanceSceneNotifier: 0x1092b95e0>; with scene: <UIWindowScene: 0x106c98890>
+2026-12-05 14:14:58.655 Df Vakit[76207:3135c] [com.apple.BacklightServices:scenes] 0x109062a00 setDelegate:<0x109062b20 _UIBacklightEnvironment> hasDelegate:YES for environment:sceneID:tr.vakit.app-default
+2026-12-05 14:14:58.655 Df Vakit[76207:3135c] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x106c98890> (E832E465-72BE-4418-97DE-66ECB432E9F7)
+2026-12-05 14:14:58.655 Df Vakit[76207:3135c] [com.apple.UIKit:EventDeferring] [0x1092b8e00] Initialized with scene: <UIWindowScene: 0x106c98890>; behavior: <_UIEventDeferringBehavior_iOS: 0x10939d080>; availableForProcess: 1, systemShellManagesKeyboardFocus: 1
+2026-12-05 14:14:58.657 Df Vakit[76207:31371] [com.apple.BackBoard:EventDelivery] BKSHIDEventObserver - connection activation
+2026-12-05 14:14:58.657 Df Vakit[76207:3135c] [com.apple.BackBoard:EventDelivery] policyStatus:<BKSHIDEventDeliveryPolicyObserver: 0x1090642a0; process scope; status: target> was:none
+2026-12-05 14:14:58.657 Df Vakit[76207:3135c] [com.apple.UIKit:KeyWindow] Setting default evaluation strategy for UIUserInterfaceIdiomPhone to LastOneWins
+2026-12-05 14:14:58.657 Df Vakit[76207:3135c] [com.apple.UIKit:KeyWindow] Scene target of keyboard event deferring environment did change: 1; scene: UIWindowScene: 0x106c98890; scene identity: com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Atr.vakit.app-default
+2026-12-05 14:14:58.657 Df Vakit[76207:3135c] [com.apple.UIKit:EventDeferring] [0x1092b8e00] Scene target of event deferring environments did update: scene: 0x106c98890; current systemShellManagesKeyboardFocus: 1; systemShellManagesKeyboardFocusForScene: 1; eligibleForRecordRemoval: 1;
+2026-12-05 14:14:58.657 Df Vakit[76207:3135c] [com.apple.UIKit:KeyWindow] Scene became target of keyboard event deferring environment: UIWindowScene: 0x106c98890; scene identity: com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Atr.vakit.app-default
+2026-12-05 14:14:58.657 Df Vakit[76207:3135c] [com.apple.UIKit:KeyWindow] Stack[KeyWindow] 0x109062ca0: Taking no further action for migration from LastOneWins -> SystemShellManaged as there are no scenes
+2026-12-05 14:14:58.657 Df Vakit[76207:3135c] [com.apple.UIKit:KeyWindow] Setting default evaluation strategy for UIUserInterfaceIdiomPhone to SystemShellManaged
+2026-12-05 14:14:58.657 Df Vakit[76207:3135c] [com.apple.UIKit:KeyWindow] Key window needs update: 0; currentKeyWindowScene: 0x0; evaluatedKeyWindowScene: 0x106c98890; currentApplicationKeyWindow: 0x0; evaluatedApplicationKeyWindow: 0x0; reason: UIWindowScene: 0x106c98890: Window scene became target of keyboard environment
+2026-12-05 14:14:58.657 Df Vakit[76207:3135c] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x106c98890> (E832E465-72BE-4418-97DE-66ECB432E9F7)
+2026-12-05 14:14:58.657 Df Vakit[76207:3135c] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x106c98890> (E832E465-72BE-4418-97DE-66ECB432E9F7)
+2026-12-05 14:14:58.658 Df Vakit[76207:3135c] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x106c98890> (E832E465-72BE-4418-97DE-66ECB432E9F7)
+2026-12-05 14:14:58.671 Df Vakit[76207:3135c] [com.apple.network:] networkd_settings_read_from_file_locked initialized networkd settings by reading plist directly
+2026-12-05 14:14:58.671 Df Vakit[76207:3135c] [com.apple.network:] networkd_settings_read_from_file_locked initialized networkd settings by reading plist directly
+2026-12-05 14:14:58.807 Df Vakit[76207:3135c] [com.apple.UIKit:Orientation] <UIWindowScene: 0x106c98890> (E832E465-72BE-4418-97DE-66ECB432E9F7) Scene updated orientation preferences: none -> ( Pu )
+2026-12-05 14:14:58.817 Df Vakit[76207:3135c] [com.apple.UIKit:KeyWindow] Key window API is scene-level: YES
+2026-12-05 14:14:58.817 Df Vakit[76207:3135c] [com.apple.UIKit:KeyWindow] UIWindowScene: 0x106c98890: Window became key in scene: UIWindow: 0x1091e8000; contextId: 0x9C2C001: reason: UIWindowScene: 0x106c98890: Window requested to become key in scene: 0x1091e8000
+2026-12-05 14:14:58.817 Df Vakit[76207:3135c] [com.apple.UIKit:KeyWindow] Key window needs update: 1; currentKeyWindowScene: 0x0; evaluatedKeyWindowScene: 0x106c98890; currentApplicationKeyWindow: 0x0; evaluatedApplicationKeyWindow: 0x1091e8000; reason: UIWindowScene: 0x106c98890: Window requested to become key in scene: 0x1091e8000
+2026-12-05 14:14:58.817 Df Vakit[76207:3135c] [com.apple.UIKit:KeyWindow] Window did become application key: UIWindow: 0x1091e8000; contextId: 0x9C2C001; scene identity: com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Atr.vakit.app-default
+2026-12-05 14:14:58.817 Df Vakit[76207:3135c] [com.apple.UIKit:EventDeferring] [0x1092b8e00] Begin local event deferring requested for token: 0x109064a20; environments: 1; reason: UIWindowScene: 0x106c98890: Begin event deferring in keyboardFocus for window: 0x1091e8000
+2026-12-05 14:14:58.821 Df Vakit[76207:3135c] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x106c98890> (E832E465-72BE-4418-97DE-66ECB432E9F7)
+2026-12-05 14:14:58.822 Df Vakit[76207:31371] [com.apple.BackBoard:EventDelivery] policyStatus:<BKSHIDEventDeliveryPolicyObserver: 0x1090642a0; token: com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Atr.vakit.app-default; status: ancestor> was:target
+2026-12-05 14:14:58.824 Df Vakit[76207:3135c] [com.apple.UIKit:AppLifecycle] sceneOfRecord: sceneID: sceneID:tr.vakit.app-default  persistentID: E832E465-72BE-4418-97DE-66ECB432E9F7
+2026-12-05 14:14:58.824 Df Vakit[76207:3135c] [com.apple.UIKit:Application] Ignoring already applied deactivation reason: 5; deactivation reasons: 2080
+2026-12-05 14:14:58.825 Df Vakit[76207:3135c] [com.apple.UIKit:Application] Deactivation reason added: 12; deactivation reasons: 2080 -> 6176; animating application lifecycle event: 1
+2026-12-05 14:14:58.830 Df Vakit[76207:3135c] [com.apple.UIKit:Application] Deactivation reason removed: 11; deactivation reasons: 6176 -> 4128; animating application lifecycle event: 1
+2026-12-05 14:14:58.832 Df Vakit[76207:3135c] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneIntelligenceSupportSettings> on FBSSceneSettings
+2026-12-05 14:14:58.835 Df Vakit[76207:31369] [com.apple.UIIntelligenceSupport:xpc] establishing connection to agent
+2026-12-05 14:14:58.836 Df Vakit[76207:3135c] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x106c98890> (E832E465-72BE-4418-97DE-66ECB432E9F7)
+2026-12-05 14:14:58.838 Df Vakit[76207:31369] [com.apple.xpc:session] [0x1091ed770] Session created.
+2026-12-05 14:14:58.838 Df Vakit[76207:31369] [com.apple.xpc:session] [0x1091ed770] Session created from connection [0x10bcd52c0]
+2026-12-05 14:14:58.839 Df Vakit[76207:31369] [com.apple.xpc:connection] [0x10bcd52c0] activating connection: mach=true listener=false peer=false name=com.apple.uiintelligencesupport.agent
+2026-12-05 14:14:58.839 Df Vakit[76207:31369] [com.apple.xpc:session] [0x1091ed770] Session activated
+2026-12-05 14:14:58.841 Df Vakit[76207:3135c] [com.apple.xpc:connection] [0x10bcd4a00] activating connection: mach=true listener=false peer=false name=com.apple.IOSurface.Remote
+2026-12-05 14:14:58.853 Df Vakit[76207:3135c] [com.apple.network:activity] Create activity from XPC object <nw_activity 50:1 [C10FD3AB-D071-407B-A894-88CC6BBF221E] (reporting strategy default)>
+2026-12-05 14:14:58.853 Df Vakit[76207:3135c] [com.apple.network:activity] Create activity from XPC object <nw_activity 50:2 [DF2BEAA0-50F5-43DB-AC4C-898362715688] (reporting strategy default)>
+2026-12-05 14:14:58.853 Df Vakit[76207:3135c] [com.apple.network:activity] Set activity <nw_activity 50:1 [C10FD3AB-D071-407B-A894-88CC6BBF221E] (reporting strategy default)> as the global parent
+2026-12-05 14:14:58.853 Df Vakit[76207:3135c] [com.apple.UIKit:BackgroundTask] Ending background task with UIBackgroundTaskIdentifier: 1
+2026-12-05 14:14:58.853 Df Vakit[76207:3135c] [com.apple.UIKit:BackgroundTask] Ending task with identifier 1 and description: <_UIBackgroundTaskInfo: 0x1090d9140>: taskID = 1, taskName = Launch Background Task for Coalescing, creationTime = 2476 (elapsed = 0), _expireHandler: (null)
+2026-12-05 14:14:58.853 Df Vakit[76207:3135c] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x106c9d4e0> (used by background task with identifier 1: <_UIBackgroundTaskInfo: 0x1090d9140>: taskID = 1, taskName = Launch Background Task for Coalescing, creationTime = 2476 (elapsed = 0))
+2026-12-05 14:14:58.854 Df Vakit[76207:3135c] [com.apple.UIKit:EventDeferring] [0x1092b8e00] Scene target of event deferring environments did update: scene: 0x106c98890; current systemShellManagesKeyboardFocus: 1; systemShellManagesKeyboardFocusForScene: 1; eligibleForRecordRemoval: 1;
+2026-12-05 14:14:58.854 Df Vakit[76207:3135c] [com.apple.UIKit:KeyWindow] Scene became target of keyboard event deferring environment: UIWindowScene: 0x106c98890; scene identity: com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Atr.vakit.app-default
+2026-12-05 14:14:58.854 Df Vakit[76207:31375] [com.apple.CoreAnalytics:client] No XPC connection in Simulator
+2026-12-05 14:14:58.855 E  Vakit[76207:31375] [com.apple.app_launch_measurement:General] Failed to send CA Event for app launch measurements for ca_event_type: 0 event_name: com.apple.app_launch_measurement.FirstFramePresentationMetric
+2026-12-05 14:14:58.856 Df Vakit[76207:3135c] [com.apple.UIKit:UpdateScheduler] Target list changed: <CADisplay:LCD PurpleMain>
+2026-12-05 14:14:58.859 Df Vakit[76207:3135c] [com.apple.UIKit:AppLifecycle] sceneOfRecord: sceneID: sceneID:tr.vakit.app-default  persistentID: E832E465-72BE-4418-97DE-66ECB432E9F7
+2026-12-05 14:14:58.866 Df Vakit[76207:3135c] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x106c98890> (E832E465-72BE-4418-97DE-66ECB432E9F7)
+2026-12-05 14:14:58.868 Df Vakit[76207:3135c] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x106c98890> (E832E465-72BE-4418-97DE-66ECB432E9F7)
+2026-12-05 14:14:58.868 Df Vakit[76207:3135c] [com.apple.UIKit:AppLifecycle] sceneOfRecord: sceneID: sceneID:tr.vakit.app-default  persistentID: E832E465-72BE-4418-97DE-66ECB432E9F7
+2026-12-05 14:14:58.869 Df Vakit[76207:3135c] [com.apple.UIKit:Application] Deactivation reason removed: 12; deactivation reasons: 4128 -> 32; animating application lifecycle event: 1
+2026-12-05 14:14:58.869 Df Vakit[76207:3135c] [com.apple.KeyboardArbiter:Client] Send setDeactivating: N (-DeactivationReason:SuspendedEventsOnly)
+2026-12-05 14:14:58.869 Df Vakit[76207:3135c] [com.apple.UIKit:Application] Deactivation reason removed: 5; deactivation reasons: 32 -> 0; animating application lifecycle event: 0
+2026-12-05 14:14:58.871 Df Vakit[76207:3135c] [com.apple.KeyboardArbiter:Client] startConnection
+2026-12-05 14:14:58.872 Df Vakit[76207:3135c] [com.apple.xpc:connection] [0x10bcd4dc0] activating connection: mach=true listener=false peer=false name=com.apple.UIKit.KeyboardManagement.hosted
+2026-12-05 14:14:58.879 Df Vakit[76207:3135c] [com.apple.KeyboardArbiter:Client] handleKeyboardChange: set currentKeyboard:N (wasKeyboard:N)
+2026-12-05 14:14:58.900 Df Vakit[76207:3135c] [com.apple.UIKit:KeyboardSceneDelegate] forceReloadInputViews
+2026-12-05 14:14:58.900 Df Vakit[76207:3135c] [com.apple.UIKit:KeyboardSceneDelegate] Reloading input views for key-window scene responder: <(null): 0x0; > force:Y
+2026-12-05 14:14:58.902 Df Vakit[76207:3135c] [com.apple.UIKit:KeyboardArbiterClientLog] isWritingToolsHandlingKeyboardTracking:Y (WT ready:Y, Arbiter ready:Y)
+2026-12-05 14:14:58.902 Df Vakit[76207:3135c] [com.apple.FrontBoard:SceneExtension] Realizing settings extension SBUISecureRenderingSettingsExtension on FBSSceneSettings
+2026-12-05 14:14:58.905 Df Vakit[76207:3135c] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x106c98890> (E832E465-72BE-4418-97DE-66ECB432E9F7)
+2026-12-05 14:14:58.906 Df Vakit[76207:3135c] [com.apple.UIKit:AppLifecycle] sceneOfRecord: sceneID: sceneID:tr.vakit.app-default  persistentID: E832E465-72BE-4418-97DE-66ECB432E9F7
+2026-12-05 14:14:58.920 A  Vakit[76207:31369] (RunningBoardServices) didChangeInheritances
+2026-12-05 14:14:58.947 Df Vakit[76207:3135c] [com.apple.network:activity] <nw_activity 50:1 [C10FD3AB-D071-407B-A894-88CC6BBF221E] (global parent) (reporting strategy default) complete (reason success)> complete with reason 2 (success), duration 2201ms
+2026-12-05 14:14:58.947 Df Vakit[76207:3135c] [com.apple.network:activity] <nw_activity 50:2 [DF2BEAA0-50F5-43DB-AC4C-898362715688] (reporting strategy default) complete (reason success)> complete with reason 2 (success), duration 2201ms
+2026-12-05 14:14:58.947 Df Vakit[76207:3135c] [com.apple.network:activity] Unsetting the global parent activity <nw_activity 50:1 [C10FD3AB-D071-407B-A894-88CC6BBF221E] (global parent) (reporting strategy default) complete (reason success)>
+2026-12-05 14:14:58.947 Df Vakit[76207:3135c] [com.apple.network:activity] Unset the global parent activity
+2026-12-05 14:14:58.947 Df Vakit[76207:3135c] [com.apple.app_launch_measurement:ApplicationLaunch] alm_release_pageins_recording_assertion: releasing pageins recording assertion
+2026-12-05 14:14:58.948 E  Vakit[76207:31371] [com.apple.app_launch_measurement:General] Failed to send CA Event for app launch measurements for ca_event_type: 1 event_name: com.apple.app_launch_measurement.ExtendedLaunchMetrics
+2026-12-05 14:14:58.979 Df Vakit[76207:31375] [com.apple.xpc:connection] [0x10bcd48c0] activating connection: mach=true listener=false peer=false name=com.apple.fontservicesd
+2026-12-05 14:14:59.116 Df Vakit[76207:3135c] [com.apple.Accessibility:AXCommon] Read Per-App on Init: Smart invert = (null)
+2026-12-05 14:14:59.176 Df Vakit[76207:31375] [com.apple.UIKit:BackgroundTask] Ending background task with UIBackgroundTaskIdentifier: 2
+2026-12-05 14:14:59.177 Df Vakit[76207:31375] [com.apple.UIKit:BackgroundTask] Ending task with identifier 2 and description: <_UIBackgroundTaskInfo: 0x109295bc0>: taskID = 2, taskName = Persistent SceneSession Map Update, creationTime = 2476 (elapsed = 0), _expireHandler: <__NSGlobalBlock__: 0x1e78c84e8>
+2026-12-05 14:14:59.177 Df Vakit[76207:31375] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x106c9d4e0> (used by background task with identifier 2: <_UIBackgroundTaskInfo: 0x109295bc0>: taskID = 2, taskName = Persistent SceneSession Map Update, creationTime = 2476 (elapsed = 0))
+2026-12-05 14:14:59.177 Df Vakit[76207:31375] [com.apple.UIKit:BackgroundTask] Will invalidate assertion: <BKSProcessAssertion: 0x106c9d4e0> for task identifier: 2
+2026-12-05 14:14:59.242 A  Vakit[76207:31375] (Security) SecItemCopyMatching_ios
+2026-12-05 14:14:59.243 Df Vakit[76207:31375] [com.apple.securityd:secitemratelimit] Not internal release, disabling SIRL
+2026-12-05 14:14:59.244 Df Vakit[76207:31375] [com.apple.securityd:thread-local-client-debug] SecSecurityClientGet new thread!
+2026-12-05 14:14:59.245 Df Vakit[76207:31375] [com.apple.securityd:keychain] System Keychain Always Supported set via feature flag to disabled
+2026-12-05 14:14:59.245 Df Vakit[76207:31375] [com.apple.xpc:connection] [0x10bcd4280] activating connection: mach=true listener=false peer=false name=com.apple.securityd
+2026-12-05 14:14:59.261 E  Vakit[76207:31378] [com.facebook.react.log:javascript] '[expo-notifications] Error reading persisted server registration info: ', { [Error: Calling the 'getRegistrationInfoAsync' function has failed
+→ Caused by: Keychain access failed: A required entitlement isn't present.] code: '-34018' }
+2026-12-05 14:14:59.321 Df Vakit[76207:31369] [com.apple.FileURL:default] kExcludedFromBackupXattrName set on path: /Users/runner/Library/Developer/CoreSimulator/Devices/8670E6AF-5319-4748-8377-A0562972F623/data/Containers/Data/Application/EA39AD7F-EA7A-4B2A-8479-1F1AAF7F2404/Library/Application Support/tr.vakit.app/RCTAsyncLocalStorage_V1
+2026-12-05 14:14:59.358 Df Vakit[76207:31374] [com.apple.UserNotifications:Connections] [tr.vakit.app] Getting notification categories (async)
+2026-12-05 14:14:59.375 Df Vakit[76207:31374] [com.apple.xpc:connection] [0x10bcd4500] activating connection: mach=true listener=false peer=false name=com.apple.usernotifications.listener
+2026-12-05 14:14:59.418 Df Vakit[76207:31374] [com.apple.UserNotifications:Connections] [tr.vakit.app] Got 0 notification categories [ hasCompletionHandler: 1 ]
+2026-12-05 14:14:59.418 Df Vakit[76207:31384] [com.apple.UserNotifications:Connections] [tr.vakit.app] Setting 1 notification categories
+2026-12-05 14:14:59.428 Df Vakit[76207:3135c] [PrototypeTools:domain] Not observing PTDefaults on customer install.
+2026-12-05 14:14:59.432 Df Vakit[76207:3135c] [com.apple.runningboard:connection] Creating side-channel connection to com.apple.runningboard
+2026-12-05 14:14:59.432 Df Vakit[76207:3135c] [com.apple.xpc:connection] [0x10bcd75c0] activating connection: mach=true listener=false peer=false name=com.apple.runningboard
+2026-12-05 14:14:59.433 Df Vakit[76207:3135c] [com.apple.runningboard:process] Hit the server for a process handle 1ca1139b000129af that resolved to: [app<tr.vakit.app((null))>:76207]
+2026-12-05 14:14:59.560 Df Vakit[76207:31374] [com.apple.UserNotifications:Connections] [tr.vakit.app] Getting notification settings (async)
+2026-12-05 14:14:59.562 Df Vakit[76207:31375] [com.apple.UserNotifications:Connections] [tr.vakit.app] Got notification settings [ hasResult: 1 hasCompletionHandler: 1 ]
+2026-12-05 14:14:59.567 Df Vakit[76207:31375] [com.apple.CFNetwork:Default] Initializing NSHTTPCookieStorage singleton
+2026-12-05 14:14:59.567 Df Vakit[76207:31375] [com.apple.CFNetwork:Default] Initializing CFHTTPCookieStorage singleton
+2026-12-05 14:14:59.567 Df Vakit[76207:31375] [com.apple.CFNetwork:Default] Creating default cookie storage with process/bundle identifier
+2026-12-05 14:14:59.568 A  Vakit[76207:31375] (libsystem_containermanager.dylib) container_system_group_path_for_identifier
+2026-12-05 14:14:59.568 Df Vakit[76207:31375] [com.apple.containermanager:xpc] Requesting container lookup; class = 13, identifier = com.apple.nsurlsessiond, group_identifier = systemgroup.com.apple.nsurlstoragedresources, create = 1, temp = 0, euid = 501, uid = 501
+2026-12-05 14:14:59.568 A  Vakit[76207:31375] (libsystem_containermanager.dylib) container_query_t
+2026-12-05 14:14:59.568 Df Vakit[76207:31375] [com.apple.containermanager:xpc] Query; euid = 501, uid = 501, class = 13, identifier = [com.apple.nsurlsessiond](1), flags = 900000003
+2026-12-05 14:14:59.573 Df Vakit[76207:31375] [com.apple.containermanager:unspecified] _container_query_get_result_at_index: success
+2026-12-05 14:14:59.573 A  Vakit[76207:31375] (libsystem_containermanager.dylib) container_copy_object
+2026-12-05 14:14:59.573 Df Vakit[76207:31375] [com.apple.containermanager:unspecified] container_system_group_path_for_identifier: success
+2026-12-05 14:14:59.574 Df Vakit[76207:31375] [com.apple.CFNetwork:Default] Task <966CBC82-4F73-4B09-8CA7-43BC5344E5AA>.<1> resuming, timeouts(0.0, 604800.0) qos(0x19) voucher((null)) activity(00000000-0000-0000-0000-000000000000)
+2026-12-05 14:14:59.574 A  Vakit[76207:31375] (CoreFoundation) Loading Preferences From User Session CFPrefsD
+2026-12-05 14:14:59.604 Df Vakit[76207:31369] [com.apple.CFNetwork:Default] Initializing AlternativeServices Storage singleton
+2026-12-05 14:14:59.604 Df Vakit[76207:31369] [com.apple.FileURL:default] kExcludedFromBackupXattrName set on path: /Users/runner/Library/Developer/CoreSimulator/Devices/8670E6AF-5319-4748-8377-A0562972F623/data/Containers/Data/Application/EA39AD7F-EA7A-4B2A-8479-1F1AAF7F2404/Library/HTTPStorages/tr.vakit.app
+2026-12-05 14:14:59.609 Df Vakit[76207:31369] [com.apple.CFNetwork:Default] Connection 0: creating secure tcp or quic connection
+2026-12-05 14:14:59.619 Df Vakit[76207:31369] [com.apple.CFNetwork:Default] Connection 1: enabling TLS
+2026-12-05 14:14:59.619 Df Vakit[76207:31369] [com.apple.CFNetwork:Default] Connection 1: starting, TC(0x0)
+2026-12-05 14:14:59.620 Df Vakit[76207:31369] [com.apple.network:connection] [C1 E8BEFED6-9587-4FB9-81C1-7621F0C1F69F Hostname#517a7f7b:443 quic-connection, url: https://ezanvakti.imsakiyem.com/api/prayer-times/9541/range, definite, attribution: developer, context: com.apple.CFNetwork.NSURLSession.{873910A0-7A0A-4961-ABF4-4EB48EB7A3D2}{(null)}{Y}{2}{0x0} (private), proc: 26AB6B3A-EF5C-3671-9464-1A0265F7D9C8, delegated upid: 0] start
+2026-12-05 14:14:59.625 Df Vakit[76207:31369] [com.apple.network:connection] [C1 Hostname#517a7f7b:443 initial parent-flow ((null))] event: path:start @0.005s
+2026-12-05 14:14:59.626 Df Vakit[76207:31369] [com.apple.network:connection] [C1 Hostname#517a7f7b:443 waiting parent-flow (satisfied (Path is satisfied), interface: en0)] event: path:satisfied @0.006s, uuid: 9230D045-46DB-45A0-B7F2-8739CB5B1148
+2026-12-05 14:14:59.632 E  Vakit[76207:3135c] [com.apple.UIKit:UIFocus] RCTScrollViewComponentView implements focusItemsInRect: - caching for linear focus movement is limited as long as this view is on screen.
+2026-12-05 14:14:59.641 Df Vakit[76207:31369] [com.apple.network:connection] [C1 Hostname#517a7f7b:443 in_progress parent-flow (satisfied (Path is satisfied), interface: en0)] event: flow:start_connect @0.020s
+2026-12-05 14:14:59.641 Df Vakit[76207:31369] [com.apple.network:connection] nw_connection_report_state_with_handler_on_nw_queue [C1] reporting state preparing
+2026-12-05 14:14:59.649 Df Vakit[76207:31369] [com.apple.network:connection] [C1 Hostname#517a7f7b:443 in_progress parent-flow (satisfied (Path is satisfied), interface: en0)] event: flow:start_child @0.029s
+2026-12-05 14:14:59.649 Df Vakit[76207:31369] [com.apple.network:connection] [C1.1 Hostname#517a7f7b:443 initial path ((null))] event: path:start @0.029s
+2026-12-05 14:14:59.649 Df Vakit[76207:31369] [com.apple.network:connection] [C1.1 Hostname#517a7f7b:443 waiting path (satisfied (Path is satisfied), interface: en0)] event: path:satisfied @0.029s, uuid: 9230D045-46DB-45A0-B7F2-8739CB5B1148
+2026-12-05 14:14:59.649 Df Vakit[76207:31369] [com.apple.network:connection] [C1.1 Hostname#517a7f7b:443 in_progress transform (satisfied (Path is satisfied), interface: en0)] event: transform:start @0.029s
+2026-12-05 14:14:59.650 Df Vakit[76207:31369] [com.apple.network:connection] [C1.1.1 Hostname#517a7f7b:443 initial path ((null))] event: path:start @0.029s
+2026-12-05 14:14:59.652 Df Vakit[76207:31369] [com.apple.network:connection] [C1.1.1 Hostname#517a7f7b:443 waiting path (satisfied (Path is satisfied), interface: en0)] event: path:satisfied @0.031s, uuid: 966EBD2E-BAD0-4E9D-9A7D-2A3FB8A902F4
+2026-12-05 14:14:59.652 Df Vakit[76207:31369] [com.apple.network:connection] [C1.1.1 Hostname#517a7f7b:443 in_progress resolver (satisfied (Path is satisfied), interface: en0)] event: resolver:start_dns @0.032s
+2026-12-05 14:14:59.653 Df Vakit[76207:31369] [com.apple.CFNetwork:Default] Task <966CBC82-4F73-4B09-8CA7-43BC5344E5AA>.<1> setting up Connection 1
+2026-12-05 14:14:59.687 Df Vakit[76207:31374] [com.apple.network:connection] nw_endpoint_resolver_update [C1.1.1 Hostname#517a7f7b:443 in_progress resolver (satisfied (Path is satisfied), interface: en0)] Adding endpoint handler for IPv4#86392f9d:443
+2026-12-05 14:14:59.687 Df Vakit[76207:31374] [com.apple.network:connection] [C1.1.1 Hostname#517a7f7b:443 in_progress resolver (satisfied (Path is satisfied), interface: en0)] event: resolver:receive_dns @0.067s
+2026-12-05 14:14:59.687 Df Vakit[76207:31374] [com.apple.network:connection] [C1.1.1.1 IPv4#86392f9d:443 initial path ((null))] event: path:start @0.067s
+2026-12-05 14:14:59.687 Df Vakit[76207:31374] [com.apple.network:connection] [C1.1.1.1 IPv4#86392f9d:443 waiting path (satisfied (Path is satisfied), interface: en0)] event: path:satisfied @0.067s, uuid: 538C4A15-2DC2-421D-9DD0-E54DB7E97CB2
+2026-12-05 14:14:59.691 Df Vakit[76207:31374] [com.apple.network:connection] [C1.1.1.1 IPv4#86392f9d:443 in_progress socket-flow (satisfied (Path is satisfied), interface: en0)] event: flow:start_connect @0.070s
+2026-12-05 14:14:59.717 Df Vakit[76207:31371] [com.apple.CFNetwork:Default] Garbage collection for alternative services
+2026-12-05 14:14:59.852 Df Vakit[76207:31374] [com.apple.network:connection] nw_socket_handle_socket_event [C1.1.1.1:3] Socket received CONNECTED event
+2026-12-05 14:14:59.853 Df Vakit[76207:31374] [com.apple.network:connection] nw_flow_connected [C1.1.1.1 IPv4#86392f9d:443 in_progress socket-flow (satisfied (Path is satisfied), interface: en0)] Transport protocol connected (socket)
+2026-12-05 14:14:59.853 Df Vakit[76207:31374] [com.apple.network:connection] [C1.1.1.1 IPv4#86392f9d:443 in_progress socket-flow (satisfied (Path is satisfied), interface: en0)] event: flow:finish_transport @0.233s
+2026-12-05 14:14:59.884 Df Vakit[76207:31374] [com.apple.network:boringssl] boringssl_session_apply_protocol_options_for_transport_block_invoke_2(2367) [C1.1.1.1:2][0x10ff60a60] TLS configured [server(0) min_version(0x0303) max_version(0x0304) name(redacted) tickets(false) false_start(false) enforce_ev(false) enforce_ats(false) ats_non_pfs_ciphersuite_allowed(false) cc_mode_enforced(false) ech(false) pqtls(true), pake(false) skip_ats_trust(false)]
+2026-12-05 14:14:59.884 Df Vakit[76207:31374] [com.apple.network:boringssl] boringssl_context_info_handler(2806) [C1.1.1.1:2][0x10ff60a60] Client handshake started
+2026-12-05 14:14:59.885 Df Vakit[76207:31374] [com.apple.network:boringssl] boringssl_context_info_handler(2823) [C1.1.1.1:2][0x10ff60a60] Client handshake state: TLS client enter_early_data
+2026-12-05 14:14:59.885 Df Vakit[76207:31374] [com.apple.network:boringssl] boringssl_context_info_handler(2823) [C1.1.1.1:2][0x10ff60a60] Client handshake state: TLS client read_server_hello
+2026-12-05 14:15:00.046 Df Vakit[76207:31374] [com.apple.network:boringssl] boringssl_context_info_handler(2823) [C1.1.1.1:2][0x10ff60a60] Client handshake state: TLS 1.3 client read_hello_retry_request
+2026-12-05 14:15:00.046 Df Vakit[76207:31374] [com.apple.network:boringssl] boringssl_context_info_handler(2823) [C1.1.1.1:2][0x10ff60a60] Client handshake state: TLS 1.3 client read_server_hello
+2026-12-05 14:15:00.046 Df Vakit[76207:31374] [com.apple.network:boringssl] boringssl_context_info_handler(2823) [C1.1.1.1:2][0x10ff60a60] Client handshake state: TLS 1.3 client read_encrypted_extensions
+2026-12-05 14:15:00.048 Df Vakit[76207:31374] [com.apple.network:boringssl] boringssl_context_info_handler(2823) [C1.1.1.1:2][0x10ff60a60] Client handshake state: TLS 1.3 client read_certificate_request
+2026-12-05 14:15:00.048 Df Vakit[76207:31374] [com.apple.network:boringssl] boringssl_context_info_handler(2823) [C1.1.1.1:2][0x10ff60a60] Client handshake state: TLS 1.3 client read_server_certificate
+2026-12-05 14:15:00.049 Df Vakit[76207:31374] [com.apple.network:boringssl] boringssl_context_info_handler(2823) [C1.1.1.1:2][0x10ff60a60] Client handshake state: TLS 1.3 client read_server_certificate_verify
+2026-12-05 14:15:00.053 Df Vakit[76207:31374] [com.apple.network:boringssl] boringssl_context_evaluate_trust_async(2249) [C1.1.1.1:2][0x10ff60a60] Performing external trust evaluation
+2026-12-05 14:15:00.053 A  Vakit[76207:31374] (Security) SecKeyCopyPublicBytes
+2026-12-05 14:15:00.053 A  Vakit[76207:31374] (Security) SecKeyCopyAttributes
+2026-12-05 14:15:00.053 A  Vakit[76207:31374] (Security) SecKeyCopyPublicBytes
+2026-12-05 14:15:00.053 Df Vakit[76207:31374] [com.apple.network:boringssl] boringssl_context_evaluate_trust_async_external(2234) [C1.1.1.1:2][0x10ff60a60] Asyncing for external verify block
+2026-12-05 14:15:00.053 Df Vakit[76207:31374] [com.apple.CFNetwork:Default] Connection 1: asked to evaluate TLS Trust
+2026-12-05 14:15:00.058 Df Vakit[76207:31374] [com.apple.CFNetwork:Default] Task <966CBC82-4F73-4B09-8CA7-43BC5344E5AA>.<1> auth completion disp=1 cred=0x0
+2026-12-05 14:15:00.058 Df Vakit[76207:31374] [com.apple.securityd:trust] (Trust 0x10fda18c0) No pending evals, starting
+2026-12-05 14:15:00.058 A  Vakit[76207:31374] (Security) SecTrustEvaluateIfNecessaryFastAsync
+2026-12-05 14:15:00.058 Df Vakit[76207:31374] [com.apple.xpc:connection] [0x10bcd7200] activating connection: mach=true listener=false peer=false name=com.apple.trustd
+2026-12-05 14:15:00.059 Df Vakit[76207:31374] [com.apple.xpc:connection] [0x10bcd5f40] activating connection: mach=true listener=false peer=false name=com.apple.trustd
+2026-12-05 14:15:00.061 Df Vakit[76207:31374] [com.apple.securityd:trust] (Trust 0x10fda18c0) Completed async eval kickoff
+2026-12-05 14:15:00.079 Df Vakit[76207:31386] [com.apple.securityd:trust] (Trust 0x10fda18c0) trustd returned 4
+2026-12-05 14:15:00.080 Df Vakit[76207:31386] [com.apple.CFNetwork:Default] System Trust Evaluation yielded status(0)
+2026-12-05 14:15:00.080 Df Vakit[76207:31386] [com.apple.securityd:trust] (Trust 0x10fda1740) No pending evals, starting
+2026-12-05 14:15:00.081 A  Vakit[76207:31386] (Security) SecTrustEvaluateIfNecessaryFastAsync
+2026-12-05 14:15:00.083 Df Vakit[76207:31386] [com.apple.xpc:connection] [0x10bcd6080] activating connection: mach=true listener=false peer=false name=com.apple.trustd
+2026-12-05 14:15:00.084 Df Vakit[76207:31386] [com.apple.securityd:trust] (Trust 0x10fda1740) Completed async eval kickoff
+2026-12-05 14:15:00.085 Df Vakit[76207:31386] [com.apple.xpc:connection] [0x10bcd5f40] invalidated because the current process cancelled the connection by calling xpc_connection_cancel()
+2026-12-05 14:15:00.089 Df Vakit[76207:31374] [com.apple.securityd:trust] (Trust 0x10fda1740) trustd returned 4
+2026-12-05 14:15:00.089 Df Vakit[76207:31374] [com.apple.CFNetwork:Default] Connection 1: TLS Trust result 0
+2026-12-05 14:15:00.089 Df Vakit[76207:31374] [com.apple.network:boringssl] boringssl_context_evaluate_trust_async_external_block_invoke_3(2148) [C1.1.1.1:2][0x10ff60a60] Returning from external verify block with result: true
+2026-12-05 14:15:00.089 Df Vakit[76207:31374] [com.apple.network:boringssl] boringssl_context_certificate_verify_callback(2430) [C1.1.1.1:2][0x10ff60a60] Certificate verification result: OK
+2026-12-05 14:15:00.089 Df Vakit[76207:31374] [com.apple.network:boringssl] boringssl_context_info_handler(2823) [C1.1.1.1:2][0x10ff60a60] Client handshake state: TLS 1.3 client read_server_finished
+2026-12-05 14:15:00.089 Df Vakit[76207:31374] [com.apple.network:boringssl] boringssl_context_info_handler(2823) [C1.1.1.1:2][0x10ff60a60] Client handshake state: TLS 1.3 client send_end_of_early_data
+2026-12-05 14:15:00.089 Df Vakit[76207:31374] [com.apple.network:boringssl] boringssl_context_info_handler(2823) [C1.1.1.1:2][0x10ff60a60] Client handshake state: TLS 1.3 client send_client_encrypted_extensions
+2026-12-05 14:15:00.089 Df Vakit[76207:31374] [com.apple.network:boringssl] boringssl_context_info_handler(2823) [C1.1.1.1:2][0x10ff60a60] Client handshake state: TLS 1.3 client send_client_certificate
+2026-12-05 14:15:00.089 Df Vakit[76207:31374] [com.apple.network:boringssl] boringssl_context_info_handler(2823) [C1.1.1.1:2][0x10ff60a60] Client handshake state: TLS 1.3 client complete_second_flight
+2026-12-05 14:15:00.089 Df Vakit[76207:31374] [com.apple.network:boringssl] boringssl_context_info_handler(2823) [C1.1.1.1:2][0x10ff60a60] Client handshake state: TLS 1.3 client done
+2026-12-05 14:15:00.089 Df Vakit[76207:31374] [com.apple.network:boringssl] boringssl_context_info_handler(2823) [C1.1.1.1:2][0x10ff60a60] Client handshake state: TLS client finish_client_handshake
+2026-12-05 14:15:00.089 Df Vakit[76207:31374] [com.apple.network:boringssl] boringssl_context_info_handler(2823) [C1.1.1.1:2][0x10ff60a60] Client handshake state: TLS client done
+2026-12-05 14:15:00.089 Df Vakit[76207:31374] [com.apple.network:boringssl] boringssl_context_info_handler(2812) [C1.1.1.1:2][0x10ff60a60] Client handshake done
+2026-12-05 14:15:00.090 A  Vakit[76207:31374] (Security) SecKeyCopyPublicBytes
+2026-12-05 14:15:00.090 A  Vakit[76207:31374] (Security) SecKeyCopyAttributes
+2026-12-05 14:15:00.090 A  Vakit[76207:31374] (Security) SecKeyCopyPublicBytes
+2026-12-05 14:15:00.090 Df Vakit[76207:31374] [com.apple.network:boringssl] nw_protocol_boringssl_signal_connected(895) [C1.1.1.1:2][0x10ff60a60] TLS connected [server(0) version(0x0304) ciphersuite(TLS_AES_256_GCM_SHA384) group(0x001d) signature_alg(0x0403) alpn(http/1.1) resumed(0) offered_ticket(0) in_early_data(0) early_data_accepted(0) false_started(0) ocsp_received(0) sct_received(0) connect_time(206ms) flight_time(163ms) rtt(161ms) write_stalls(0) read_stalls(2) pake(0x0000)]
+2026-12-05 14:15:00.090 Df Vakit[76207:31374] [com.apple.network:connection] nw_flow_connected [C1.1.1.1 IPv4#86392f9d:443 in_progress socket-flow (satisfied (Path is satisfied), interface: en0)] Output protocol connected (CFNetworkConnection-2954846292)
+2026-12-05 14:15:00.090 Df Vakit[76207:31374] [com.apple.network:connection] [C1.1.1.1 IPv4#86392f9d:443 ready socket-flow (satisfied (Path is satisfied), interface: en0)] event: flow:child_finish_connect @0.469s
+2026-12-05 14:15:00.090 Df Vakit[76207:31374] [com.apple.network:connection] [C1.1.1 Hostname#517a7f7b:443 ready resolver (satisfied (Path is satisfied), interface: en0)] event: flow:child_finish_connect @0.470s
+2026-12-05 14:15:00.090 Df Vakit[76207:31374] [com.apple.network:connection] [C1.1 Hostname#517a7f7b:443 ready transform (satisfied (Path is satisfied), interface: en0)] event: flow:child_finish_connect @0.470s
+2026-12-05 14:15:00.090 Df Vakit[76207:31374] [com.apple.network:connection] nw_flow_connected [C1 IPv4#86392f9d:443 in_progress parent-flow (satisfied (Path is satisfied), interface: en0)] Output protocol connected (endpoint_flow)
+2026-12-05 14:15:00.090 Df Vakit[76207:31374] [com.apple.network:connection] [C1 IPv4#86392f9d:443 ready parent-flow (satisfied (Path is satisfied), interface: en0)] event: flow:finish_connect @0.470s
+2026-12-05 14:15:00.090 Df Vakit[76207:31374] [com.apple.network:connection] nw_connection_report_state_with_handler_on_nw_queue [C1] reporting state ready
+2026-12-05 14:15:00.090 Df Vakit[76207:31374] [com.apple.xpc:connection] [0x10bcd6080] invalidated because the current process cancelled the connection by calling xpc_connection_cancel()
+2026-12-05 14:15:00.091 Df Vakit[76207:31374] [com.apple.CFNetwork:Default] Connection 1: connected successfully
+2026-12-05 14:15:00.091 Df Vakit[76207:31374] [com.apple.CFNetwork:Default] Connection 1: TLS handshake complete
+2026-12-05 14:15:00.091 Df Vakit[76207:31374] [com.apple.CFNetwork:Default] Connection 1: ready C(N) E(N)
+2026-12-05 14:15:00.091 Df Vakit[76207:31374] [com.apple.CFNetwork:Default] Task <966CBC82-4F73-4B09-8CA7-43BC5344E5AA>.<1> now using Connection 1
+2026-12-05 14:15:00.098 Df Vakit[76207:31374] [com.apple.CFNetwork:Default] Task <966CBC82-4F73-4B09-8CA7-43BC5344E5AA>.<1> sent request, body N 0
+2026-12-05 14:15:00.264 Df Vakit[76207:31371] [com.apple.CFNetwork:Default] Task <966CBC82-4F73-4B09-8CA7-43BC5344E5AA>.<1> received response, status 200 content C
+2026-12-05 14:15:00.267 Df Vakit[76207:31371] [com.apple.CFNetwork:Default] Task <966CBC82-4F73-4B09-8CA7-43BC5344E5AA>.<1> response ended
+2026-12-05 14:15:00.267 Df Vakit[76207:31371] [com.apple.CFNetwork:Default] Task <966CBC82-4F73-4B09-8CA7-43BC5344E5AA>.<1> done using Connection 1
+2026-12-05 14:15:00.268 Df Vakit[76207:31371] [com.apple.network:connection] [C1] event: client:connection_idle @0.647s
+2026-12-05 14:15:00.268 Df Vakit[76207:31371] [com.apple.network:connection] nw_protocol_socket_notify [C1.1.1.1:3] nw_protocol_notification_type_connection_idle is true
+2026-12-05 14:15:00.268 Df Vakit[76207:31371] [com.apple.network:connection] [C1] event: client:connection_idle @0.647s
+2026-12-05 14:15:00.268 Df Vakit[76207:31371] [com.apple.network:connection] nw_protocol_socket_notify [C1.1.1.1:3] nw_protocol_notification_type_connection_idle is true
+2026-12-05 14:15:00.268 Df Vakit[76207:31375] [com.apple.CFNetwork:Summary] Task <966CBC82-4F73-4B09-8CA7-43BC5344E5AA>.<1> summary for task success {transaction_duration_ms=686, response_status=200, connection=1, protocol="http/1.1", domain_lookup_duration_ms=35, connect_duration_ms=400, secure_connection_duration_ms=206, private_relay=false, request_start_ms=515, request_duration_ms=0, response_start_ms=682, response_duration_ms=3, request_bytes=279, request_throughput_kbps=8237, response_bytes=2985, response_throughput_kbps=7151, cache_hit=false}
+2026-12-05 14:15:00.269 Df Vakit[76207:31375] [com.apple.CFNetwork:Default] Task <966CBC82-4F73-4B09-8CA7-43BC5344E5AA>.<1> finished successfully
+2026-12-05 14:15:00.283 Df Vakit[76207:31375] [com.apple.UserNotifications:Connections] [tr.vakit.app] Getting notification settings (async)
+2026-12-05 14:15:00.284 Df Vakit[76207:31374] [com.apple.UserNotifications:Connections] [tr.vakit.app] Got notification settings [ hasResult: 1 hasCompletionHandler: 1 ]
+2026-12-05 14:15:02.578 Df Vakit[76207:31375] [com.apple.CFNetwork:Default] Task <B03AD2FA-ACD4-4183-ABA2-299F7050A45B>.<2> resuming, timeouts(0.0, 604800.0) qos(0x19) voucher((null)) activity(00000000-0000-0000-0000-000000000000)
+2026-12-05 14:15:02.582 Df Vakit[76207:31371] [com.apple.CFNetwork:Default] Connection 0: creating secure tcp or quic connection
+2026-12-05 14:15:02.582 Df Vakit[76207:31371] [com.apple.CFNetwork:Default] Connection 2: enabling TLS
+2026-12-05 14:15:02.582 Df Vakit[76207:31371] [com.apple.CFNetwork:Default] Connection 2: starting, TC(0x0)
+2026-12-05 14:15:02.582 Df Vakit[76207:31371] [com.apple.network:connection] [C2 0F712FB3-8DD8-4B1B-8EA8-F3FC310082E4 Hostname#419cafb6:443 quic-connection, url: https://eukxdowlcalwlxmhmlnj.supabase.co/auth/v1/signup, definite, attribution: developer, context: com.apple.CFNetwork.NSURLSession.{873910A0-7A0A-4961-ABF4-4EB48EB7A3D2}{(null)}{Y}{2}{0x0} (private), proc: 26AB6B3A-EF5C-3671-9464-1A0265F7D9C8, delegated upid: 0] start
+2026-12-05 14:15:02.587 Df Vakit[76207:31371] [com.apple.network:connection] [C2 Hostname#419cafb6:443 initial parent-flow ((null))] event: path:start @0.000s
+2026-12-05 14:15:02.588 Df Vakit[76207:31371] [com.apple.network:connection] [C2 Hostname#419cafb6:443 waiting parent-flow (satisfied (Path is satisfied), interface: en0)] event: path:satisfied @0.000s, uuid: CFDC2559-9918-4FA8-ACCA-49228CEA79F2
+2026-12-05 14:15:02.588 Df Vakit[76207:31371] [com.apple.network:connection] [C2 Hostname#419cafb6:443 in_progress parent-flow (satisfied (Path is satisfied), interface: en0)] event: flow:start_connect @0.000s
+2026-12-05 14:15:02.588 Df Vakit[76207:31371] [com.apple.network:connection] nw_connection_report_state_with_handler_on_nw_queue [C2] reporting state preparing
+2026-12-05 14:15:02.588 Df Vakit[76207:31371] [com.apple.network:connection] [C2 Hostname#419cafb6:443 in_progress parent-flow (satisfied (Path is satisfied), interface: en0)] event: flow:start_child @0.000s
+2026-12-05 14:15:02.588 Df Vakit[76207:31371] [com.apple.network:connection] [C2.1 Hostname#419cafb6:443 initial path ((null))] event: path:start @0.001s
+2026-12-05 14:15:02.588 Df Vakit[76207:31371] [com.apple.network:connection] [C2.1 Hostname#419cafb6:443 waiting path (satisfied (Path is satisfied), interface: en0)] event: path:satisfied @0.001s, uuid: CFDC2559-9918-4FA8-ACCA-49228CEA79F2
+2026-12-05 14:15:02.588 Df Vakit[76207:31371] [com.apple.network:connection] [C2.1 Hostname#419cafb6:443 in_progress transform (satisfied (Path is satisfied), interface: en0)] event: transform:start @0.001s
+2026-12-05 14:15:02.589 Df Vakit[76207:31371] [com.apple.network:connection] [C2.1.1 Hostname#419cafb6:443 initial path ((null))] event: path:start @0.001s
+2026-12-05 14:15:02.589 Df Vakit[76207:31371] [com.apple.network:connection] [C2.1.1 Hostname#419cafb6:443 waiting path (satisfied (Path is satisfied), interface: en0)] event: path:satisfied @0.001s, uuid: CFC91906-4CC0-4B14-8538-39E091F6836F
+2026-12-05 14:15:02.589 Df Vakit[76207:31371] [com.apple.network:connection] [C2.1.1 Hostname#419cafb6:443 in_progress resolver (satisfied (Path is satisfied), interface: en0)] event: resolver:start_dns @0.001s
+2026-12-05 14:15:02.589 Df Vakit[76207:31371] [com.apple.CFNetwork:Default] Task <B03AD2FA-ACD4-4183-ABA2-299F7050A45B>.<2> setting up Connection 2
+2026-12-05 14:15:02.615 Df Vakit[76207:31371] [com.apple.network:connection] nw_endpoint_resolver_update [C2.1.1 Hostname#419cafb6:443 in_progress resolver (satisfied (Path is satisfied), interface: en0)] Adding endpoint handler for IPv4#fdff1b4b:443
+2026-12-05 14:15:02.615 Df Vakit[76207:31371] [com.apple.network:connection] nw_endpoint_resolver_update [C2.1.1 Hostname#419cafb6:443 in_progress resolver (satisfied (Path is satisfied), interface: en0)] Adding endpoint handler for IPv4#0739b29f:443
+2026-12-05 14:15:02.615 Df Vakit[76207:31371] [com.apple.network:connection] [C2.1.1 Hostname#419cafb6:443 in_progress resolver (satisfied (Path is satisfied), interface: en0)] event: resolver:receive_dns @0.028s
+2026-12-05 14:15:02.615 Df Vakit[76207:31371] [com.apple.network:connection] [C2.1.1.1 IPv4#fdff1b4b:443 initial path ((null))] event: path:start @0.028s
+2026-12-05 14:15:02.616 Df Vakit[76207:31371] [com.apple.network:connection] [C2.1.1.1 IPv4#fdff1b4b:443 waiting path (satisfied (Path is satisfied), interface: en0)] event: path:satisfied @0.028s, uuid: 3B263D39-73EE-496D-9E2C-D2A747EF7381
+2026-12-05 14:15:02.616 Df Vakit[76207:31371] [com.apple.network:connection] [C2.1.1.1 IPv4#fdff1b4b:443 in_progress socket-flow (satisfied (Path is satisfied), interface: en0)] event: flow:start_connect @0.028s
+2026-12-05 14:15:02.628 Df Vakit[76207:31371] [com.apple.network:connection] nw_socket_handle_socket_event [C2.1.1.1:3] Socket received CONNECTED event
+2026-12-05 14:15:02.628 Df Vakit[76207:31371] [com.apple.network:connection] nw_flow_connected [C2.1.1.1 IPv4#fdff1b4b:443 in_progress socket-flow (satisfied (Path is satisfied), interface: en0)] Transport protocol connected (socket)
+2026-12-05 14:15:02.628 Df Vakit[76207:31371] [com.apple.network:connection] [C2.1.1.1 IPv4#fdff1b4b:443 in_progress socket-flow (satisfied (Path is satisfied), interface: en0)] event: flow:finish_transport @0.041s
+2026-12-05 14:15:02.629 Df Vakit[76207:31371] [com.apple.network:boringssl] boringssl_session_apply_protocol_options_for_transport_block_invoke_2(2367) [C2.1.1.1:2][0x10ff620e0] TLS configured [server(0) min_version(0x0303) max_version(0x0304) name(redacted) tickets(false) false_start(false) enforce_ev(false) enforce_ats(false) ats_non_pfs_ciphersuite_allowed(false) cc_mode_enforced(false) ech(false) pqtls(true), pake(false) skip_ats_trust(false)]
+2026-12-05 14:15:02.629 Df Vakit[76207:31371] [com.apple.network:boringssl] boringssl_context_info_handler(2806) [C2.1.1.1:2][0x10ff620e0] Client handshake started
+2026-12-05 14:15:02.629 Df Vakit[76207:31371] [com.apple.network:boringssl] boringssl_context_info_handler(2823) [C2.1.1.1:2][0x10ff620e0] Client handshake state: TLS client enter_early_data
+2026-12-05 14:15:02.629 Df Vakit[76207:31371] [com.apple.network:boringssl] boringssl_context_info_handler(2823) [C2.1.1.1:2][0x10ff620e0] Client handshake state: TLS client read_server_hello
+2026-12-05 14:15:02.643 Df Vakit[76207:31371] [com.apple.network:boringssl] boringssl_context_info_handler(2823) [C2.1.1.1:2][0x10ff620e0] Client handshake state: TLS 1.3 client read_hello_retry_request
+2026-12-05 14:15:02.643 Df Vakit[76207:31371] [com.apple.network:boringssl] boringssl_context_info_handler(2823) [C2.1.1.1:2][0x10ff620e0] Client handshake state: TLS 1.3 client read_server_hello
+2026-12-05 14:15:02.644 Df Vakit[76207:31371] [com.apple.network:boringssl] boringssl_context_info_handler(2823) [C2.1.1.1:2][0x10ff620e0] Client handshake state: TLS 1.3 client read_encrypted_extensions
+2026-12-05 14:15:02.644 Df Vakit[76207:31371] [com.apple.network:boringssl] boringssl_context_info_handler(2823) [C2.1.1.1:2][0x10ff620e0] Client handshake state: TLS 1.3 client read_certificate_request
+2026-12-05 14:15:02.644 Df Vakit[76207:31371] [com.apple.network:boringssl] boringssl_context_info_handler(2823) [C2.1.1.1:2][0x10ff620e0] Client handshake state: TLS 1.3 client read_server_certificate
+2026-12-05 14:15:02.644 Df Vakit[76207:31371] [com.apple.network:boringssl] boringssl_context_info_handler(2823) [C2.1.1.1:2][0x10ff620e0] Client handshake state: TLS 1.3 client read_server_certificate_verify
+2026-12-05 14:15:02.644 Df Vakit[76207:31371] [com.apple.network:boringssl] boringssl_context_evaluate_trust_async(2249) [C2.1.1.1:2][0x10ff620e0] Performing external trust evaluation
+2026-12-05 14:15:02.644 A  Vakit[76207:31371] (Security) SecKeyCopyPublicBytes
+2026-12-05 14:15:02.644 A  Vakit[76207:31371] (Security) SecKeyCopyAttributes
+2026-12-05 14:15:02.644 A  Vakit[76207:31371] (Security) SecKeyCopyPublicBytes
+2026-12-05 14:15:02.644 Df Vakit[76207:31371] [com.apple.network:boringssl] boringssl_context_evaluate_trust_async_external(2234) [C2.1.1.1:2][0x10ff620e0] Asyncing for external verify block
+2026-12-05 14:15:02.644 Df Vakit[76207:31371] [com.apple.CFNetwork:Default] Connection 2: asked to evaluate TLS Trust
+2026-12-05 14:15:02.645 Df Vakit[76207:31371] [com.apple.CFNetwork:Default] Task <B03AD2FA-ACD4-4183-ABA2-299F7050A45B>.<2> auth completion disp=1 cred=0x0
+2026-12-05 14:15:02.645 Df Vakit[76207:31371] [com.apple.securityd:trust] (Trust 0x10fda2400) No pending evals, starting
+2026-12-05 14:15:02.645 A  Vakit[76207:31371] (Security) SecTrustEvaluateIfNecessaryFastAsync
+2026-12-05 14:15:02.645 Df Vakit[76207:31371] [com.apple.xpc:connection] [0x10bcd7340] activating connection: mach=true listener=false peer=false name=com.apple.trustd
+2026-12-05 14:15:02.645 Df Vakit[76207:31371] [com.apple.securityd:trust] (Trust 0x10fda2400) Completed async eval kickoff
+2026-12-05 14:15:02.654 Df Vakit[76207:31375] [com.apple.securityd:trust] (Trust 0x10fda2400) trustd returned 4
+2026-12-05 14:15:02.654 Df Vakit[76207:31375] [com.apple.CFNetwork:Default] System Trust Evaluation yielded status(0)
+2026-12-05 14:15:02.655 Df Vakit[76207:31375] [com.apple.securityd:trust] (Trust 0x10fda2280) No pending evals, starting
+2026-12-05 14:15:02.655 A  Vakit[76207:31375] (Security) SecTrustEvaluateIfNecessaryFastAsync
+2026-12-05 14:15:02.655 Df Vakit[76207:31375] [com.apple.xpc:connection] [0x10bcd7480] activating connection: mach=true listener=false peer=false name=com.apple.trustd
+2026-12-05 14:15:02.655 Df Vakit[76207:31375] [com.apple.securityd:trust] (Trust 0x10fda2280) Completed async eval kickoff
+2026-12-05 14:15:02.655 Df Vakit[76207:31375] [com.apple.xpc:connection] [0x10bcd7340] invalidated because the current process cancelled the connection by calling xpc_connection_cancel()
+2026-12-05 14:15:02.657 Df Vakit[76207:31375] [com.apple.securityd:trust] (Trust 0x10fda2280) trustd returned 4
+2026-12-05 14:15:02.657 Df Vakit[76207:31375] [com.apple.CFNetwork:Default] Connection 2: TLS Trust result 0
+2026-12-05 14:15:02.657 Df Vakit[76207:31375] [com.apple.network:boringssl] boringssl_context_evaluate_trust_async_external_block_invoke_3(2148) [C2.1.1.1:2][0x10ff620e0] Returning from external verify block with result: true
+2026-12-05 14:15:02.657 Df Vakit[76207:31375] [com.apple.network:boringssl] boringssl_context_certificate_verify_callback(2430) [C2.1.1.1:2][0x10ff620e0] Certificate verification result: OK
+2026-12-05 14:15:02.657 Df Vakit[76207:31375] [com.apple.network:boringssl] boringssl_context_info_handler(2823) [C2.1.1.1:2][0x10ff620e0] Client handshake state: TLS 1.3 client read_server_finished
+2026-12-05 14:15:02.657 Df Vakit[76207:31375] [com.apple.network:boringssl] boringssl_context_info_handler(2823) [C2.1.1.1:2][0x10ff620e0] Client handshake state: TLS 1.3 client send_end_of_early_data
+2026-12-05 14:15:02.657 Df Vakit[76207:31375] [com.apple.network:boringssl] boringssl_context_info_handler(2823) [C2.1.1.1:2][0x10ff620e0] Client handshake state: TLS 1.3 client send_client_encrypted_extensions
+2026-12-05 14:15:02.657 Df Vakit[76207:31375] [com.apple.network:boringssl] boringssl_context_info_handler(2823) [C2.1.1.1:2][0x10ff620e0] Client handshake state: TLS 1.3 client send_client_certificate
+2026-12-05 14:15:02.657 Df Vakit[76207:31375] [com.apple.network:boringssl] boringssl_context_info_handler(2823) [C2.1.1.1:2][0x10ff620e0] Client handshake state: TLS 1.3 client complete_second_flight
+2026-12-05 14:15:02.657 Df Vakit[76207:31375] [com.apple.network:boringssl] boringssl_context_info_handler(2823) [C2.1.1.1:2][0x10ff620e0] Client handshake state: TLS 1.3 client done
+2026-12-05 14:15:02.657 Df Vakit[76207:31375] [com.apple.network:boringssl] boringssl_context_info_handler(2823) [C2.1.1.1:2][0x10ff620e0] Client handshake state: TLS client finish_client_handshake
+2026-12-05 14:15:02.657 Df Vakit[76207:31375] [com.apple.network:boringssl] boringssl_context_info_handler(2823) [C2.1.1.1:2][0x10ff620e0] Client handshake state: TLS client done
+2026-12-05 14:15:02.657 Df Vakit[76207:31375] [com.apple.network:boringssl] boringssl_context_info_handler(2812) [C2.1.1.1:2][0x10ff620e0] Client handshake done
+2026-12-05 14:15:02.657 A  Vakit[76207:31375] (Security) SecKeyCopyPublicBytes
+2026-12-05 14:15:02.657 A  Vakit[76207:31375] (Security) SecKeyCopyAttributes
+2026-12-05 14:15:02.657 A  Vakit[76207:31375] (Security) SecKeyCopyPublicBytes
+2026-12-05 14:15:02.657 Df Vakit[76207:31375] [com.apple.network:boringssl] nw_protocol_boringssl_signal_connected(895) [C2.1.1.1:2][0x10ff620e0] TLS connected [server(0) version(0x0304) ciphersuite(TLS_AES_256_GCM_SHA384) group(0x11ec) signature_alg(0x0403) alpn(h2) resumed(0) offered_ticket(0) in_early_data(0) early_data_accepted(0) false_started(0) ocsp_received(0) sct_received(0) connect_time(28ms) flight_time(15ms) rtt(14ms) write_stalls(0) read_stalls(2) pake(0x0000)]
+2026-12-05 14:15:02.657 Df Vakit[76207:31375] [com.apple.network:connection] nw_flow_connected [C2.1.1.1 IPv4#fdff1b4b:443 in_progress socket-flow (satisfied (Path is satisfied), interface: en0)] Output protocol connected (CFNetworkConnection-2954846292)
+2026-12-05 14:15:02.657 Df Vakit[76207:31375] [com.apple.network:connection] [C2.1.1.1 IPv4#fdff1b4b:443 ready socket-flow (satisfied (Path is satisfied), interface: en0)] event: flow:child_finish_connect @0.070s
+2026-12-05 14:15:02.657 Df Vakit[76207:31375] [com.apple.network:connection] [C2.1.1 Hostname#419cafb6:443 ready resolver (satisfied (Path is satisfied), interface: en0)] event: flow:child_finish_connect @0.070s
+2026-12-05 14:15:02.658 Df Vakit[76207:31375] [com.apple.network:connection] [C2.1 Hostname#419cafb6:443 ready transform (satisfied (Path is satisfied), interface: en0)] event: flow:child_finish_connect @0.070s
+2026-12-05 14:15:02.658 Df Vakit[76207:31375] [com.apple.network:connection] nw_flow_connected [C2 IPv4#fdff1b4b:443 in_progress parent-flow (satisfied (Path is satisfied), interface: en0)] Output protocol connected (endpoint_flow)
+2026-12-05 14:15:02.658 Df Vakit[76207:31375] [com.apple.network:connection] [C2 IPv4#fdff1b4b:443 ready parent-flow (satisfied (Path is satisfied), interface: en0)] event: flow:finish_connect @0.070s
+2026-12-05 14:15:02.658 Df Vakit[76207:31375] [com.apple.network:connection] nw_connection_report_state_with_handler_on_nw_queue [C2] reporting state ready
+2026-12-05 14:15:02.658 Df Vakit[76207:31375] [com.apple.xpc:connection] [0x10bcd7480] invalidated because the current process cancelled the connection by calling xpc_connection_cancel()
+2026-12-05 14:15:02.658 Df Vakit[76207:31375] [com.apple.CFNetwork:Default] Connection 2: connected successfully
+2026-12-05 14:15:02.658 Df Vakit[76207:31375] [com.apple.CFNetwork:Default] Connection 2: TLS handshake complete
+2026-12-05 14:15:02.658 Df Vakit[76207:31375] [com.apple.CFNetwork:Default] Connection 2: ready C(N) E(N)
+2026-12-05 14:15:02.658 Df Vakit[76207:31375] [com.apple.network:connection] [C2] event: client:connection_reused @0.070s
+2026-12-05 14:15:02.658 Df Vakit[76207:31375] [com.apple.network:connection] nw_protocol_socket_notify [C2.1.1.1:3] nw_protocol_notification_type_connection_idle is false
+2026-12-05 14:15:02.659 Df Vakit[76207:31375] [com.apple.CFNetwork:Default] Task <B03AD2FA-ACD4-4183-ABA2-299F7050A45B>.<2> now using Connection 2
+2026-12-05 14:15:02.665 Df Vakit[76207:31375] [com.apple.CFNetwork:Default] Task <B03AD2FA-ACD4-4183-ABA2-299F7050A45B>.<2> sent request, body S 37
+2026-12-05 14:15:02.669 A  Vakit[76207:31375] (Security) SecKeyCopyPublicBytes
+2026-12-05 14:15:02.669 A  Vakit[76207:31375] (Security) SecKeyCopyAttributes
+2026-12-05 14:15:02.669 A  Vakit[76207:31375] (Security) SecKeyCopyPublicBytes
+2026-12-05 14:15:02.669 A  Vakit[76207:31375] (Security) SecKeyCopyPublicBytes
+2026-12-05 14:15:02.669 A  Vakit[76207:31375] (Security) SecKeyCopyAttributes
+2026-12-05 14:15:02.669 A  Vakit[76207:31375] (Security) SecKeyCopyPublicBytes
+2026-12-05 14:15:03.742 Df Vakit[76207:31375] [com.apple.CFNetwork:Default] Task <B03AD2FA-ACD4-4183-ABA2-299F7050A45B>.<2> received response, status 200 content U
+2026-12-05 14:15:03.743 Df Vakit[76207:31375] [com.apple.CFNetwork:Default] Task <B03AD2FA-ACD4-4183-ABA2-299F7050A45B>.<2> done using Connection 2
+2026-12-05 14:15:03.743 Df Vakit[76207:31375] [com.apple.network:connection] [C2] event: client:connection_idle @1.155s
+2026-12-05 14:15:03.743 Df Vakit[76207:31375] [com.apple.network:connection] nw_protocol_socket_notify [C2.1.1.1:3] nw_protocol_notification_type_connection_idle is true
+2026-12-05 14:15:03.744 A  Vakit[76207:31375] (Security) SecTrustEvaluateIfNecessary
+2026-12-05 14:15:03.745 Df Vakit[76207:31375] [com.apple.xpc:connection] [0x10bcd7480] activating connection: mach=true listener=false peer=false name=com.apple.trustd
+2026-12-05 14:15:03.747 Df Vakit[76207:31375] [com.apple.xpc:connection] [0x10bcd7480] invalidated because the current process cancelled the connection by calling xpc_connection_cancel()
+2026-12-05 14:15:03.747 Df Vakit[76207:31375] [com.apple.CFNetwork:Default] Task <B03AD2FA-ACD4-4183-ABA2-299F7050A45B>.<2> response ended
+2026-12-05 14:15:03.748 Df Vakit[76207:31371] [com.apple.CFNetwork:Summary] Task <B03AD2FA-ACD4-4183-ABA2-299F7050A45B>.<2> summary for task success {transaction_duration_ms=1168, response_status=200, connection=2, protocol="h2", domain_lookup_duration_ms=27, connect_duration_ms=42, secure_connection_duration_ms=28, private_relay=false, request_start_ms=83, request_duration_ms=1, response_start_ms=1162, response_duration_ms=5, request_bytes=362, request_throughput_kbps=1547, response_bytes=1553, response_throughput_kbps=2465, cache_hit=false}
+2026-12-05 14:15:03.748 Df Vakit[76207:31371] [com.apple.CFNetwork:Default] Task <B03AD2FA-ACD4-4183-ABA2-299F7050A45B>.<2> finished successfully
+2026-12-05 14:15:03.752 Df Vakit[76207:31369] [com.apple.CFNetwork:Default] Task <C8707DD6-8B61-4796-A7DA-0E701ABCB772>.<3> resuming, timeouts(0.0, 604800.0) qos(0x19) voucher((null)) activity(00000000-0000-0000-0000-000000000000)
+2026-12-05 14:15:03.755 Df Vakit[76207:31369] [com.apple.network:connection] [C2] event: client:connection_reused @1.167s
+2026-12-05 14:15:03.755 Df Vakit[76207:31369] [com.apple.network:connection] nw_protocol_socket_notify [C2.1.1.1:3] nw_protocol_notification_type_connection_idle is false
+2026-12-05 14:15:03.755 Df Vakit[76207:31369] [com.apple.CFNetwork:Default] Task <C8707DD6-8B61-4796-A7DA-0E701ABCB772>.<3> now using Connection 2
+2026-12-05 14:15:03.756 Df Vakit[76207:31369] [com.apple.CFNetwork:Default] Task <C8707DD6-8B61-4796-A7DA-0E701ABCB772>.<3> sent request, body S 355
+2026-12-05 14:15:04.512 Df Vakit[76207:31384] [com.apple.CFNetwork:Default] Task <C8707DD6-8B61-4796-A7DA-0E701ABCB772>.<3> received response, status 201 content K
+2026-12-05 14:15:04.512 Df Vakit[76207:31384] [com.apple.CFNetwork:Default] Task <C8707DD6-8B61-4796-A7DA-0E701ABCB772>.<3> done using Connection 2
+2026-12-05 14:15:04.512 Df Vakit[76207:31384] [com.apple.network:connection] [C2] event: client:connection_idle @1.925s
+2026-12-05 14:15:04.513 Df Vakit[76207:31384] [com.apple.network:connection] nw_protocol_socket_notify [C2.1.1.1:3] nw_protocol_notification_type_connection_idle is true
+2026-12-05 14:15:04.513 Df Vakit[76207:31384] [com.apple.CFNetwork:Default] Task <C8707DD6-8B61-4796-A7DA-0E701ABCB772>.<3> response ended
+2026-12-05 14:15:04.513 Df Vakit[76207:31371] [com.apple.CFNetwork:Summary] Task <C8707DD6-8B61-4796-A7DA-0E701ABCB772>.<3> summary for task success {transaction_duration_ms=760, response_status=201, connection=2, reused=1, reused_after_ms=12, request_start_ms=3, request_duration_ms=0, response_start_ms=760, response_duration_ms=0, request_bytes=1045, request_throughput_kbps=12516, response_bytes=507, response_throughput_kbps=8913, cache_hit=false}
+2026-12-05 14:15:04.513 Df Vakit[76207:31371] [com.apple.CFNetwork:Default] Task <C8707DD6-8B61-4796-A7DA-0E701ABCB772>.<3> finished successfully
+2026-12-05 14:15:31.131 Df Vakit[76207:31374] [com.apple.CFNetwork:Default] Connection 1: cleaning up
+2026-12-05 14:15:31.134 Df Vakit[76207:31374] [com.apple.network:connection] [C1 E8BEFED6-9587-4FB9-81C1-7621F0C1F69F Hostname#517a7f7b:443 quic-connection, url: https://ezanvakti.imsakiyem.com/api/prayer-times/9541/range, definite, attribution: developer] cancel
+2026-12-05 14:15:31.135 Df Vakit[76207:31374] [com.apple.network:connection] [C1 E8BEFED6-9587-4FB9-81C1-7621F0C1F69F Hostname#517a7f7b:443 quic-connection, url: https://ezanvakti.imsakiyem.com/api/prayer-times/9541/range, definite, attribution: developer] cancelled
+	[C1.1.1.1 538C4A15-2DC2-421D-9DD0-E54DB7E97CB2 192.168.64.12:51609<->IPv4#86392f9d:443]
+	Connected Path: satisfied (Path is satisfied), interface: en0
+	Privacy Stance: Not Eligible
+	Duration: 31.515s, DNS @0.032s took 0.035s, TCP @0.070s took 0.163s, TLS 1.3 took 0.206s
+	bytes in/out: 6819/1913, packets in/out: 2/4, rtt: 0.153s, retransmitted bytes: 0, out-of-order bytes: 0
+	ecn packets sent/acked/marked/lost: 4/3/0/0
+2026-12-05 14:15:31.137 Df Vakit[76207:31374] [com.apple.network:connection] nw_connection_report_state_with_handler_on_nw_queue [C1] reporting state cancelled
+2026-12-05 14:15:31.137 Df Vakit[76207:31374] [com.apple.CFNetwork:Default] Connection 1: done

@@ -1,0 +1,1 @@
+76207	0	UIKitApplication:tr.vakit.app[2275][rb-legacy]
