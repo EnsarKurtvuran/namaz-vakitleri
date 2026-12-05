@@ -5,6 +5,7 @@
 import { useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { AY_KISA, calendarHtml, monthLabel, monthRows, PdfMonth, TakvimRow, yearSummary } from '../../../src/core/takvim';
+import { KAYNAK_ADI } from '../../../src/core/prayer';
 import { parseDateKey } from '../../../src/core/time';
 import { printHtml, sharePdf } from '../../../src/services/device';
 import { useApp } from '../../../src/state/AppState';
@@ -28,7 +29,7 @@ export default function Takvim() {
     () => (view === 'ay' ? monthRows(getDay, ym.year, ym.month) : yearSummary(getDay, year)),
     [view, ym, year, getDay]
   );
-  const source = getDay(now.date).source === 'diyanet' ? 'Diyanet vakitleri' : 'Hesaplanan vakitler (yaklaşık)';
+  const source = KAYNAK_ADI[getDay(now.date).source];
 
   const shift = (n: number) => {
     if (view === 'yil') return setYear((y) => y + n);

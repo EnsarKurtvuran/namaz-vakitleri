@@ -94,7 +94,7 @@ export default function Konum() {
           : "Namaz vakitlerini Diyanet İşleri Başkanlığı'nın vakitleriyle aynı göstermek için konumuna ihtiyacımız var."}
       </Text>
 
-      {!ayar && <View style={{ marginTop: 24, gap: 12 }}>{['Konumun yalnızca telefonunda kalır', 'İbadet özellikleri her zaman ücretsiz', 'İnternetsiz çalışır'].map(check)}</View>}
+      {!ayar && <View style={{ marginTop: 24, gap: 12 }}>{['Konumun telefonunda kalır, yalnızca ilçen saklanır', 'İbadet özellikleri her zaman ücretsiz', 'İnternetsiz çalışır'].map(check)}</View>}
 
       <View style={{ marginTop: 'auto', paddingTop: 32, gap: 12 }}>
         <PrimaryButton

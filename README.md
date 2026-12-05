@@ -9,6 +9,8 @@ iPhone ve Android için tek kod (Expo SDK 58 / React Native 0.88). İlk sürüm 
 - [docs/KARARLAR.md](docs/KARARLAR.md): bütün sohbetlerde alınan kararlar
 - [docs/plan-agac-temalar-plus.md](docs/plan-agac-temalar-plus.md): Ağacım, temalar ve Plus planı
 - [CLAUDE.md](CLAUDE.md): yeni bir sohbette Claude'un önce okuyacağı notlar
+- [docs/KURULUM.md](docs/KURULUM.md): Supabase, Firebase ve ezan sesi kurulumu (adım adım)
+- [docs/YAYIN.md](docs/YAYIN.md): deneme APK'sı, Google Play ve App Store için gerekenler
 
 ## Neler hazır
 
@@ -20,12 +22,16 @@ iPhone ve Android için tek kod (Expo SDK 58 / React Native 0.88). İlk sürüm 
 | Kıble | Pusula, açı ve Mekke'ye uzaklık |
 | İmsakiye | Ramazan'a geri sayım, sahur alarmı, iftar bildirimi, 29 günlük tablo, PDF |
 | Vakit takvimi | Aylık ve yıllık; PDF olarak paylaşma ve yazdırma |
-| Kur'an | Sure, cüz ve yer imleri listeleri; arama (sure adı, `2:255`, `yasin 12`, Arapça kelime); ayet ayet okuma, üç yazı boyu, kaldığın yer |
+| Kur'an | Sure, cüz ve yer imleri listeleri; arama (sure adı, `2:255`, `yasin 12`, Arapça kelime); ayet ayet okuma, üç yazı boyu, kaldığın yer; Arapçanın altında açılıp kapanan okunuş ve Türkçe meal (kaynak seçilebilir, inen sureler internetsiz açılır) |
 | Dualar ve sureler | Satır satır Arapça, okunuş ve Türkçe anlam (üçü ayrı açılıp kapanır); okuma listem, okudum, ezber; konulara göre |
 | Mesaj görselleri | Günün ayeti, hadisi, sözü, Cuma ve kandil mesajı; 4 renk; 9:16 görsel olarak paylaşma ya da galeriye kaydetme; Kur'an'dan bir ayeti paylaşma |
 | Hatim | 30 cüz; cüz alma, okundu, bırakma; telefonu olmayan biri adına cüz verme; listeyi WhatsApp'ta paylaşma; davet bağlantısıyla katılma (sunucu kurulunca) |
 | Gelişim | Ağacım (7 aşama, günlük 3 görev, yapraklar, 8 kuş; gökyüzü o günün vakitlerine, ağaç mevsime göre; kandil gecesi, Ramazan mahyası, bayram süsü), namaz ve kaza takibi |
 | Daha fazla | Yazı boyutu, görünüm, 10 tema (3 açık, 7 tema kullandıkça açılır), bildirim ayarları, konum, yedek (Ağacım dahil), Kurucu rozeti |
+| Vakitler | Diyanet sunucusu → imsakiyem → mtopal (ikisi de Diyanet ilçe vakitleri) → aylık Aladhan verisi → telefonun kendi hesabı; il ve ilçe seçimi; internetsiz çalışır |
+| Ezan bildirimleri | Sunucusuz, telefonda önceden kurulur: Android 30 gün, iPhone 64 bildirim; arka planda günde bir yenilenir; özel ezan sesi (`assets/sounds/ezan.wav`) |
+| Bulut | Supabase, misafir girişi: il/ilçe ve bildirim ayarlarının kopyası (`user_settings`, RLS) |
+| Uzaktan hatırlatıcılar | Firebase Cloud Messaging, `genel_hatirlaticilar` konusu; Firebase panelinden herkese tek tıkla |
 
 Ağacım görevleri, kullanıcı ilgili işi yapınca kendiliğinden işaretlenir (33 zikir, sabah duası, Kur'an'dan bir sayfa, namaz işaretleme, görsel paylaşma…).
 
@@ -34,7 +40,7 @@ Ağacım görevleri, kullanıcı ilgili işi yapınca kendiliğinden işaretleni
 ```bash
 npm install
 npm run typecheck      # uygulamanın tür denetimi
-npm run test:core      # 28 çekirdek test (vakit hesabı, bildirim planı, Kur'an, dualar, hatim, Ağacım…)
+npm run test:core      # 42 çekirdek test (vakit hesabı, bildirim planı, Supabase satırı, Aladhan, vakit servisleri, Kur'an meal/okunuş, dualar, hatim, Ağacım…)
 npm run test:server    # hatim sunucusu, taklit bir veritabanıyla uçtan uca (14 deneme)
 npx expo start         # geliştirme
 ```
@@ -77,6 +83,7 @@ Kurulum adımları:
 
 - [ ] `src/data/dualar.ts` ve `src/data/icerik.ts`: okunuşlar, Türkçe anlamlar, Kur'an dışı duaların Arapçası, hadis metinleri ve kaynak numaraları bir hocanın kontrolünden geçecek (kontrol edilen duada `kontrol: true`).
 - [ ] Kur'an metninin bir hafız tarafından kontrolü; Tanzil kullanım koşullarının yeniden okunması.
+- [ ] Okunuş ve meal kaynaklarının izinleri: Diyanet meali için Diyanet'ten yazılı izin; Açık Kuran CC BY-NC-SA 4.0 (ticari olmayan); AlQuran Cloud çevirmenleri (`src/data/kuran/KAYNAK.md`).
 - [ ] Lisanslı meal (Sürüm 2) gelince günün ayetindeki anlamlar onunla değiştirilecek.
 - [ ] Ezan sesi kaydı ve kâri sesi izinleri.
 - [ ] Gizlilik politikası ve KVKK metni.
@@ -94,6 +101,6 @@ Kurulum adımları:
 
 ## Sıradaki adımlar
 
-1. Diyanet vakit servisine kayıt; sunucunun Vercel'e kurulması; ilçe seçimi.
+1. Diyanet vakit servisine kayıt; sunucunun Vercel'e kurulması (ilçe seçimi ve açık vakit servisleri hazır).
 2. Hatim sunucusunun açılması (davet bağlantısıyla katılma).
-3. Sürüm 2: meal, dinleme (ayet ayet), okuma modu, "Ramazan'da Birlikte Hatim".
+3. Sürüm 2: dinleme (ayet ayet), okuma modu, "Ramazan'da Birlikte Hatim" (okunuş ve meal Sürüm 1'e alındı).

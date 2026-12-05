@@ -1,20 +1,25 @@
 /**
  * Uygulamanın ortak durumu: konum, vakitler, takip, ayarlar, tercihler.
- * Her şey telefonda saklanır; açılışta yüklenir, değiştikçe kaydedilir.
+ * Her şey önce telefonda saklanır; açılışta yüklenir, değiştikçe kaydedilir.
+ * Yer ve bildirim ayarlarının bir kopyası misafir girişiyle Supabase'e gider (services/bulut.ts).
  */
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState } from 'react';
-import { Platform, AppState as RNAppState } from 'react-native';
+import { AppState as RNAppState } from 'react-native';
 import { agacBirlestir, AgacKaydi, yapraklar } from '../core/agac';
 import { agacKaydi } from './kayitlar';
 import { HOLY_DAYS } from '../core/calendar';
 import { DayTimes } from '../core/prayer';
-import { DEFAULT_SETTINGS, NotificationSettings, planNotifications } from '../core/scheduler';
+import { DEFAULT_SETTINGS, NotificationSettings } from '../core/scheduler';
 import { newlyUnlocked, THEMES, treeStage } from '../core/themes';
-import { addDays, DateKey, toLocal } from '../core/time';
+import { DateKey, toLocal } from '../core/time';
 import { EMPTY_TRACKING, TrackingAction, trackingReducer, TrackingState } from '../core/tracking';
-import { applyPlan, listenForActions, setupNotifications, takePending } from '../services/notifications';
-import * as Notifications from 'expo-notifications';
-import { DEFAULT_PLACE, getDay as readDay, getDays, Place, warmUp } from '../services/prayerData';
+import { listenForActions, setupNotifications, takePending } from '../services/notifications';
+import { gunlukYenilemeyiKaydet } from '../services/arkaPlan';
+import { ayarlariGonder } from '../services/bulut';
+import { fcmBaslat } from '../services/fcm';
+import { DEFAULT_PLACE, getDay as readDay, Place, warmUp } from '../services/prayerData';
+import { vakitleriHazirla } from '../services/prayerTimesService';
+import { bildirimleriKur } from '../services/vakitPlani';
 import { KEYS, loadJson, saveJson } from '../services/storage';
 
 export type Appearance = 'light' | 'dark' | 'auto';
@@ -80,6 +85,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [prefs, setPrefsState] = useState<Prefs>(DEFAULT_PREFS);
   const [now, setNow] = useState<Now>(() => readNow(DEFAULT_PLACE.coords.offsetMin));
   const [newThemeIds, setNewThemeIds] = useState<string[]>([]);
+  /** Aylık vakit verisi yeni indiğinde artar; ekranlar ve bildirim planı yenilenir. */
+  const [vakitSurumu, setVakitSurumu] = useState(0);
   const restored = useRef(false);
 
   // Ağacım'daki yapraklar temaların kilidi için profile yansır.
@@ -178,16 +185,45 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }
   }, [ready, now.date, prefs.joinedOn, prefs.invites, prefs.activeDays.length, prefs.leaves, prefs.unlockedThemes]);
 
-  const getDay = useCallback((date: DateKey) => readDay(place, date), [place]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const getDay = useCallback((date: DateKey) => readDay(place, date), [place, vakitSurumu]);
+
+  // Vakitleri indir (yer değişince ve gün dönünce): Diyanet ilçe vakitleri, olmazsa Aladhan.
+  // İnternet yoksa telefondaki kayıt, o da yoksa telefonun hesabı kullanılır. Yeni veri inince bildirimler yeniden kurulur.
+  useEffect(() => {
+    if (!ready) return;
+    let iptal = false;
+    vakitleriHazirla(place, now.date)
+      .then((yeni) => {
+        if (yeni && !iptal) setVakitSurumu((v) => v + 1);
+      })
+      .catch(() => {});
+    return () => {
+      iptal = true;
+    };
+  }, [ready, place, now.date]);
+
+  // Günlük arka plan yenilemesi ve Firebase hatırlatıcıları (bir kez)
+  useEffect(() => {
+    if (!ready) return;
+    gunlukYenilemeyiKaydet().catch(() => {});
+    fcmBaslat().catch(() => {});
+  }, [ready]);
+
+  // Ayarların bulut kopyası (Supabase, misafir girişi). Değişiklikten 3 sn sonra gönderilir.
+  useEffect(() => {
+    if (!ready) return;
+    const t = setTimeout(() => {
+      ayarlariGonder({ name: place.name, diyanetId: place.diyanetId }, settings).catch(() => {});
+    }, 3000);
+    return () => clearTimeout(t);
+  }, [ready, place.name, place.diyanetId, settings]);
 
   const refreshNotifications = useCallback(async () => {
-    if (Platform.OS === 'web') return;
-    const perm = await Notifications.getPermissionsAsync();
-    if (!perm.granted) return;
-    const days = getDays(place, now.date, 7, addDays);
-    const plan = planNotifications(days, settings, { nowUtcMs: Date.now(), offsetMin: place.coords.offsetMin });
-    await applyPlan(plan);
-  }, [place, settings, now.date]);
+    if (!ready) return;
+    await bildirimleriKur(place, settings);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, place, settings, now.date, vakitSurumu]);
 
   useEffect(() => {
     if (ready) refreshNotifications();

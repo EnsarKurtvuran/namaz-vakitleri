@@ -123,6 +123,17 @@ function addDay(date: DateKey): DateKey {
 }
 
 /**
+ * Kaç günün bildirimi önceden telefona kurulur.
+ * - iPhone aynı anda en fazla 64 bekleyen bildirim tutar: 14 günlük vakit hesaplanır,
+ *   en yakın 64'ü kurulur (yaklaşık 10–12 gün). Uygulama açıldıkça ve arka planda yenilenir.
+ * - Android'de böyle bir sınır yok ama uygulama başına 500 alarm sınırının altında kalınır:
+ *   30 gün, en fazla 400 bildirim.
+ */
+export function planPenceresi(os: string): { gun: number; limit: number } {
+  return os === 'ios' ? { gun: 14, limit: 64 } : { gun: 30, limit: 400 };
+}
+
+/**
  * Önümüzdeki günler için kurulacak bildirimleri, zamana göre sıralı ve
  * sınır içinde döndürür.
  */

@@ -5,7 +5,7 @@
  * © 2026 Oğuz Kaan Atıcı & ATICI Bilişim — https://www.memleketimdijital.com
  * Koordinatlar 15 ilde bilinen değerlerle karşılaştırıldı; en büyük fark 2,8 km.
  *
- * İlçe seçimi, ilçe numaraları Diyanet'in vakit servisinden alınınca eklenecek.
+ * İlçeler ve Diyanet numaraları vakit servislerinden gelir (src/services/prayerTimesService.ts).
  * Liste Türk alfabesine göre sıralıdır.
  */
 export interface Il {

@@ -4,6 +4,7 @@
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { daysUntil, imsakiye, imsakiyeHtml } from '../../../src/core/takvim';
+import { KAYNAK_ADI } from '../../../src/core/prayer';
 import { formatLongDate } from '../../../src/core/time';
 import { sharePdf } from '../../../src/services/device';
 import { useApp } from '../../../src/state/AppState';
@@ -19,7 +20,7 @@ export default function Imsakiye() {
   const { now, place, getDay, settings, setSettings } = useApp();
   const [all, setAll] = useState(false);
   const data = imsakiye(getDay, now.date);
-  const source = getDay(now.date).source === 'diyanet' ? 'Diyanet vakitleri' : 'Hesaplanan vakitler (yaklaşık)';
+  const source = KAYNAK_ADI[getDay(now.date).source];
   const r = settings.ramazan;
   // Sütun genişlikleri yazı boyutuyla büyür (en büyük yazıda başlıklar bölünmesin).
   const nW = c.fs(34) + 8;

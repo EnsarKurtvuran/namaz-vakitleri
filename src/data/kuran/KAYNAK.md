@@ -20,3 +20,19 @@ Medine Mushafı düzeni (604 sayfa). Sure adlarının Arapçası Tanzil verisind
 
 **Yayından önce**: Metin bir hafız tarafından kontrol edilecek ve Tanzil'in kullanım koşulları
 (tanzil.net/docs/text_license) yeniden okunacak.
+
+## Okunuş ve meal (internetten, isteğe bağlı)
+
+Okuma ekranında Arapçanın altında gösterilen okunuş ve Türkçe meal uygulamanın içinde gelmez;
+sure sure internetten iner ve telefonda saklanır (`src/services/quranService.ts`). Arapça metin
+bu servislerden alınmaz.
+
+| Katman | Kaynak | Lisans / not |
+|---|---|---|
+| Okunuş (varsayılan) | Açık Kuran, `api.acikkuran.com` → `transcription` | CC BY-NC-SA 4.0 (ticari olmayan) |
+| Okunuş (yedek) | AlQuran Cloud `tr.transliteration` (Muhammet Abay) | Hakları sahibinde; koşulları okunacak |
+| Meal (varsayılan) | AlQuran Cloud `tr.diyanet` (Diyanet İşleri) | Diyanet'ten yazılı izin istenecek |
+| Diğer mealler | AlQuran Cloud `tr.vakfi`, `tr.yazir`, `tr.ates`, `tr.yildirim`, `tr.golpinarli`, `tr.bulac`; Açık Kuran yazarları | Hakları çevirmenlerinde |
+
+**Yayından önce**: Bu tablodaki her kaynağın kullanım koşulları okunacak, gereken izinler alınacak.
+Plus (ücretli sürüm) gelirse Açık Kuran'ın "ticari olmayan" şartı yeniden değerlendirilecek.

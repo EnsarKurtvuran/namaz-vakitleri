@@ -1,0 +1,121 @@
+# Tanı: uygulamayı Android emülatöründe ve iPhone simülatöründe açıp ekran görüntüsü ve kayıt toplar.
+# "tani" dalına gönderimle çalışır. Sonuçlar tani-sonuc-* dallarına yazılır.
+name: Tani (emulator ve simulator)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - tani
+
+permissions:
+  contents: write
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 80
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - ad: android-yeni
+            ref: ''
+    env:
+      CI: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: tani-kod
+      - name: Tanı betiklerini sakla
+        run: mkdir -p /tmp/tani && cp tani-kod/.github/tani/* /tmp/tani/
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.ref || github.sha }}
+          clean: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Derle
+        run: |
+          set -o pipefail
+          mkdir -p tani-out
+          git log -1 --format='%H %s' > tani-out/surum.txt
+          npm ci 2>&1 | tail -5
+          npx expo prebuild --platform android --no-install 2>&1 | tee tani-out/prebuild.txt
+          cd android && ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=x86_64 2>&1 | tail -80 > ../tani-out/gradle.txt
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Emülatörde aç
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash /tmp/tani/android.sh
+      - name: Sonuçları gönder
+        if: always()
+        run: |
+          mkdir -p tani-out && cd tani-out
+          git init -q && git checkout -q -b sonuc
+          git config user.name vakit-tani && git config user.email tani@users.noreply.github.com
+          git add -A && git commit -qm "tani ${{ matrix.ad }}" || true
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" sonuc:tani-sonuc-${{ matrix.ad }}
+
+  ios:
+    runs-on: macos-latest
+    timeout-minutes: 100
+    env:
+      CI: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Xcode
+        run: |
+          mkdir -p tani-out
+          X=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          [ -n "$X" ] && sudo xcode-select -s "$X"
+          xcodebuild -version > tani-out/xcode.txt
+          sw_vers >> tani-out/xcode.txt
+      - name: Derle (simülatör, imzasız)
+        run: |
+          set -o pipefail
+          git log -1 --format='%H %s' > tani-out/surum.txt
+          npm ci 2>&1 | tail -5
+          npx expo prebuild --platform ios 2>&1 | tee tani-out/prebuild.txt
+          xcodebuild -workspace ios/Vakit.xcworkspace -scheme Vakit -configuration Release \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO build 2>&1 | tee tani-out/xcodebuild-tam.txt | grep -E "error:|warning: .*deprecated|\*\* BUILD" | tail -60 > tani-out/xcodebuild.txt
+          tail -40 tani-out/xcodebuild-tam.txt >> tani-out/xcodebuild.txt
+          rm -f tani-out/xcodebuild-tam.txt
+      - name: Simülatörde aç
+        run: |
+          DEV=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for k in sorted(d, reverse=True) for x in d[k] if x['name'].startswith('iPhone')))")
+          xcrun simctl boot "$DEV"; xcrun simctl bootstatus "$DEV" -b > /dev/null
+          xcrun simctl install "$DEV" build/Build/Products/Release-iphonesimulator/Vakit.app
+          xcrun simctl launch "$DEV" tr.vakit.app > tani-out/ios-acilis.txt 2>&1
+          sleep 40
+          xcrun simctl io "$DEV" screenshot tani-out/ios-1.png
+          xcrun simctl spawn "$DEV" launchctl list | grep -i vakit > tani-out/ios-calisiyor.txt || echo "UYGULAMA ÇALIŞMIYOR" > tani-out/ios-calisiyor.txt
+          xcrun simctl spawn "$DEV" log show --last 3m --style compact --predicate 'process == "Vakit"' 2>/dev/null | tail -400 > tani-out/ios-log.txt || true
+      - name: Sonuçları gönder
+        if: always()
+        run: |
+          mkdir -p tani-out && cd tani-out
+          git init -q && git checkout -q -b sonuc
+          git config user.name vakit-tani && git config user.email tani@users.noreply.github.com
+          git add -A && git commit -qm "tani ios" || true
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" sonuc:tani-sonuc-ios

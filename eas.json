@@ -7,19 +7,30 @@
       "developmentClient": true,
       "distribution": "internal"
     },
+    "preview": {
+      "distribution": "internal",
+      "android": {
+        "buildType": "apk"
+      }
+    },
     "test": {
       "distribution": "store",
-      "android": { "buildType": "app-bundle" },
-      "channel": "test"
+      "android": {
+        "buildType": "app-bundle"
+      }
     },
     "production": {
       "autoIncrement": true,
-      "channel": "production"
+      "android": {
+        "buildType": "app-bundle"
+      }
     }
   },
   "submit": {
     "test": {
-      "android": { "track": "alpha" }
+      "android": {
+        "track": "alpha"
+      }
     },
     "production": {}
   }

@@ -7,6 +7,7 @@
  * Kapalı testte farklı marka Android telefonlarda bildirimin dakikasında
  * geldiği mutlaka kontrol edilmeli (Samsung, Xiaomi, Oppo, Huawei).
  */
+import Constants from 'expo-constants';
 import * as IntentLauncher from 'expo-intent-launcher';
 import * as Notifications from 'expo-notifications';
 import * as TaskManager from 'expo-task-manager';
@@ -26,7 +27,21 @@ export interface PendingKildim {
   namaz: NamazId;
 }
 
-const CHANNEL_FOR: Record<SoundId, string> = { ezan: 'ezan', kisa: 'kisa', sessiz: 'sessiz' };
+/**
+ * Özel ezan sesi: assets/sounds/ezan.wav dosyası varsa app.config.js onu uygulamaya gömer ve
+ * extra.ezanSesi = "ezan.wav" yazar. Dosya yoksa telefonun kendi bildirim sesi çalar.
+ */
+export const EZAN_SESI: string | null = ((Constants.expoConfig?.extra ?? {}) as { ezanSesi?: string }).ezanSesi || null;
+
+/**
+ * Android'de bir kanalın sesi kanal kurulduktan sonra değiştirilemez. Bu yüzden özel sesli ezan
+ * için ayrı bir kanal ("ezan_sesli") kurulur; eski "ezan" kanalı ses dosyası yokken kullanılır.
+ */
+const EZAN_KANALI = EZAN_SESI ? 'ezan_sesli' : 'ezan';
+const CHANNEL_FOR: Record<SoundId, string> = { ezan: EZAN_KANALI, kisa: 'kisa', sessiz: 'sessiz' };
+
+/** Firebase'den gelen zikir ve Kur'an hatırlatıcıları bu kanalda görünür (firebase.json ile aynı ad). */
+export const HATIRLATICI_KANALI = 'hatirlatici';
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
@@ -40,13 +55,17 @@ Notifications.setNotificationHandler({
 export async function setupNotifications(): Promise<void> {
   if (Platform.OS === 'web') return; // tarayıcı önizlemesinde bildirim yok
   if (Platform.OS === 'android') {
-    // Ezan sesi dosyası (assets/sounds/ezan.wav) hoca ile kayıt yapılınca eklenecek.
-    await Notifications.setNotificationChannelAsync('ezan', {
+    // Ezan: en yüksek önem, kilit ekranında tam görünür. Özel ses dosyası varsa onu çalar.
+    await Notifications.setNotificationChannelAsync(EZAN_KANALI, {
       name: 'Ezan',
+      description: 'Namaz vakti girince ezan sesiyle bildirim',
       importance: Notifications.AndroidImportance.MAX,
       lockscreenVisibility: Notifications.AndroidNotificationVisibility.PUBLIC,
-      vibrationPattern: [0, 400, 200, 400]
+      vibrationPattern: [0, 400, 200, 400],
+      // Telefon sessizdeyken ezan çalmasın diye bildirim ses kanalı kullanılır (alarm kanalı değil).
+      ...(EZAN_SESI ? { sound: EZAN_SESI } : {})
     });
+    if (EZAN_SESI) await Notifications.deleteNotificationChannelAsync('ezan').catch(() => {});
     await Notifications.setNotificationChannelAsync('kisa', {
       name: 'Kısa uyarı',
       importance: Notifications.AndroidImportance.HIGH,
@@ -56,6 +75,12 @@ export async function setupNotifications(): Promise<void> {
       name: 'Sessiz',
       importance: Notifications.AndroidImportance.DEFAULT,
       sound: null
+    });
+    await Notifications.setNotificationChannelAsync(HATIRLATICI_KANALI, {
+      name: "Zikir ve Kur'an hatırlatıcıları",
+      description: 'Ara sıra gönderilen genel hatırlatmalar',
+      importance: Notifications.AndroidImportance.HIGH,
+      lockscreenVisibility: Notifications.AndroidNotificationVisibility.PUBLIC
     });
   }
   await Notifications.setNotificationCategoryAsync(CATEGORY_KILDIM, [
@@ -127,9 +152,32 @@ export async function openAppSettings(packageName: string): Promise<void> {
   });
 }
 
-/** Planı telefona kurar: eskileri siler, yenileri ekler. */
+/** Bildirimin çalacağı ses: özel ezan dosyası, telefonun sesi ya da sessiz. */
+function sesFor(sound: SoundId): string | boolean {
+  if (sound === 'sessiz') return false;
+  if (sound === 'ezan' && EZAN_SESI) return EZAN_SESI;
+  return 'default';
+}
+
+function planImzasi(plan: PlannedNotification[]): string {
+  return `${EZAN_KANALI}|` + plan.map((n) => `${n.id}@${n.atUtcMs}:${n.sound}:${n.title}`).join(';');
+}
+
+/**
+ * Planı telefona kurar: eskileri siler, yenileri ekler.
+ * Plan değişmediyse ve telefonda hepsi duruyorsa hiçbir şeye dokunmaz (her açılışta 150 bildirimi
+ * silip yeniden kurmamak için).
+ */
 export async function applyPlan(plan: PlannedNotification[]): Promise<void> {
   if (Platform.OS === 'web') return;
+  const imza = planImzasi(plan);
+  const eski = await loadJson<string>(KEYS.planImzasi, '');
+  if (eski === imza) {
+    const kurulu = await Notifications.getAllScheduledNotificationsAsync();
+    const ids = new Set(kurulu.map((k) => k.identifier));
+    const simdi = Date.now();
+    if (plan.every((n) => n.atUtcMs <= simdi || ids.has(n.id))) return;
+  }
   await Notifications.cancelAllScheduledNotificationsAsync();
   for (const n of plan) {
     await Notifications.scheduleNotificationAsync({
@@ -137,7 +185,8 @@ export async function applyPlan(plan: PlannedNotification[]): Promise<void> {
       content: {
         title: n.title,
         body: n.body,
-        sound: n.sound === 'sessiz' ? false : 'default',
+        sound: sesFor(n.sound),
+        priority: n.kind === 'vakit' ? Notifications.AndroidNotificationPriority.MAX : undefined,
         categoryIdentifier: n.category ?? undefined,
         data: { kind: n.kind, prayer: n.prayer ?? null, date: n.date }
       },
@@ -148,6 +197,7 @@ export async function applyPlan(plan: PlannedNotification[]): Promise<void> {
       }
     });
   }
+  await saveJson(KEYS.planImzasi, imza);
 }
 
 async function handleAction(actionId: string, notification: Notifications.Notification): Promise<void> {

@@ -4,7 +4,8 @@
  */
 import Constants from 'expo-constants';
 import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useState } from 'react';
+import * as Clipboard from 'expo-clipboard';
+import { useCallback, useEffect, useState } from 'react';
 import { Platform, Pressable, Text, View } from 'react-native';
 import Svg, { Path, Rect } from 'react-native-svg';
 import { ExtraId } from '../../../src/core/scheduler';
@@ -17,6 +18,9 @@ import {
   requestPermission,
   sendTestNotification
 } from '../../../src/services/notifications';
+import { FCM_KONU } from '../../../src/services/fcm';
+import { EZAN_SESI } from '../../../src/services/notifications';
+import { KEYS, loadJson } from '../../../src/services/storage';
 import { useApp } from '../../../src/state/AppState';
 import { showAlert } from '../../../src/ui/alert';
 import { Icon } from '../../../src/ui/Icon';
@@ -139,6 +143,8 @@ export default function Bildirimler() {
         </Text>
       </View>
 
+      <UzaktanHatirlatici />
+
       <Card padded>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 6 }}>
           <Text style={{ fontSize: c.fs(16), fontWeight: '700', color: c.text }}>Tam vaktinde gelsin</Text>
@@ -155,5 +161,44 @@ export default function Bildirimler() {
         ) : null}
       </Card>
     </Page>
+  );
+}
+
+/** Firebase'den gelen zikir ve Kur'an hatırlatıcılarının durumu; deneme için cihaz kodunu kopyalar. */
+function UzaktanHatirlatici() {
+  const c = usePalette();
+  const [token, setToken] = useState<string | null>(null);
+  const firebaseVar = !!(Constants.expoConfig?.extra as { firebase?: boolean } | undefined)?.firebase;
+  useEffect(() => {
+    loadJson<string | null>(KEYS.fcmToken, null).then(setToken);
+  }, []);
+  if (Platform.OS === 'web') return null;
+  return (
+    <View>
+      <Text style={{ marginLeft: 4, marginBottom: 8, fontSize: c.fs(16), fontWeight: '700', color: c.text }}>Zikir ve Kur'an hatırlatıcıları</Text>
+      <Card padded>
+        <Text style={{ fontSize: c.fs(14), lineHeight: c.fs(20), color: c.text }}>
+          {token
+            ? 'Açık. Ara sıra gönderilen genel hatırlatmalar bu telefona gelir.'
+            : firebaseVar
+              ? 'Hazırlanıyor. Bildirim izni açıksa birkaç saniye içinde açılır.'
+              : 'Bu sürümde kapalı (Firebase henüz eklenmedi).'}
+        </Text>
+        <Text style={{ marginTop: 6, fontSize: c.fs(12), color: c.muted }}>
+          Ezan sesi: {EZAN_SESI ? 'özel ezan sesi' : 'telefonun bildirim sesi'} · Konu: {FCM_KONU}
+        </Text>
+        {token && (
+          <View style={{ marginTop: 10, alignItems: 'flex-start' }}>
+            <Chip
+              label="Deneme kodunu kopyala"
+              onPress={async () => {
+                await Clipboard.setStringAsync(token);
+                showAlert('Kopyalandı', "Firebase panelinde \"Test mesajı gönder\" kısmına yapıştırabilirsin.");
+              }}
+            />
+          </View>
+        )}
+      </Card>
+    </View>
   );
 }
