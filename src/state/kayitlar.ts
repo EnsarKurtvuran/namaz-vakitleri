@@ -128,3 +128,11 @@ export const kuranGosterimKaydi = kayit<KuranGosterimAyari>('vakit.kuran.gosteri
 
 /** Bugün ekranındaki "dün kazana eklendi" kartının kapatıldığı gün */
 export const kazaKartiKaydi = kayit<string>('vakit.kazakarti.v1', '', (ham) => (typeof ham === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(ham) ? ham : ''));
+
+// ---------- Elif Be ----------
+
+/** Elif Be'de "öğrendim" denen harfler */
+export const elifbaKaydi = kayit<{ ogrenilen: string[] }>('vakit.elifba.v1', { ogrenilen: [] }, (ham) => {
+  const h = (ham ?? {}) as { ogrenilen?: unknown };
+  return { ogrenilen: Array.isArray(h.ogrenilen) ? h.ogrenilen.filter((x): x is string => typeof x === 'string').slice(0, 40) : [] };
+});

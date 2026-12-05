@@ -105,6 +105,22 @@ export default function Kuran() {
       )}
 
       {!q && (
+        <Pressable
+          onPress={() => router.push('/kuran/elifba')}
+          accessibilityRole="button"
+          accessibilityLabel="Kur'an öğreniyorum: Elif Be"
+          style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: c.surface, borderRadius: 16, borderWidth: 1, borderColor: c.border, paddingHorizontal: 14, paddingVertical: 10 }}
+        >
+          <View style={{ flex: 1 }}>
+            <Text style={{ fontSize: c.fs(13), fontWeight: '600', color: c.muted }}>Kur'an öğreniyorum</Text>
+            <Text style={{ fontSize: c.fs(16), fontWeight: '700', color: c.text }}>Elif Be: harfler, harekeler, okuma</Text>
+          </View>
+          <Text style={{ fontFamily: 'Amiri', fontSize: 26, color: c.accentText }}>ا ب ت</Text>
+          <Icon name="ileri" size={18} color={c.muted} strokeWidth={2} />
+        </Pressable>
+      )}
+
+      {!q && (
         <Segment<Sekme>
           options={[
             ['sure', 'Sure'],
