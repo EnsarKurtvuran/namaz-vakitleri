@@ -1,5 +1,5 @@
 /**
- * İbadet rehberi: abdest, gusül, teyemmüm ve namazın kılınışı.
+ * İbadet rehberi: abdest, gusül, teyemmüm, namazın kılınışı ve tövbe.
  *
  * Diyanet İşleri Başkanlığı'nın İlmihal'ine göre, Hanefî mezhebi esas alınarak kendi
  * cümlelerimizle kısaca yazıldı (metin kopyalanmadı). Yayından önce bir hocanın kontrolünden
@@ -9,7 +9,12 @@
  * Dualar ve sureler için `dua` alanı Dualar bölümündeki kaydı açar (src/data/dualar.ts).
  */
 
-export type RehberId = 'abdest' | 'gusul' | 'teyemmum' | 'namaz';
+export type RehberId = 'abdest' | 'gusul' | 'teyemmum' | 'namaz' | 'tovbe';
+
+/** Çizimler (src/ui/RehberCizimi.tsx): namaz duruşları, yıkanan ya da meshedilen yer, teyemmümde darp */
+export type DurusId = 'tekbir' | 'kiyam' | 'ruku' | 'kavme' | 'secde' | 'celse' | 'kade' | 'selam';
+export type BolgeId = 'eller' | 'agiz' | 'burun' | 'yuz' | 'kollar' | 'bas' | 'kulak' | 'ayak' | 'beden' | 'omuzlar';
+export type CizimId = `durus:${DurusId}` | `yika:${BolgeId}` | `mesh:${BolgeId}` | 'darp';
 
 export interface RehberIfade {
   arapca: string;
@@ -24,6 +29,8 @@ export interface RehberAdim {
   ifade?: RehberIfade;
   /** Dualar bölümünde açılacak dua ya da sure (ör. 'subhaneke') */
   dualar?: string[];
+  /** Adımın çizimi */
+  cizim?: CizimId;
 }
 
 export interface RehberBolum {
@@ -86,15 +93,15 @@ export const REHBER: RehberKonu[] = [
             metin: 'Kollar dirseklerin üstüne kadar sıvanır. "Niyet ettim Allah rızası için abdest almaya" diye niyet edilir; Eûzü ve Besmele çekilir.',
             ifade: EUZU
           },
-          { baslik: 'Eller', metin: 'Eller bileklere kadar üç kez yıkanır. Parmak araları ovuşturulur, yüzük varsa oynatılır.' },
-          { baslik: 'Ağız', metin: 'Sağ avuçla üç kez ağza su alınır ve her seferinde iyice çalkalanır.' },
-          { baslik: 'Burun', metin: 'Sağ avuçla üç kez buruna su çekilir; sol elle sümkürülerek burun temizlenir.' },
-          { baslik: 'Yüz', metin: 'Alnın saç bitiminden çene altına, bir kulak yumuşağından ötekine kadar yüz üç kez yıkanır. Sakal varsa parmaklarla hilallenir.' },
-          { baslik: 'Kollar', metin: 'Önce sağ kol, sonra sol kol, dirseklerle birlikte üç kez yıkanır.' },
-          { baslik: 'Baş', metin: 'Eller yeniden ıslatılır ve başa bir kez mesh edilir. Başın en az dörtte birini meshetmek farzdır; tamamını meshetmek sünnettir.' },
-          { baslik: 'Kulaklar ve boyun', metin: 'Islak şahadet parmaklarıyla kulakların içi, başparmaklarla arkası meshedilir. Ellerin dış yüzüyle boyun meshedilir.' },
+          { cizim: 'yika:eller', baslik: 'Eller', metin: 'Eller bileklere kadar üç kez yıkanır. Parmak araları ovuşturulur, yüzük varsa oynatılır.' },
+          { cizim: 'yika:agiz', baslik: 'Ağız', metin: 'Sağ avuçla üç kez ağza su alınır ve her seferinde iyice çalkalanır.' },
+          { cizim: 'yika:burun', baslik: 'Burun', metin: 'Sağ avuçla üç kez buruna su çekilir; sol elle sümkürülerek burun temizlenir.' },
+          { cizim: 'yika:yuz', baslik: 'Yüz', metin: 'Alnın saç bitiminden çene altına, bir kulak yumuşağından ötekine kadar yüz üç kez yıkanır. Sakal varsa parmaklarla hilallenir.' },
+          { cizim: 'yika:kollar', baslik: 'Kollar', metin: 'Önce sağ kol, sonra sol kol, dirseklerle birlikte üç kez yıkanır.' },
+          { cizim: 'mesh:bas', baslik: 'Baş', metin: 'Eller yeniden ıslatılır ve başa bir kez mesh edilir. Başın en az dörtte birini meshetmek farzdır; tamamını meshetmek sünnettir.' },
+          { cizim: 'mesh:kulak', baslik: 'Kulaklar ve boyun', metin: 'Islak şahadet parmaklarıyla kulakların içi, başparmaklarla arkası meshedilir. Ellerin dış yüzüyle boyun meshedilir.' },
           {
-            baslik: 'Ayaklar',
+            cizim: 'yika:ayak', baslik: 'Ayaklar',
             metin: 'Önce sağ ayak, sonra sol ayak, parmak uçlarından başlanarak topuklarla birlikte üç kez yıkanır. Parmak araları iyice temizlenir.'
           },
           { baslik: 'Abdestin sonunda', metin: 'Abdest bitince Kelime-i şehâdet getirilebilir.', ifade: KELIME_I_SEHADET }
@@ -150,11 +157,11 @@ export const REHBER: RehberKonu[] = [
         baslik: 'Adım adım gusül',
         adimlar: [
           { baslik: 'Niyet ve besmele', metin: 'Besmele çekilir ve "Niyet ettim Allah rızası için gusül abdesti almaya" diye niyet edilir.' },
-          { baslik: 'Eller ve temizlik', metin: 'Eller bileklere kadar yıkanır. Avret yerleri ve bedende pislik varsa önce o yerler yıkanır.' },
-          { baslik: 'Abdest', metin: 'Namaz abdesti gibi abdest alınır. Ağza ve burna bolca su verilir; bu ikisi guslün farzıdır.' },
-          { baslik: 'Baş ve omuzlar', metin: 'Önce başa, sonra sağ omza, sonra sol omza üçer kez su dökülür; her seferinde beden ovulur.' },
+          { cizim: 'yika:eller', baslik: 'Eller ve temizlik', metin: 'Eller bileklere kadar yıkanır. Avret yerleri ve bedende pislik varsa önce o yerler yıkanır.' },
+          { cizim: 'yika:agiz', baslik: 'Abdest', metin: 'Namaz abdesti gibi abdest alınır. Ağza ve burna bolca su verilir; bu ikisi guslün farzıdır.' },
+          { cizim: 'yika:omuzlar', baslik: 'Baş ve omuzlar', metin: 'Önce başa, sonra sağ omza, sonra sol omza üçer kez su dökülür; her seferinde beden ovulur.' },
           {
-            baslik: 'Bütün beden',
+            cizim: 'yika:beden', baslik: 'Bütün beden',
             metin: 'Bedende iğne ucu kadar kuru yer kalmamalı. Saç dipleri, kulakların içi, göbek, küpe delikleri ve sakal altı ıslatılır.'
           },
           { baslik: 'Ayaklar', metin: 'Su biriken bir yerde durulduysa ayaklar en sonda yıkanır.' }
@@ -206,11 +213,11 @@ export const REHBER: RehberKonu[] = [
             baslik: 'Niyet',
             metin: '"Niyet ettim Allah rızası için abdest yerine (ya da gusül yerine) teyemmüm etmeye" diye niyet edilir ve besmele çekilir.'
           },
-          { baslik: 'Birinci darp', metin: 'Parmaklar açık olarak eller temiz toprağa konur, hafifçe ileri geri sürülüp kaldırılır; fazla toz silkelenir.' },
-          { baslik: 'Yüz', metin: 'Avuç içleriyle bütün yüz bir kez meshedilir.' },
-          { baslik: 'İkinci darp', metin: 'Eller ikinci kez toprağa konup kaldırılır ve silkelenir.' },
+          { cizim: 'darp', baslik: 'Birinci darp', metin: 'Parmaklar açık olarak eller temiz toprağa konur, hafifçe ileri geri sürülüp kaldırılır; fazla toz silkelenir.' },
+          { cizim: 'mesh:yuz', baslik: 'Yüz', metin: 'Avuç içleriyle bütün yüz bir kez meshedilir.' },
+          { cizim: 'darp', baslik: 'İkinci darp', metin: 'Eller ikinci kez toprağa konup kaldırılır ve silkelenir.' },
           {
-            baslik: 'Kollar',
+            cizim: 'mesh:kollar', baslik: 'Kollar',
             metin: 'Sol elin içiyle sağ kol parmak uçlarından dirsek dahil meshedilir; sonra sağ elin içiyle sol kol aynı şekilde meshedilir. Yüzük varsa oynatılır.'
           }
         ]
@@ -267,48 +274,48 @@ export const REHBER: RehberKonu[] = [
         baslik: 'İki rekâtlı namaz adım adım',
         adimlar: [
           {
-            baslik: 'Niyet',
+            cizim: 'durus:kavme', baslik: 'Niyet',
             metin: 'Kıbleye dönülür ve kılınacak namaza niyet edilir: "Niyet ettim Allah rızası için bugünkü sabah namazının farzını kılmaya." Erkekler farzdan önce kamet getirir.'
           },
           {
-            baslik: 'Başlama tekbiri',
+            cizim: 'durus:tekbir', baslik: 'Başlama tekbiri',
             metin: 'Eller kaldırılarak "Allâhu ekber" denir ve namaza başlanır. Erkekler başparmakları kulak yumuşaklarına değecek kadar, kadınlar omuz hizasına kaldırır.',
             ifade: TEKBIR
           },
           {
-            baslik: 'Kıyam',
+            cizim: 'durus:kiyam', baslik: 'Kıyam',
             metin: "Eller bağlanır. Sübhâneke, Eûzü ve Besmele okunur; ardından Fâtiha okunup \"Âmîn\" denir. Sonra zamm-ı sure (en az kısa bir sure ya da üç kısa ayet) okunur.",
             dualar: ['subhaneke', 'fatiha', 'ihlas']
           },
           {
-            baslik: 'Rükû',
+            cizim: 'durus:ruku', baslik: 'Rükû',
             metin: '"Allâhu ekber" diyerek eğilinir, eller dizlere konur. En az üç kez rükû tesbihi söylenir.',
             ifade: { arapca: 'سُبْحَانَ رَبِّيَ الْعَظِيمِ', okunus: "Sübhâne rabbiye'l-azîm", anlam: 'Yüce Rabbimi tesbih ederim' }
           },
           {
-            baslik: 'Rükûdan doğrulmak',
+            cizim: 'durus:kavme', baslik: 'Rükûdan doğrulmak',
             metin: '"Semiallâhu limen hamideh" diyerek doğrulunur; ayakta "Rabbenâ leke\'l-hamd" denir.',
             ifade: { arapca: 'سَمِعَ اللَّهُ لِمَنْ حَمِدَهُ\nرَبَّنَا لَكَ الْحَمْدُ', okunus: "Semiallâhu limen hamideh. Rabbenâ leke'l-hamd", anlam: "Allah kendisine hamdedeni işitir. Rabbimiz, hamd sanadır." }
           },
           {
-            baslik: 'Secde',
+            cizim: 'durus:secde', baslik: 'Secde',
             metin: '"Allâhu ekber" diyerek secdeye varılır: önce dizler, sonra eller, sonra burun ve alın yere konur. En az üç kez secde tesbihi söylenir.',
             ifade: { arapca: 'سُبْحَانَ رَبِّيَ الْأَعْلَى', okunus: "Sübhâne rabbiye'l-a'lâ", anlam: 'En yüce olan Rabbimi tesbih ederim' }
           },
-          { baslik: 'İki secde arası', metin: '"Allâhu ekber" diyerek oturulur ve bir tesbih süresi kadar beklenir.' },
-          { baslik: 'İkinci secde', metin: '"Allâhu ekber" diyerek yeniden secdeye varılır; üç kez secde tesbihi söylenir. Böylece birinci rekât biter.' },
+          { cizim: 'durus:celse', baslik: 'İki secde arası', metin: '"Allâhu ekber" diyerek oturulur ve bir tesbih süresi kadar beklenir.' },
+          { cizim: 'durus:secde', baslik: 'İkinci secde', metin: '"Allâhu ekber" diyerek yeniden secdeye varılır; üç kez secde tesbihi söylenir. Böylece birinci rekât biter.' },
           {
-            baslik: 'İkinci rekât',
+            cizim: 'durus:kiyam', baslik: 'İkinci rekât',
             metin: '"Allâhu ekber" diyerek ayağa kalkılır. Bu rekâtta Sübhâneke ve Eûzü okunmaz; Besmele, Fâtiha ve zamm-ı sure okunur, sonra rükû ve iki secde yapılır.',
             dualar: ['fatiha']
           },
           {
-            baslik: 'Son oturuş',
+            cizim: 'durus:kade', baslik: 'Son oturuş',
             metin: 'İkinci secdeden sonra oturulur. Ettehiyyâtü, Allâhümme salli, Allâhümme bârik ve Rabbenâ duaları okunur.',
             dualar: ['tahiyyat', 'salli', 'barik', 'rabbena-atina', 'rabbenagfirli']
           },
           {
-            baslik: 'Selam',
+            cizim: 'durus:selam', baslik: 'Selam',
             metin: 'Baş önce sağa, sonra sola çevrilerek her iki tarafa selam verilir. Böylece namaz tamamlanır.',
             ifade: { arapca: 'السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ', okunus: 'Es-selâmü aleyküm ve rahmetullâh', anlam: "Allah'ın selamı ve rahmeti üzerinize olsun" }
           }
@@ -350,6 +357,81 @@ export const REHBER: RehberKonu[] = [
           'Dışarıdan bakanın namazda olmadığını düşüneceği kadar namaz dışı iş yapmak',
           'Namazda sesli gülmek',
           'Namazın bir farzını yerine getirmemek'
+        ]
+      }
+    ]
+  },
+  {
+    id: 'tovbe',
+    ad: 'Tövbe nedir, nasıl edilir?',
+    alt: 'Hükmü, şartları, kul hakkı, tövbe namazı ve istiğfar',
+    ozet: "Tövbe, işlenen bir günahtan pişmanlık duyup Allah'a yönelmek ve O'ndan bağışlanma dilemektir. Kelime anlamı \"dönmek\"tir. Allah, samimi tövbeleri kabul edeceğini bildirmiş; rahmetinden ümit kesilmemesini istemiştir.",
+    kaynak: KAYNAK,
+    kontrol: false,
+    bolumler: [
+      {
+        baslik: 'Hükmü',
+        maddeler: [
+          'Günah işleyen her Müslümanın tövbe etmesi farzdır ve tövbe geciktirilmemelidir.',
+          'Tövbe için belirli bir vakit yoktur; gece gündüz, her an edilebilir.',
+          'Ölüm anı gelip çatmadan edilen samimi tövbe kabule şayandır; ölüm gelince "şimdi tövbe ettim" demek makbul tövbe sayılmaz.'
+        ]
+      },
+      {
+        baslik: 'Tövbenin şartları',
+        maddeler: ['Günahı hemen bırakmak', 'Yaptığına içten pişman olmak', 'Bir daha yapmamaya kesin karar vermek'],
+        not: 'Bu üçünden biri eksikse tövbe tamamlanmış olmaz. Aynı günah tekrar işlenirse, ümitsizliğe düşmeden yeniden tövbe edilir.'
+      },
+      {
+        baslik: 'Kul hakkı varsa',
+        maddeler: [
+          'Alınan mal ya da hak, sahibine ya da varislerine geri verilir; veremiyorsa affı istenir.',
+          'Sahibi bulunamıyorsa, onun adına sadaka verilmesi tavsiye edilir.',
+          'Gıybet ya da kırıcı söz gibi bir hak ise kişiden helallik istenir; bu yeni bir kırgınlığa yol açacaksa onun için dua edilir ve iyilikle anılır.'
+        ]
+      },
+      {
+        baslik: 'Kılınmayan ibadetler varsa',
+        maddeler: ['Kılınmayan farz namazlar kaza edilir (Gelişim → Kaza hesabı).', 'Tutulmayan farz oruçlar kaza edilir, verilmeyen zekât verilir.']
+      },
+      {
+        baslik: 'Adım adım tövbe',
+        adimlar: [
+          { baslik: 'Abdest', metin: 'Abdest alınır.' },
+          {
+            baslik: 'Tövbe namazı',
+            metin: '"Niyet ettim Allah rızası için tövbe namazı kılmaya" diye niyet edilir ve iki rekâtlı nafile namaz gibi kılınır. Kılmak güzel bir edeptir; tövbenin şartı değildir.'
+          },
+          {
+            baslik: "Allah'a hamd ve salavat",
+            metin: "Namazdan sonra Allah'a hamd edilir, Peygamberimize salavat getirilir.",
+            ifade: { arapca: 'اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ', okunus: 'Allâhümme salli alâ Muhammed', anlam: "Allah'ım, Muhammed'e rahmet eyle" }
+          },
+          {
+            baslik: 'İstiğfar',
+            metin: 'Samimi bir kalple bağışlanma dilenir. En kısası "Estağfirullâh"tır; Peygamberimizin "istiğfarın efendisi" dediği Seyyidü\'l-istiğfar da okunabilir.',
+            ifade: { arapca: 'أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ وَأَتُوبُ إِلَيْهِ', okunus: "Estağfirullâhe'l-azîm ve etûbü ileyh", anlam: "Yüce Allah'tan bağışlanma diler, O'na tövbe ederim" }
+          },
+          {
+            baslik: 'Seyyidü\'l-istiğfar',
+            metin: 'Günahı itiraf edip bağışlanma dilenen, Peygamberimizin öğrettiği istiğfar duası.',
+            ifade: {
+              arapca:
+                'اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَٰهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي فَاغْفِرْ لِي، فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ',
+              okunus:
+                "Allâhümme ente rabbî, lâ ilâhe illâ ente, halaktenî ve ene abdük, ve ene alâ ahdike ve va'dike me'steta'tü, eûzü bike min şerri mâ sana'tü, ebûü leke bi ni'metike aleyye, ve ebûü bi zenbî fağfirlî, fe innehû lâ yağfiru'z-zünûbe illâ ente",
+              anlam:
+                "Allah'ım, Sen benim Rabbimsin, Senden başka ilah yoktur. Beni Sen yarattın, ben Senin kulunum. Gücüm yettiğince Sana verdiğim söze ve vaade bağlıyım. Yaptıklarımın kötülüğünden Sana sığınırım. Bana verdiğin nimetleri ve günahımı itiraf ederim; beni bağışla, çünkü günahları Senden başkası bağışlayamaz."
+            }
+          },
+          {
+            baslik: 'Kendi dilinle dua',
+            metin: 'Kişi kendi sözleriyle, içinden geldiği gibi dua eder. Tövbenin Arapça olması gerekmez; samimiyet esastır.'
+          },
+          {
+            baslik: 'Ardından',
+            metin: "Günah insanlara anlatılmaz; Allah'ın örttüğü açılmaz. Kötülüğün yerine iyilik yapılır, günaha götüren ortamdan uzak durulur."
+          }
         ]
       }
     ]

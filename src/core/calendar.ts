@@ -153,3 +153,12 @@ export function isRamadanDay(date: DateKey, holy: HolyDay[] = HOLY_DAYS): boolea
 export function eveOf(h: HolyDay): DateKey {
   return addDays(h.date, -1);
 }
+
+/** Bugün ya da yarın kandil varsa adı ("Regaip"); yoksa null */
+export function yakinKandil(bugun: DateKey): string | null {
+  for (const d of [bugun, addDays(bugun, 1)]) {
+    const k = holyDaysOn(d).find((h) => h.kind === 'kandil');
+    if (k) return k.name.replace(/ Kandili$/, '');
+  }
+  return null;
+}

@@ -79,13 +79,37 @@ export const SOZLER: Soz[] = [
   { metin: 'Hak bir gönül verdi bana, hâ demeden hayran olur\nBir dem gelir şâdân olur, bir dem gelir giryân olur', kaynak: 'Yunus Emre' }
 ];
 
+/**
+ * Cuma mesajları: anlamlı, biraz iğneleyici ama güzel. Bu proje için yazıldı.
+ * Perşembe akşam ezanından Cuma akşam ezanına kadar görünür; her hafta sıradaki gelir (core/cuma.ts).
+ */
 export const CUMA_MESAJLARI: string[] = [
-  'Rabbim dualarımızı kabul eylesin.',
-  'Cumanın bereketi evinize, gönlünüze dolsun.',
-  'Bu mübarek günde dualarımız bir olsun.',
-  'Rabbim kalplerimize huzur, sofralarımıza bereket versin.',
-  'Cumamız mübarek, dualarımız makbul olsun.',
-  'Sevdiklerinizle birlikte hayırlı bir Cuma dilerim.'
+  "Cuma'yı yalnızca \"Hayırlı Cumalar\" yazıp geçmeyelim; bir dua edelim, bir gönül alalım. Hayır mesajla değil, hâlle olur.",
+  'Bu Cuma telefona bakmadan önce bir salavat getirelim. Bildirimler bekler, dua beklemez.',
+  "\"Hayırlı Cumalar\" diyenlerden değil, Cuma'yı hayırla geçirenlerden olalım.",
+  'Bir haftadır "çok yoğunum" diyoruz. Bugün en önemli randevumuz öğle vakti; geç kalmayalım.',
+  'Cuma, küsleri barıştırmak için de güzel bir gün. Mesaj atacağın kişi belli, değil mi?',
+  "Herkese \"Cuman mübarek olsun\" gönderiyoruz; bir de annemizi babamızı arayalım ki mübareklik eve de gelsin.",
+  'Bu hafta kırdığın bir kalp varsa, Cuma onu onarmak için en güzel gün. Ustası da sensin.',
+  "Cuma'da duaların kabul olduğu bir saat var. O saati kaçırmamanın tek yolu bütün günü duayla geçirmek.",
+  "Kehf suresini paylaşmakla kalmayalım; bu Cuma birlikte okuyalım.",
+  'Mesajı ileten çok, duayı ileten az. Bu Cuma birinin adını anarak dua edelim.',
+  "Cuma'yı gül resmiyle değil, güler yüzle kutlayalım.",
+  "Kimin hakkını yediysek helalleşelim; Cuma'nın bereketi borçlu gönle sığmaz.",
+  'Salavatı çok getirelim ki dilimiz başkasını çekiştirmeye vakit bulamasın.',
+  'Ezanla başlayan, duayla devam eden, iyilikle biten bir Cuma olsun. Arada gıybete yer kalmasın.',
+  'Camiye erken gidenin sevabı büyük. Erken olmasa da geç kalmayalım; saflar bizi bekler, telefon değil.',
+  "Sevdiklerimize \"Allah razı olsun\" demeyi unutmayalım. Cuma'nın en güzel hediyesi dua.",
+  'Bu Cuma bir yetimin başını okşayalım, bir büyüğün elini öpelim. Bereket paylaşınca çoğalır.',
+  'Bir haftalık yorgunluğu secdeye bırakalım. Hafiflemenin en kısa yolu orası.',
+  'Hayırlı Cumalar dilerken hayırlı insan olmayı da dileyelim.',
+  'Cuma sabahı ilk iş: kalbin tozunu almak. Gerisi kolay.',
+  "Herkes Cuma'yı tebrik ediyor; biz de Cuma'yı hak edelim.",
+  'Komşunun kapısını yalnızca bir şey istemek için çalmayalım; bu Cuma bir tabak ikram götürelim.',
+  'Bu mesajı gönderdiğin kadar, gelen selamlara da cevap ver. Selam güzel, karşılığı daha güzel.',
+  'Cuma namazına giderken ayakkabımızı cami kapısının önüne değil, kenara bırakalım. Edep ayrıntıda saklı.',
+  'Dua listemizin başına kendimizi değil, bu hafta canımızı sıkanları yazalım. Kalp böyle genişler.',
+  'Bugün kimseyi kırmadan akşamı edebilirsek, Cuma bizden razı demektir.'
 ];
 
 export function kandilMesaji(kandil: string): { baslik: string; metin: string } {

@@ -197,3 +197,20 @@ test('sayı biçimi', () => {
   assert.equal(kz.sayiYaz(999), '999');
   assert.equal(kz.sayiYaz(1234567), '1.234.567');
 });
+
+test('Cuma mesajı: Perşembe akşam ezanından Cuma akşam ezanına kadar', () => {
+  const cm = require('../build/core/cuma');
+  const AKSAM = 17 * 60 + 43;
+  // 10 Aralık 2026 Perşembe, 11 Aralık Cuma
+  assert.deepEqual(cm.cumaDurumu('2026-12-10', AKSAM - 1, AKSAM), { acik: false, cuma: null });
+  assert.deepEqual(cm.cumaDurumu('2026-12-10', AKSAM, AKSAM), { acik: true, cuma: '2026-12-11' });
+  assert.deepEqual(cm.cumaDurumu('2026-12-11', 9 * 60, AKSAM), { acik: true, cuma: '2026-12-11' });
+  assert.deepEqual(cm.cumaDurumu('2026-12-11', AKSAM, AKSAM), { acik: false, cuma: null });
+  assert.equal(cm.cumaDurumu('2026-12-09', 20 * 60, AKSAM).acik, false);
+  // Perşembe akşamı ve Cuma günü aynı mesaj; ertesi hafta başka
+  const l = ['a', 'b', 'c'];
+  assert.equal(cm.haftaninOgesi(l, '2026-12-11'), cm.haftaninOgesi(l, '2026-12-11'));
+  assert.notEqual(cm.haftaninOgesi(l, '2026-12-11'), cm.haftaninOgesi(l, '2026-12-18'));
+  const ic = require('../build/data/icerik');
+  assert.ok(ic.CUMA_MESAJLARI.length >= 20);
+});

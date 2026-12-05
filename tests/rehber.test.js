@@ -8,8 +8,9 @@ const du = require('../build/data/dualar');
 const ARAPCA = /^[؀-ۿݐ-ݿﭐ-﷿ﹰ-﻿\s]+$/;
 const bolum = (id, baslik) => il.rehberKonusu(id).bolumler.find((b) => b.baslik.startsWith(baslik));
 
-test('rehber: dört konu, farz sayıları Hanefî ilmihale göre', () => {
-  assert.deepEqual(il.REHBER.map((k) => k.id), ['abdest', 'gusul', 'teyemmum', 'namaz']);
+test('rehber: beş konu, farz sayıları Hanefî ilmihale göre', () => {
+  assert.deepEqual(il.REHBER.map((k) => k.id), ['abdest', 'gusul', 'teyemmum', 'namaz', 'tovbe']);
+  assert.equal(bolum('tovbe', 'Tövbenin şartları').maddeler.length, 3);
   assert.equal(bolum('abdest', 'Abdestin farzları').maddeler.length, 4);
   assert.equal(bolum('gusul', 'Guslün farzları').maddeler.length, 3);
   assert.equal(bolum('teyemmum', 'Teyemmümün farzları').maddeler.length, 2);
@@ -67,4 +68,46 @@ test('Elif Be: her dersin örnekleri o dersin işaretini taşır', () => {
     }
   }
   for (const a of eb.ALISTIRMALAR) for (const o of a.ornekler) assert.match(o.arapca, ARAPCA, o.okunus);
+});
+
+test('rehber çizimleri: her adımın çizimi tanınan bir çizim', () => {
+  const DURUS = ['tekbir', 'kiyam', 'ruku', 'kavme', 'secde', 'celse', 'kade', 'selam'];
+  const BOLGE = ['eller', 'agiz', 'burun', 'yuz', 'kollar', 'bas', 'kulak', 'ayak', 'beden', 'omuzlar'];
+  let sayi = 0;
+  for (const k of il.REHBER)
+    for (const b of k.bolumler)
+      for (const a of b.adimlar ?? []) {
+        if (!a.cizim) continue;
+        sayi++;
+        const [tur, ad] = a.cizim.split(':');
+        if (a.cizim === 'darp') continue;
+        if (tur === 'durus') assert.ok(DURUS.includes(ad), a.cizim);
+        else assert.ok((tur === 'yika' || tur === 'mesh') && BOLGE.includes(ad), a.cizim);
+      }
+  assert.equal(sayi, 27);
+  // namazın bütün adımları çizimli
+  assert.ok(bolum('namaz', 'İki rekâtlı').adimlar.every((a) => a.cizim && a.cizim.startsWith('durus:')));
+});
+
+test('sünnetler: benzersiz, kaynaklı; dua bağlantıları var', () => {
+  const sn = require('../build/data/sunnetler');
+  assert.ok(sn.SUNNETLER.length >= 25);
+  assert.equal(new Set(sn.SUNNETLER.map((s) => s.id)).size, sn.SUNNETLER.length);
+  for (const s of sn.SUNNETLER) {
+    assert.ok(s.kaynak.length > 3 && s.hadis.length > 10 && s.aciklama.length > 10, s.id);
+    if (s.dua) assert.ok(du.duaBul(s.dua), `${s.id}: ${s.dua}`);
+  }
+  assert.equal(sn.gununSunneti(0).id, sn.SUNNETLER[0].id);
+  assert.equal(sn.gununSunneti(sn.SUNNETLER.length + 2).id, sn.SUNNETLER[2].id);
+});
+
+test('okuma listesi: her dua ve sure bir kez, konu konu', () => {
+  const g = du.okumaGruplari([du.duaBul('sabah')]);
+  assert.equal(g[0].id, 'hergun');
+  assert.deepEqual(g[0].dualar.map((d) => d.id), ['sabah']);
+  const geri = g.slice(1).flatMap((x) => x.dualar.map((d) => d.id));
+  assert.equal(geri.length, du.DUALAR.length);
+  assert.equal(new Set(geri).size, du.DUALAR.length);
+  assert.equal(g[1].id, 'namaz');
+  assert.equal(g[1].dualar[0].id, du.NAMAZ_SIRASI[0]);
 });

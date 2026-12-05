@@ -1,14 +1,15 @@
 /**
- * Günün içerikleri ve mesaj görselleri: günün ayeti, hadisi, sözü, Cuma ya da kandil mesajı.
+ * Günün içerikleri ve mesaj görselleri: günün ayeti, hadisi, sözü; kandil mesajı ya da
+ * (Perşembe akşam ezanından Cuma akşam ezanına kadar) Cuma mesajı.
  * Görsel 9:16 (WhatsApp durumu, Instagram hikâyesi) olarak paylaşılır ya da galeriye kaydedilir.
  * Kur'an ekranından bir ayetle de açılır (?ayet=<genel sıra>).
  */
 import { useLocalSearchParams } from 'expo-router';
 import { useRef, useState } from 'react';
 import { HostInstance, Pressable, Text, View } from 'react-native';
-import { holyDaysOn } from '../../../src/core/calendar';
+import { yakinKandil } from '../../../src/core/calendar';
 import { ayetAdi, ayetYeri } from '../../../src/core/kuran';
-import { addDays, dayOfWeek } from '../../../src/core/time';
+import { cumaDurumu, haftaninOgesi } from '../../../src/core/cuma';
 import { AYETLER, CUMA_MESAJLARI, gununOgesi, HADISLER, kandilMesaji, SOZLER } from '../../../src/data/icerik';
 import { ayetMetni } from '../../../src/data/kuran';
 import { gorselKaydet, gorselPaylas } from '../../../src/services/device';
@@ -36,18 +37,9 @@ const RENKLER = [
   { ad: 'Mürdüm', bg: '#4A2340', fg: '#FFFFFF', ince: '#E7CFE0' }
 ];
 
-/** Yarın ya da bugün kandil varsa adı ("Regaip") */
-function yakinKandil(bugun: string): string | null {
-  for (const d of [bugun, addDays(bugun, 1)]) {
-    const k = holyDaysOn(d).find((h) => h.kind === 'kandil');
-    if (k) return k.name.replace(/ Kandili$/, '');
-  }
-  return null;
-}
-
 export default function Paylas() {
   const c = usePalette();
-  const { now } = useApp();
+  const { now, getDay } = useApp();
   const p = useLocalSearchParams<{ sekme?: string; ayet?: string }>();
   const kart = useRef<HostInstance>(null);
   const [renk, setRenk] = useState(0);
@@ -58,7 +50,7 @@ export default function Paylas() {
   const hadis = gununOgesi(HADISLER, now.date);
   const soz = gununOgesi(SOZLER, now.date);
   const kandil = yakinKandil(now.date);
-  const cuma = dayOfWeek(now.date) === 5 || dayOfWeek(now.date) === 4;
+  const cuma = cumaDurumu(now.date, now.minutes, getDay(now.date).times.aksam);
 
   const ayetIcerik = (): Icerik => {
     if (ozelAyet != null && Number.isFinite(ozelAyet)) {
@@ -70,16 +62,20 @@ export default function Paylas() {
     return { sekme: 'Günün ayeti', ust: 'Günün ayeti', ar: ayetMetni(y.sure, y.ayet, gunAyet.kirp), ana: gunAyet.tr, kaynak: ayetAdi(y.g), buyuk: false };
   };
 
+  // Dördüncü sekme: yakında kandil varsa kandil mesajı; Perşembe akşamından Cuma akşamına kadar Cuma mesajı; yoksa hiç.
+  const ozel: Icerik | null = kandil
+    ? { sekme: 'Kandil mesajı', ust: 'Kandil', ana: kandilMesaji(kandil).baslik, kaynak: kandilMesaji(kandil).metin, buyuk: true }
+    : cuma.acik && cuma.cuma
+      ? { sekme: 'Cuma mesajı', ust: 'Hayırlı Cumalar', ana: haftaninOgesi(CUMA_MESAJLARI, cuma.cuma), kaynak: '', buyuk: true }
+      : null;
   const icerikler: Icerik[] = [
     ayetIcerik(),
     { sekme: 'Günün hadisi', ust: 'Günün hadisi', ana: hadis.metin, kaynak: hadis.kaynak, buyuk: true },
     { sekme: 'Günün sözü', ust: 'Günün sözü', ana: soz.metin, kaynak: soz.kaynak, buyuk: true },
-    kandil
-      ? { sekme: 'Kandil mesajı', ust: 'Kandil', ana: kandilMesaji(kandil).baslik, kaynak: kandilMesaji(kandil).metin, buyuk: true }
-      : { sekme: 'Cuma mesajı', ust: 'Cuma', ana: 'Hayırlı Cumalar', kaynak: gununOgesi(CUMA_MESAJLARI, now.date), buyuk: true }
+    ...(ozel ? [ozel] : [])
   ];
-  const [sira, setSira] = useState(() => Math.max(0, Math.min(3, Number(p.sekme) || (kandil || cuma ? (ozelAyet != null ? 0 : 3) : 0))));
-  const it = icerikler[sira];
+  const [sira, setSira] = useState(() => Math.max(0, Math.min(icerikler.length - 1, Number(p.sekme) || (ozel && ozelAyet == null ? 3 : 0))));
+  const it = icerikler[Math.min(sira, icerikler.length - 1)];
   const r = RENKLER[renk];
   const uzunAr = (it.ar?.length ?? 0) > 120;
 
@@ -145,9 +141,11 @@ export default function Paylas() {
               {it.ana}
             </Text>
           )}
-          <Text style={{ marginTop: 12, fontSize: 13, lineHeight: 19, color: r.ince, textAlign: 'center' }} maxFontSizeMultiplier={1}>
-            {it.kaynak}
-          </Text>
+          {!!it.kaynak && (
+            <Text style={{ marginTop: 12, fontSize: 13, lineHeight: 19, color: r.ince, textAlign: 'center' }} maxFontSizeMultiplier={1}>
+              {it.kaynak}
+            </Text>
+          )}
           <View style={{ position: 'absolute', bottom: 18, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
             <Icon name="ev" size={14} color={r.ince} strokeWidth={2} />
             <Text style={{ fontSize: 12, fontWeight: '600', color: r.ince }} maxFontSizeMultiplier={1}>

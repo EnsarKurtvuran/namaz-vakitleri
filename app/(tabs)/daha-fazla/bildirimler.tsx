@@ -19,7 +19,7 @@ import {
   sendTestNotification
 } from '../../../src/services/notifications';
 import { FCM_KONU } from '../../../src/services/fcm';
-import { EZAN_SESI } from '../../../src/services/notifications';
+import { EZAN_SESI, sendTestEzan, TAM_EZAN } from '../../../src/services/notifications';
 import { KEYS, loadJson } from '../../../src/services/storage';
 import { useApp } from '../../../src/state/AppState';
 import { showAlert } from '../../../src/ui/alert';
@@ -110,6 +110,42 @@ export default function Bildirimler() {
           </View>
         </Card>
         <Text style={{ marginTop: 6, marginHorizontal: 4, fontSize: c.fs(12), color: c.muted }}>"Kıldım"a basınca namaz uygulamayı açmadan takibe işlenir.</Text>
+      </View>
+
+      <View>
+        <Text style={{ marginLeft: 4, marginBottom: 8, fontSize: c.fs(16), fontWeight: '700', color: c.text }}>Ezan sesi</Text>
+        <Card>
+          <View style={{ paddingHorizontal: 14, paddingTop: 12, paddingBottom: 6, gap: 4 }}>
+            <Text style={{ fontSize: c.fs(15), lineHeight: c.fs(22), color: c.text }}>
+              {!EZAN_SESI
+                ? 'Ezan kaydı henüz eklenmedi; şimdilik vakit girince telefonun bildirim sesi çalar.'
+                : TAM_EZAN
+                  ? 'Vakit girince tam ezan okunur. Ses uygulamanın içinde; internet gerekmez.'
+                  : 'Vakit girince ezanın ilk 30 saniyesi okunur (iPhone daha uzun bildirim sesi çalmaz).'}
+            </Text>
+            <Text style={{ fontSize: c.fs(13), lineHeight: c.fs(19), color: c.muted }}>Susturmak için bildirimi kaydır ya da "Sustur"a dokun.</Text>
+          </View>
+          {Platform.OS !== 'ios' && (
+            <ToggleRow
+              title="Sessizdeyken de ezan oku"
+              detail="Telefon sessiz moddayken alarm sesiyle okur"
+              value={!!settings.ezanSessizde}
+              onChange={(on) => setSettings({ ...settings, ezanSessizde: on })}
+              last
+            />
+          )}
+        </Card>
+        <View style={{ marginTop: 8, flexDirection: 'row', gap: 8 }}>
+          <Chip
+            label="Ezanı dene"
+            onPress={async () => {
+              if (Platform.OS === 'web') return showAlert('Ezanı dene', 'Tarayıcı önizlemesinde ses çalınamaz; telefonda dene.');
+              if (!perm?.notif) return fixNotif();
+              await sendTestEzan(!!settings.ezanSessizde);
+              showAlert('Ezan denemesi', '5 saniye içinde çalacak. Telefonu kilitleyip bekleyebilirsin.');
+            }}
+          />
+        </View>
       </View>
 
       <Pressable

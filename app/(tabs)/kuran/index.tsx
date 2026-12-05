@@ -1,15 +1,20 @@
 /**
- * Kur'an-ı Kerim: arama, kaldığın yer, toplu hatim kartı, sure / cüz / yer imleri listeleri.
+ * Kur'an sekmesi.
+ *   İlk girişte "Kur'an-ı Kerim okumayı biliyor musun?" diye sorulur.
+ *   Öğreniyorsa sekmede Elif Be açılır; harfler bitince (ya da istediğinde) Kur'an'a geçer.
+ *   Okuyabiliyorsa: arama, kaldığın yer, toplu hatim kartı, sure / cüz / yer imleri listeleri.
  */
 import { router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { FlatList, Pressable, Text, TextInput, View } from 'react-native';
+import { FlatList, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { benimCuzlerim, ozet } from '../../../src/core/hatim';
 import { ara, AramaSonucu, ayetAdi, ayetYeri, cuzAraligi, cuzNo, cuzSayfalari, sayfaNo, sure } from '../../../src/core/kuran';
 import { METIN } from '../../../src/data/kuran';
 import { Sure, SURELER } from '../../../src/data/kuran/meta';
-import { hatimKaydi, kuranKaydi, uyeKaydi } from '../../../src/state/kayitlar';
+import { HARFLER } from '../../../src/data/elifba';
+import { elifbaKaydi, hatimKaydi, KuranModu, kuranKaydi, uyeKaydi } from '../../../src/state/kayitlar';
+import { ElifbaIcerik } from '../../../src/ui/ElifbaIcerik';
 import { Arapca } from '../../../src/ui/Arapca';
 import { Icon } from '../../../src/ui/Icon';
 import { Segment } from '../../../src/ui/kit';
@@ -24,7 +29,7 @@ type Satir =
   | { tur: 'ayet'; g: number }
   | { tur: 'bos'; metin: string };
 
-export default function Kuran() {
+function KuranListesi() {
   const c = usePalette();
   const insets = useSafeAreaInsets();
   const [k] = kuranKaydi.use();
@@ -207,5 +212,100 @@ export default function Kuran() {
         );
       }}
     />
+  );
+}
+
+export default function KuranSekmesi() {
+  const [e, setE, hazir] = elifbaKaydi.use();
+  if (!hazir) return null;
+  const modDegistir = (mod: KuranModu) => setE((x) => ({ ...x, mod }));
+  if (e.mod === 'sor') return <KuranSorusu sec={modDegistir} />;
+  if (e.mod === 'ogreniyor') return <ElifbaSekmesi ogrenilen={e.ogrenilen.length} kuranaGec={() => modDegistir('okuyor')} />;
+  return <KuranListesi />;
+}
+
+/** İlk giriş: Kur'an okumayı biliyor musun? */
+function KuranSorusu({ sec }: { sec: (mod: KuranModu) => void }) {
+  const c = usePalette();
+  const insets = useSafeAreaInsets();
+  const dugme = (etiket: string, alt: string, mod: KuranModu, ana: boolean) => (
+    <Pressable
+      onPress={() => sec(mod)}
+      accessibilityRole="button"
+      style={({ pressed }) => ({
+        borderRadius: 18,
+        paddingVertical: 16,
+        paddingHorizontal: 18,
+        gap: 2,
+        backgroundColor: ana ? c.accent : pressed ? c.soft : c.surface,
+        borderWidth: ana ? 0 : 1,
+        borderColor: c.border
+      })}
+    >
+      <Text style={{ fontSize: c.fs(18), fontWeight: '700', color: ana ? c.onAccent : c.text }}>{etiket}</Text>
+      <Text style={{ fontSize: c.fs(14), color: ana ? '#E8F3EE' : c.muted }}>{alt}</Text>
+    </Pressable>
+  );
+  return (
+    <ScrollView style={{ flex: 1, backgroundColor: c.bg }} contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', paddingTop: insets.top + 24, paddingBottom: 24, paddingHorizontal: 20, gap: 14 }}>
+      <Arapca boy={44} style={{ textAlign: 'center', lineHeight: 96 }}>
+        {'اقْرَأْ'}
+      </Arapca>
+      <Text accessibilityRole="header" style={{ textAlign: 'center', fontSize: c.fs(24), fontWeight: '700', color: c.text }}>
+        Kur'an-ı Kerim'i okuyabiliyor musun?
+      </Text>
+      <Text style={{ textAlign: 'center', fontSize: c.fs(15), lineHeight: c.fs(22), color: c.muted }}>
+        Okuyabiliyorsan doğrudan sureler ve cüzler açılır. Öğrenmek istiyorsan Elif Be ile harflerden başlarız; harfleri bitirince Kur'an burada açılır.
+      </Text>
+      {dugme('Evet, okuyabiliyorum', 'Sureler, cüzler ve kaldığın yer', 'okuyor', true)}
+      {dugme('Hayır, öğrenmek istiyorum', 'Elif Be ile harflerden başla', 'ogreniyor', false)}
+      <Text style={{ textAlign: 'center', fontSize: c.fs(13), color: c.muted }}>Sonra istediğin zaman değiştirebilirsin.</Text>
+    </ScrollView>
+  );
+}
+
+/** Öğrenme hâli: sekmede Elif Be; harfler bitince Kur'an'a geçiş */
+function ElifbaSekmesi({ ogrenilen, kuranaGec }: { ogrenilen: number; kuranaGec: () => void }) {
+  const c = usePalette();
+  const insets = useSafeAreaInsets();
+  const bitti = ogrenilen >= HARFLER.length;
+  return (
+    <ScrollView style={{ flex: 1, backgroundColor: c.bg }} contentContainerStyle={{ paddingTop: insets.top + 12, paddingHorizontal: 16, paddingBottom: 24, gap: 12 }}>
+      <View>
+        <Text style={{ fontSize: c.fs(14), fontWeight: '600', color: c.accentText }}>Kur'an öğreniyorum</Text>
+        <Text accessibilityRole="header" style={{ fontSize: c.fs(26), fontWeight: '700', color: c.text }}>
+          Elif Be
+        </Text>
+      </View>
+      {bitti ? (
+        <Pressable onPress={kuranaGec} accessibilityRole="button" style={{ backgroundColor: c.accent, borderRadius: 20, padding: 16, gap: 4 }}>
+          <Text style={{ fontSize: c.fs(18), fontWeight: '700', color: c.onAccent }}>Bütün harfleri öğrendin!</Text>
+          <Text style={{ fontSize: c.fs(14), lineHeight: c.fs(20), color: '#E8F3EE' }}>Artık Kur'an-ı Kerim'i açabilirsin. Elif Be'ye Kur'an sekmesinden yine ulaşırsın.</Text>
+          <View style={{ alignSelf: 'flex-start', marginTop: 6, height: 40, paddingHorizontal: 16, borderRadius: 20, backgroundColor: c.amber, justifyContent: 'center' }}>
+            <Text style={{ fontSize: c.fs(15), fontWeight: '700', color: '#14201B' }}>Kur'an'a geç</Text>
+          </View>
+        </Pressable>
+      ) : (
+        <View style={{ gap: 6 }}>
+          <View
+            accessibilityRole="progressbar"
+            accessibilityLabel="Öğrenilen harfler"
+            accessibilityValue={{ min: 0, max: HARFLER.length, now: ogrenilen }}
+            style={{ height: 10, borderRadius: 5, backgroundColor: c.dark ? c.divider : '#E3E6E1', overflow: 'hidden' }}
+          >
+            <View style={{ width: `${(ogrenilen / HARFLER.length) * 100}%` as `${number}%`, height: 10, borderRadius: 5, backgroundColor: c.accent }} />
+          </View>
+          <Text style={{ fontSize: c.fs(14), color: c.muted }}>
+            {ogrenilen} / {HARFLER.length} harf · Hepsini öğrenince Kur'an-ı Kerim burada açılır.
+          </Text>
+        </View>
+      )}
+      <ElifbaIcerik />
+      {!bitti && (
+        <Pressable onPress={kuranaGec} accessibilityRole="button" style={{ alignSelf: 'center', minHeight: 44, paddingHorizontal: 16, justifyContent: 'center' }}>
+          <Text style={{ fontSize: c.fs(15), fontWeight: '600', color: c.accentText }}>Okumayı biliyorum, Kur'an'a geç</Text>
+        </Pressable>
+      )}
+    </ScrollView>
   );
 }
