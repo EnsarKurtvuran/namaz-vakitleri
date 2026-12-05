@@ -3,18 +3,19 @@
  * (Şükür günlüğü ve güzel davranış hedefi Sürüm 3'te.)
  */
 import { router } from 'expo-router';
-import { useState } from 'react';
 import { ASAMA_ADI, ilerleme } from '../../src/core/agac';
 import { Icon } from '../../src/ui/Icon';
-import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { GUNLUK_HEDEFLER, kazaBitisi, sayiYaz, VARSAYILAN_HEDEF } from '../../src/core/kaza';
 import { hasEntered, NAMAZ_IDS, NAMAZ_NAMES, NamazId, PrayerId } from '../../src/core/prayer';
-import { estimateKaza, KAZA_IDS, kazaTotal, prayedCount, weekSummary } from '../../src/core/tracking';
+import { KAZA_IDS, kazaTotal, prayedCount, weekSummary } from '../../src/core/tracking';
 import { GUN_KISA } from '../../src/core/takvim';
-import { dayOfWeek } from '../../src/core/time';
+import { AYLAR, dayOfWeek, parseDateKey } from '../../src/core/time';
 import { useApp } from '../../src/state/AppState';
-import { showAlert } from '../../src/ui/alert';
 import { gorevTamamla } from '../../src/state/kayitlar';
+import { KazaKarti } from '../../src/ui/KazaKarti';
+import { Segment, Toggle } from '../../src/ui/kit';
 import { usePalette } from '../../src/ui/theme';
 
 const NAMAZ_TO_PRAYER: Record<NamazId, PrayerId> = { sabah: 'imsak', ogle: 'ogle', ikindi: 'ikindi', aksam: 'aksam', yatsi: 'yatsi' };
@@ -26,24 +27,25 @@ export default function Gelisim() {
   const { now, getDay, tracking, dispatch, prefs } = useApp();
   const today = getDay(now.date);
   const week = weekSummary(tracking, now.date);
-  const [years, setYears] = useState('');
+  const toplam = kazaTotal(tracking);
+  const hedef = tracking.kazaHedef ?? VARSAYILAN_HEDEF;
+  const bugunKaza = tracking.kazaGunleri?.[now.date] ?? 0;
+  const bitis = kazaBitisi(toplam, hedef, now.date);
+  const bitisAyi = bitis ? (() => {
+    const t = parseDateKey(bitis.tarih);
+    return `${AYLAR[t.month - 1]} ${t.year}`;
+  })() : '';
+  const kadin = tracking.kazaTakip?.cinsiyet === 'kadin';
+  const ozelGun = !!tracking.ozelGunler?.[now.date];
 
   const card = { backgroundColor: c.surface, borderWidth: 1, borderColor: c.border, borderRadius: 16, padding: 14 } as const;
   const title = { fontSize: c.fs(16), fontWeight: '700' as const, color: c.text };
 
-  const applyEstimate = () => {
-    const y = Number(years.replace(',', '.'));
-    if (!Number.isFinite(y) || y <= 0) return;
-    const counts = estimateKaza({ years: Math.floor(y), months: Math.round((y % 1) * 12), days: 0, includeVitir: true });
-    showAlert('Kaza borcunu ayarla', `Her vakit için ${counts.sabah} kaza yazılacak. Önceki sayılar değişir.`, [
-      { text: 'Vazgeç', style: 'cancel' },
-      { text: 'Ayarla', onPress: () => dispatch({ type: 'kazaAyarla', counts }) }
-    ]);
-  };
-
   return (
     <ScrollView style={{ flex: 1, backgroundColor: c.bg }} contentContainerStyle={{ paddingTop: insets.top + 12, paddingHorizontal: 16, paddingBottom: 24, gap: 12 }}>
       <Text style={{ fontSize: c.fs(26), fontWeight: '700', color: c.text }}>Gelişim</Text>
+
+      <KazaKarti />
 
       <Pressable onPress={() => router.push('/agac')} accessibilityRole="button" style={[card, { flexDirection: 'row', alignItems: 'center', gap: 12 }]}>
         <View style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: c.soft, alignItems: 'center', justifyContent: 'center' }}>
@@ -84,6 +86,15 @@ export default function Gelisim() {
             );
           })}
         </View>
+        {kadin && (
+          <View style={{ marginTop: 10, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            <View style={{ flex: 1 }}>
+              <Text style={{ fontSize: c.fs(15), fontWeight: '600', color: c.text }}>Bugün özel günümdeyim</Text>
+              <Text style={{ fontSize: c.fs(13), color: c.muted }}>Bugünün vakitleri kazaya eklenmez</Text>
+            </View>
+            <Toggle value={ozelGun} onChange={(v) => dispatch({ type: 'ozelGun', date: now.date, value: v })} label="Bugün özel günümdeyim" />
+          </View>
+        )}
       </View>
 
       <View style={card}>
@@ -101,35 +112,49 @@ export default function Gelisim() {
       <View style={card}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
           <Text style={title}>Kaza namazlarım</Text>
-          <Text style={{ fontSize: c.fs(14), color: c.muted }}>Toplam {kazaTotal(tracking)}</Text>
+          <Text style={{ fontSize: c.fs(14), color: c.muted }}>Toplam {sayiYaz(toplam)}</Text>
         </View>
         {KAZA_IDS.map((id) => (
           <View key={id} style={{ flexDirection: 'row', alignItems: 'center', minHeight: 52, borderBottomWidth: 1, borderBottomColor: c.divider, gap: 8 }}>
             <Text style={{ flex: 1, fontSize: c.fs(16), fontWeight: '500', color: c.text }}>{KAZA_NAMES[id]}</Text>
-            <Text style={{ minWidth: 48, textAlign: 'right', fontSize: c.fs(18), fontWeight: '700', color: c.text, fontVariant: ['tabular-nums'] }}>{tracking.kaza[id]}</Text>
+            <Text style={{ minWidth: 48, textAlign: 'right', fontSize: c.fs(18), fontWeight: '700', color: c.text, fontVariant: ['tabular-nums'] }}>{sayiYaz(tracking.kaza[id])}</Text>
             <Pressable onPress={() => dispatch({ type: 'kazaDegistir', id, delta: 1 })} accessibilityLabel={`${KAZA_NAMES[id]} kazasına bir ekle`} style={{ width: 44, height: 44, borderRadius: 22, borderWidth: 1, borderColor: c.border, alignItems: 'center', justifyContent: 'center' }}>
               <Text style={{ fontSize: 20, color: c.text }}>+</Text>
             </Pressable>
-            <Pressable onPress={() => dispatch({ type: 'kazaKildim', id })} accessibilityLabel={`Bir ${KAZA_NAMES[id]} kazası kıldım`} style={{ height: 44, paddingHorizontal: 14, borderRadius: 22, backgroundColor: c.soft, alignItems: 'center', justifyContent: 'center' }}>
+            <Pressable onPress={() => dispatch({ type: 'kazaKildim', id, date: now.date })} accessibilityLabel={`Bir ${KAZA_NAMES[id]} kazası kıldım`} style={{ height: 44, paddingHorizontal: 14, borderRadius: 22, backgroundColor: c.soft, alignItems: 'center', justifyContent: 'center' }}>
               <Text style={{ fontSize: c.fs(14), fontWeight: '600', color: c.accentText }}>Kıldım</Text>
             </Pressable>
           </View>
         ))}
-        <Text style={{ marginTop: 12, fontSize: c.fs(14), color: c.muted }}>Kaç yıl kılınmadıysa yaz, her vakit için hesaplayalım:</Text>
-        <View style={{ marginTop: 8, flexDirection: 'row', gap: 8 }}>
-          <TextInput
-            value={years}
-            onChangeText={setYears}
-            keyboardType="decimal-pad"
-            placeholder="Örneğin 3"
-            placeholderTextColor={c.muted}
-            accessibilityLabel="Kaç yıl"
-            style={{ flex: 1, height: 48, borderRadius: 12, borderWidth: 1, borderColor: c.border, paddingHorizontal: 14, fontSize: c.fs(16), color: c.text, backgroundColor: c.bg }}
-          />
-          <Pressable onPress={applyEstimate} accessibilityRole="button" style={{ height: 48, paddingHorizontal: 18, borderRadius: 12, backgroundColor: c.accent, alignItems: 'center', justifyContent: 'center' }}>
-            <Text style={{ fontSize: c.fs(15), fontWeight: '600', color: c.onAccent }}>Hesapla</Text>
-          </Pressable>
-        </View>
+        {toplam > 0 && (
+          <View style={{ marginTop: 14, gap: 8 }}>
+            <Text style={{ fontSize: c.fs(14), fontWeight: '600', color: c.muted }}>Günde kaç kaza kılmak istersin?</Text>
+            <Segment<number> options={GUNLUK_HEDEFLER.map((g) => [g, String(g)])} value={hedef} onChange={(g) => dispatch({ type: 'kazaHedef', gunluk: g })} />
+            <Text accessibilityLiveRegion="polite" style={{ fontSize: c.fs(15), lineHeight: c.fs(22), color: c.text }}>
+              Bugün <Text style={{ fontWeight: '700' }}>{bugunKaza} / {hedef}</Text> kaza kıldın.
+              {bitis ? (
+                <>
+                  {' '}Günde {hedef} kaza kılarsan kazaların <Text style={{ fontWeight: '700', color: c.accentText }}>{bitis.metin}</Text> biter ({bitisAyi}).
+                </>
+              ) : null}
+            </Text>
+            {tracking.kazaDone > 0 && <Text style={{ fontSize: c.fs(14), color: c.muted }}>Şimdiye kadar {sayiYaz(tracking.kazaDone)} kaza kıldın.</Text>}
+          </View>
+        )}
+        <Text style={{ marginTop: 12, fontSize: c.fs(14), lineHeight: c.fs(20), color: c.muted }}>
+          {tracking.kazaTakip
+            ? '"Kıldım" işaretlenmeyen vakitler gün bitince kaza listene eklenir.'
+            : toplam > 0
+              ? 'Kaza hesabı yaparsan, bundan sonra işaretlenmeyen vakitler de listene eklenir.'
+              : 'Kaç kazan olduğunu tarihlerle birlikte hesaplayalım.'}
+        </Text>
+        <Pressable
+          onPress={() => router.push('/kaza-hesap')}
+          accessibilityRole="button"
+          style={{ marginTop: 10, height: 48, borderRadius: 12, backgroundColor: tracking.kazaTakip ? c.soft : c.accent, alignItems: 'center', justifyContent: 'center' }}
+        >
+          <Text style={{ fontSize: c.fs(15), fontWeight: '600', color: tracking.kazaTakip ? c.accentText : c.onAccent }}>{tracking.kazaTakip ? 'Kaza hesabını yenile' : 'Kaza hesabı yap'}</Text>
+        </Pressable>
       </View>
     </ScrollView>
   );

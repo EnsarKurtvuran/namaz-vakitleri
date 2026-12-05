@@ -51,6 +51,8 @@ Ağacın arkasındaki gökyüzü, kullanıcının bulunduğu yerin gerçek namaz
 
 Her gün 3 küçük görev çıkar; her görev 5 yaprak verir. Böylece günlük sınır 15 yaprak olur ve kimse bir günde ağacı bitiremez. Görevler 8 görevlik listeden her gün sırayla değişir. Kullanıcı ilgili işi yapınca görev kendiliğinden işaretlenir; istenirse elle de işaretlenir.
 
+**Ek görevler (Aralık 2026):** Üç görev bitince art arda yenileri gelir: sıradaki namaz, zikir (100 → 400 → 1000), Kur'an (2 → 5 → 10 → 20 sayfa), kaza (1 → 3 → 5 → 10, borç varsa), dua (2 → 4 → 6). Aynı anda en çok üç görev görünür. Her ek görev 1 yaprak, günde en çok 10 ek yaprak; böylece günlük toplam en çok 25 yaprak olur ve ağaç yine birkaç günde bitmez.
+
 | Görev | Nerede |
 |---|---|
 | 33 Sübhânallah | Zikirmatik |

@@ -5,6 +5,7 @@ import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AppProvider } from '../src/state/AppState';
+import { GunlukIzleyici } from '../src/state/GunlukIzleyici';
 import { usePalette } from '../src/ui/theme';
 
 function Shell() {
@@ -12,6 +13,7 @@ function Shell() {
   return (
     <>
       <StatusBar style={c.dark ? 'light' : 'dark'} />
+      <GunlukIzleyici />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.bg } }} />
     </>
   );

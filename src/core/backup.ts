@@ -8,7 +8,8 @@
 import { agacDuzelt, AgacKaydi } from './agac';
 import { NAMAZ_IDS, NamazId } from './prayer';
 import { DEFAULT_SETTINGS, NotificationSettings } from './scheduler';
-import { EMPTY_TRACKING, KAZA_IDS, TrackingState } from './tracking';
+import type { KazaHesapGirdisi } from './kaza';
+import { EMPTY_TRACKING, KAZA_IDS, KazaId, TrackingState } from './tracking';
 
 export const BACKUP_APP = 'vakit';
 export const BACKUP_FORMAT = 1;
@@ -32,7 +33,14 @@ export interface BackupFile {
 }
 
 export function createBackup(data: BackupData, now: Date): string {
-  const file: BackupFile = { app: BACKUP_APP, format: BACKUP_FORMAT, exportedAt: now.toISOString(), data };
+  // Kaza hesabının girdileri (ergenlik tarihi) ve özel günler yedeğe yazılmaz: kişisel bilgidir,
+  // geri yüklemede gerekmez (o günler zaten işlenmiştir).
+  const { ozelGunler: _o, ...tracking } = data.tracking;
+  if (tracking.kazaTakip) {
+    const { girdi: _g, ...takip } = tracking.kazaTakip;
+    tracking.kazaTakip = takip;
+  }
+  const file: BackupFile = { app: BACKUP_APP, format: BACKUP_FORMAT, exportedAt: now.toISOString(), data: { ...data, tracking } };
   return JSON.stringify(file, null, 2);
 }
 
@@ -65,7 +73,45 @@ function readTracking(v: unknown): TrackingState {
     }
   }
   if (typeof v.kazaDone === 'number' && Number.isFinite(v.kazaDone) && v.kazaDone >= 0) out.kazaDone = Math.round(v.kazaDone);
+  if (isObj(v.kazaGunleri)) {
+    const r: Record<string, number> = {};
+    for (const [d, n] of Object.entries(v.kazaGunleri)) if (DATE_RE.test(d) && typeof n === 'number' && n > 0 && n < 1000) r[d] = Math.round(n);
+    out.kazaGunleri = r;
+  }
+  if (typeof v.kazaHedef === 'number' && v.kazaHedef >= 1 && v.kazaHedef <= 100) out.kazaHedef = Math.round(v.kazaHedef);
+  if (isObj(v.ozelGunler)) {
+    const r: Record<string, true> = {};
+    for (const [d, x] of Object.entries(v.ozelGunler)) if (DATE_RE.test(d) && x === true) r[d] = true;
+    out.ozelGunler = r;
+  }
+  if (isObj(v.kazayaEklenen)) {
+    const r: Record<string, KazaId[]> = {};
+    for (const [d, l] of Object.entries(v.kazayaEklenen)) {
+      if (!DATE_RE.test(d) || !Array.isArray(l)) continue;
+      const ids = l.filter((x): x is KazaId => (KAZA_IDS as string[]).includes(x as string));
+      if (ids.length) r[d] = ids;
+    }
+    out.kazayaEklenen = r;
+  }
+  const t = v.kazaTakip;
+  if (isObj(t) && typeof t.baslangic === 'string' && DATE_RE.test(t.baslangic) && (t.cinsiyet === 'erkek' || t.cinsiyet === 'kadin')) {
+    out.kazaTakip = {
+      baslangic: t.baslangic,
+      islenen: typeof t.islenen === 'string' && DATE_RE.test(t.islenen) ? t.islenen : null,
+      cinsiyet: t.cinsiyet,
+      vitir: t.vitir !== false,
+      girdi: girdiOku(t.girdi)
+    };
+  }
   return out;
+}
+
+function girdiOku(v: unknown): KazaHesapGirdisi | undefined {
+  if (!isObj(v)) return undefined;
+  if ((v.cinsiyet !== 'erkek' && v.cinsiyet !== 'kadin') || typeof v.baslangic !== 'string' || typeof v.bitis !== 'string') return undefined;
+  if (!DATE_RE.test(v.baslangic) || !DATE_RE.test(v.bitis)) return undefined;
+  const sayi = (x: unknown) => (typeof x === 'number' && Number.isFinite(x) && x >= 0 && x <= 100 ? Math.round(x) : undefined);
+  return { cinsiyet: v.cinsiyet, baslangic: v.baslangic, bitis: v.bitis, vitir: v.vitir !== false, hayizGun: sayi(v.hayizGun), dogumSayisi: sayi(v.dogumSayisi), nifasGun: sayi(v.nifasGun) };
 }
 
 function readSettings(v: unknown): NotificationSettings {

@@ -10,6 +10,7 @@ import { formatLongDate, formatRemaining, minutesToHHMM } from '../../../src/cor
 import { useApp } from '../../../src/state/AppState';
 import { gorevTamamla } from '../../../src/state/kayitlar';
 import { Icon, IconName } from '../../../src/ui/Icon';
+import { KazaKarti } from '../../../src/ui/KazaKarti';
 import { usePalette } from '../../../src/ui/theme';
 
 const STORIES: { label: string; icon: IconName }[] = [
@@ -133,6 +134,8 @@ export default function Bugun() {
           );
         })}
       </View>
+
+      <KazaKarti />
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 14 }}>
         {STORIES.map((s, i) => (

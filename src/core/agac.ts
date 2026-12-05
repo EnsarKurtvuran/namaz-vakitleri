@@ -1,5 +1,6 @@
 /**
  * Ağacım: küçük bir oyun. Her gün 3 küçük görev, her görev 5 yaprak (günde en fazla 15).
+ * Üç görev bitince art arda ek görevler gelir (src/core/ekGorev.ts): her biri 1 yaprak, günde en çok 10.
  * Ağaç 7 aşamada büyür (docs/plan-agac-temalar-plus.md); hiç küçülmez, kurumaz;
  * art arda gün şartı, sıralama ve kıyas yoktur. Yaprak satın alınamaz.
  * Sahne: gökyüzü o günün gerçek vakitlerine, ağaç gerçek mevsime göre değişir.
@@ -11,6 +12,9 @@ import { addDays, DateKey, parseDateKey } from './time';
 
 export const YAPRAK_GOREV = 5;
 export const GUNLUK_EN_FAZLA = 3 * YAPRAK_GOREV;
+/** Ek görev başına yaprak ve günlük ek yaprak sınırı */
+export const EK_YAPRAK = 1;
+export const EK_GUNLUK_EN_FAZLA = 10;
 
 export type GorevId = 'zikir33' | 'sabahDuasi' | 'sozGonder' | 'kuranSayfa' | 'ayetelkursi' | 'namazIsaret' | 'aksamDuasi' | 'hatimOku';
 
@@ -57,9 +61,11 @@ export interface AgacKaydi {
   version: 1;
   /** Gün gün tamamlanan görevler */
   gunler: Record<DateKey, GorevId[]>;
+  /** Gün gün ek görevlerden gelen yaprak (0–10) */
+  ek?: Record<DateKey, number>;
 }
 
-export const BOS_AGAC: AgacKaydi = { version: 1, gunler: {} };
+export const BOS_AGAC: AgacKaydi = { version: 1, gunler: {}, ek: {} };
 
 export function agacDuzelt(ham: unknown): AgacKaydi {
   const h = ham as Partial<AgacKaydi> | null;
@@ -69,7 +75,13 @@ export function agacDuzelt(ham: unknown): AgacKaydi {
       if (/^\d{4}-\d{2}-\d{2}$/.test(d) && Array.isArray(list)) gunler[d] = list.filter((x): x is GorevId => typeof x === 'string' && x in GOREVLER);
     }
   }
-  return { version: 1, gunler };
+  const ek: Record<DateKey, number> = {};
+  if (h && typeof h.ek === 'object' && h.ek) {
+    for (const [d, n] of Object.entries(h.ek)) {
+      if (/^\d{4}-\d{2}-\d{2}$/.test(d) && typeof n === 'number' && n > 0) ek[d] = Math.min(EK_GUNLUK_EN_FAZLA * EK_YAPRAK, Math.round(n));
+    }
+  }
+  return { version: 1, gunler, ek };
 }
 
 /** Görevi işaretle ya da işareti kaldır (yalnızca bugünün görevleri). */
@@ -86,11 +98,24 @@ export function gorevDegistir(k: AgacKaydi, date: DateKey, id: GorevId, yapildi:
 export function agacBirlestir(a: AgacKaydi, b: AgacKaydi): AgacKaydi {
   const gunler: Record<DateKey, GorevId[]> = { ...a.gunler };
   for (const [d, list] of Object.entries(b.gunler)) gunler[d] = Array.from(new Set([...(gunler[d] ?? []), ...list]));
-  return { version: 1, gunler };
+  const ek: Record<DateKey, number> = { ...a.ek };
+  for (const [d, n] of Object.entries(b.ek ?? {})) ek[d] = Math.max(ek[d] ?? 0, n);
+  return { version: 1, gunler, ek };
+}
+
+/** Bugünün ek görev yaprağını yazar (yalnızca bugün değişir; biten günler kalıcıdır). */
+export function ekYaprakYaz(k: AgacKaydi, date: DateKey, yaprak: number): AgacKaydi {
+  const n = Math.max(0, Math.min(EK_GUNLUK_EN_FAZLA * EK_YAPRAK, Math.round(yaprak)));
+  if ((k.ek?.[date] ?? 0) === n) return k;
+  const ek = { ...k.ek };
+  if (n) ek[date] = n;
+  else delete ek[date];
+  return { ...k, ek };
 }
 
 export function yapraklar(k: AgacKaydi): number {
-  return Object.values(k.gunler).reduce((t, l) => t + l.length * YAPRAK_GOREV, 0);
+  const temel = Object.values(k.gunler).reduce((t, l) => t + l.length * YAPRAK_GOREV, 0);
+  return temel + Object.values(k.ek ?? {}).reduce((t, n) => t + n, 0);
 }
 
 /** En az bir görev yapılan gün sayısı (art arda olması gerekmez) */

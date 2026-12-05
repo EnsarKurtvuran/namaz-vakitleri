@@ -43,6 +43,12 @@ Son güncelleme: 3 Aralık 2026
 - Özel ezan sesi: `assets/sounds/ezan.wav` (WAV, 30 sn'den kısa). Android'de ayrı "ezan_sesli" kanalı, iPhone'da bildirim sesi. Telefon sessizdeyken çalmaz.
 - Uzaktan genel hatırlatıcılar: Firebase Cloud Messaging; her telefon `genel_hatirlaticilar` konusuna abone olur, Firebase panelinden herkese gönderilir.
 - iPhone'da aynı anda en fazla 64 bekleyen bildirim olabilir. Android 14'te tam zamanlı alarm izni ayrıca istenir.
+- **Kaza hesabı** (Aralık 2026, `src/core/kaza.ts`, ekran `app/kaza-hesap.tsx`): erkek ya da kadın seçilir; namazın farz olduğu tarih (ya da doğum tarihi ve ergenlik yaşı) ile düzenli kılmaya başlanan tarih arasındaki her gün için her vakitten bir kaza (vitir isteğe bağlı, varsayılan açık).
+  - Ergenlik yaşı varsayılanı herkese 15 (Diyanet: belirti yoksa 15); kişi erkekte 12, kadında 9'a kadar indirebilir.
+  - Kadınlarda özel günler (kişinin ortalaması, 3–10 gün, varsayılan 7) ve lohusalık (doğum başına en çok 40 gün) düşülür; gebelik ayları özel gün hesabından çıkarılır. Ekranda "yaklaşıktır, bir hocaya danışabilirsin" yazar.
+  - Teşvik: günlük hedef (3, 5, 10, 20) seçilir; "Günde 5 kaza kılarsan kazaların yaklaşık 2 ayda biter" gibi hesap ve bugünkü ilerleme gösterilir.
+- **Gün sonu kaza takibi**: kaza hesabı yazıldıktan sonra "kıldım" işaretlenmeyen vakitler o gün bitince kazaya eklenir (yatsı eksikse vitir de). Tek günse sormadan eklenir ve ertesi gün "kıldıysan dokun" kartıyla geri alınabilir; uygulama birkaç gün açılmadıysa önce sorulur (sahibinin kararı). Kadınlar "Bugün özel günümdeyim" diyebilir; o günün vakitleri eklenmez. Takip kapatılabilir.
+  - Ergenlik girdileri ve özel günler yedek dosyasına yazılmaz.
 
 ## Kur'an, dualar ve sesler
 
@@ -62,6 +68,7 @@ Ayrıntılar: [plan-agac-temalar-plus.md](plan-agac-temalar-plus.md).
 - Hiç solmaz, kurumaz, küçülmez. Seri (art arda gün) şartı, sıralama ve kıyas yok.
 - 7 aşama: Tohum 0, Filiz 15, Fidan 60, Genç ağaç 150, Olgun ağaç 300, Ulu ağaç 480, Asırlık ağaç 700 yaprak.
 - Her gün 3 küçük görev, her biri 5 yaprak (günde en fazla 15). Görevler 8 görevlik listeden sırayla değişir.
+- Üç görev bitince art arda ek görevler gelir (sahibinin kararı, Aralık 2026): sıradaki namaz (sabah → öğle → ikindi → akşam → yatsı), zikir 100 → 400 → 1000, Kur'an 2 → 5 → 10 → 20 sayfa, kaza 1 → 3 → 5 → 10 (kaza borcu varsa), dua 2 → 4 → 6. Aynı anda en çok 3 görev görünür; biri bitince sıradaki gelir. Her ek görev 1 yaprak, günde en çok 10 ek yaprak (günlük toplam en çok 25). Görevler o günün kayıtlarından kendiliğinden işaretlenir. Kod: `src/core/ekGorev.ts`.
 - Sahne: gökyüzü o günün gerçek vakitlerine göre (şafak, gündüz, ikindi, gün batımı, gece), ağaç gerçek mevsime göre değişir. Kandil gecelerinde kandiller yanar, Ramazan akşamlarında mahya çıkar, bayramda süs gelir.
 - 8 kuş ücretsiz. Nadir kuşlar ve Bahçem'deki ağaç türleri Sürüm 2'de Plus ile gelir. Ağacın büyümesi ve bütün aşamaları her zaman ücretsiz.
 - Ağaç yedek dosyasına dahildir.
