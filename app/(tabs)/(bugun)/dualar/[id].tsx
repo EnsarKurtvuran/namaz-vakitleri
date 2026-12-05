@@ -58,7 +58,7 @@ export default function DuaOku() {
         onPress={() => setK((x) => ({ ...x, liste: kayitli ? x.liste.filter((i) => i !== d.id) : [...x.liste, d.id] }))}
         accessibilityRole="button"
         accessibilityState={{ selected: kayitli }}
-        accessibilityLabel={kayitli ? 'Okuma listemden çıkar' : 'Okuma listeme ekle'}
+        accessibilityLabel={kayitli ? 'Her gün okuduklarımdan çıkar' : 'Her gün okuduklarıma ekle'}
         style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: c.soft, alignItems: 'center', justifyContent: 'center' }}
       >
         <Icon name={kayitli ? 'imDolu' : 'im'} size={20} color={c.accentText} strokeWidth={2} />

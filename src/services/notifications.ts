@@ -28,17 +28,33 @@ export interface PendingKildim {
 }
 
 /**
- * Özel ezan sesi: assets/sounds/ezan.wav dosyası varsa app.config.js onu uygulamaya gömer ve
- * extra.ezanSesi = "ezan.wav" yazar. Dosya yoksa telefonun kendi bildirim sesi çalar.
+ * Ezan sesi (uygulamanın içinde, internetsiz çalar). app.config.js dosyaları bulursa yazar:
+ *   Android: ezan_tam.mp3, tam ezan; bildirim kanalının sesi olarak baştan sona çalar.
+ *   iPhone:  ezan_kisa.wav, en fazla 30 sn (iPhone daha uzun bildirim sesi çalmaz).
+ * Dosya yoksa telefonun kendi bildirim sesi çalar. Ezanı susturmak için bildirim kaydırılır ya da
+ * "Sustur"a / "Kıldım"a basılır.
  */
-export const EZAN_SESI: string | null = ((Constants.expoConfig?.extra ?? {}) as { ezanSesi?: string }).ezanSesi || null;
+const SES = ((Constants.expoConfig?.extra ?? {}) as { ezanSesi?: string | { android?: string; ios?: string } }).ezanSesi;
+export const EZAN_SESI: string | null =
+  (typeof SES === 'string' ? SES : Platform.OS === 'android' ? SES?.android : Platform.OS === 'ios' ? SES?.ios : SES?.android || SES?.ios) || null;
+/** Android'de tam ezan mı çalıyor (iPhone'da en fazla 30 sn) */
+export const TAM_EZAN = !!EZAN_SESI && Platform.OS !== 'ios' && !/^ezan\.wav$/.test(EZAN_SESI);
 
 /**
- * Android'de bir kanalın sesi kanal kurulduktan sonra değiştirilemez. Bu yüzden özel sesli ezan
- * için ayrı bir kanal ("ezan_sesli") kurulur; eski "ezan" kanalı ses dosyası yokken kullanılır.
+ * Android'de bir kanalın sesi kanal kurulduktan sonra değiştirilemez. Bu yüzden her ses dosyası için
+ * ayrı kanal kurulur: "ezan" (dosya yok), "ezan_sesli" (eski kısa ezan.wav), "ezan_tam" (tam ezan).
+ * Sessizdeyken de okusun denirse aynı sesle alarm akışında çalan "<kanal>_alarm" kullanılır.
  */
-const EZAN_KANALI = EZAN_SESI ? 'ezan_sesli' : 'ezan';
-const CHANNEL_FOR: Record<SoundId, string> = { ezan: EZAN_KANALI, kisa: 'kisa', sessiz: 'sessiz' };
+const EZAN_KANALI = !EZAN_SESI ? 'ezan' : TAM_EZAN ? 'ezan_tam' : 'ezan_sesli';
+const EZAN_ALARM_KANALI = EZAN_KANALI + '_alarm';
+const ESKI_KANALLAR = ['ezan', 'ezan_sesli', 'ezan_tam', 'ezan_alarm', 'ezan_sesli_alarm', 'ezan_tam_alarm'].filter((k) => k !== EZAN_KANALI && k !== EZAN_ALARM_KANALI);
+
+function kanal(sound: SoundId, sessizde: boolean): string {
+  if (sound === 'ezan') return sessizde ? EZAN_ALARM_KANALI : EZAN_KANALI;
+  return sound === 'kisa' ? 'kisa' : 'sessiz';
+}
+
+export const ACTION_SUSTUR = 'SUSTUR';
 
 /** Firebase'den gelen zikir ve Kur'an hatırlatıcıları bu kanalda görünür (firebase.json ile aynı ad). */
 export const HATIRLATICI_KANALI = 'hatirlatici';
@@ -55,17 +71,27 @@ Notifications.setNotificationHandler({
 export async function setupNotifications(): Promise<void> {
   if (Platform.OS === 'web') return; // tarayıcı önizlemesinde bildirim yok
   if (Platform.OS === 'android') {
-    // Ezan: en yüksek önem, kilit ekranında tam görünür. Özel ses dosyası varsa onu çalar.
+    // Ezan: en yüksek önem, kilit ekranında tam görünür. Ses dosyası varsa onu (Android'de tam ezan) çalar.
+    // Bu kanal bildirim ses akışını kullanır: telefon sessizdeyken çalmaz.
     await Notifications.setNotificationChannelAsync(EZAN_KANALI, {
       name: 'Ezan',
-      description: 'Namaz vakti girince ezan sesiyle bildirim',
+      description: 'Namaz vakti girince ezan okunur',
       importance: Notifications.AndroidImportance.MAX,
       lockscreenVisibility: Notifications.AndroidNotificationVisibility.PUBLIC,
       vibrationPattern: [0, 400, 200, 400],
-      // Telefon sessizdeyken ezan çalmasın diye bildirim ses kanalı kullanılır (alarm kanalı değil).
       ...(EZAN_SESI ? { sound: EZAN_SESI } : {})
     });
-    if (EZAN_SESI) await Notifications.deleteNotificationChannelAsync('ezan').catch(() => {});
+    // "Sessizdeyken de ezan oku": aynı ses, alarm ses akışında (telefon sessizdeyken de çalar).
+    await Notifications.setNotificationChannelAsync(EZAN_ALARM_KANALI, {
+      name: 'Ezan (sessizdeyken de)',
+      description: 'Telefon sessizdeyken de ezan okunur',
+      importance: Notifications.AndroidImportance.MAX,
+      lockscreenVisibility: Notifications.AndroidNotificationVisibility.PUBLIC,
+      vibrationPattern: [0, 400, 200, 400],
+      audioAttributes: { usage: Notifications.AndroidAudioUsage.ALARM, contentType: Notifications.AndroidAudioContentType.SONIFICATION },
+      ...(EZAN_SESI ? { sound: EZAN_SESI } : {})
+    });
+    for (const k of ESKI_KANALLAR) await Notifications.deleteNotificationChannelAsync(k).catch(() => {});
     await Notifications.setNotificationChannelAsync('kisa', {
       name: 'Kısa uyarı',
       importance: Notifications.AndroidImportance.HIGH,
@@ -85,7 +111,8 @@ export async function setupNotifications(): Promise<void> {
   }
   await Notifications.setNotificationCategoryAsync(CATEGORY_KILDIM, [
     { identifier: ACTION_KILDIM, buttonTitle: 'Kıldım', options: { opensAppToForeground: false } },
-    { identifier: ACTION_ERTELE, buttonTitle: '15 dk sonra', options: { opensAppToForeground: false } }
+    { identifier: ACTION_ERTELE, buttonTitle: '15 dk sonra', options: { opensAppToForeground: false } },
+    { identifier: ACTION_SUSTUR, buttonTitle: 'Sustur', options: { opensAppToForeground: false } }
   ]);
   if (!TaskManager.isTaskDefined(BACKGROUND_TASK)) {
     TaskManager.defineTask(BACKGROUND_TASK, async ({ data }) => {
@@ -136,6 +163,21 @@ export async function requestExactAlarmPermission(): Promise<boolean> {
 }
 
 /** Ekranda görünmesi için birkaç saniye sonra deneme bildirimi kurar. */
+/** Ezanı denemek için 5 sn sonra ezan kanalında bir bildirim kurar. */
+export async function sendTestEzan(sessizde: boolean): Promise<void> {
+  if (Platform.OS === 'web') return;
+  await Notifications.scheduleNotificationAsync({
+    content: {
+      title: 'Ezan denemesi',
+      body: EZAN_SESI ? 'Susturmak için bildirimi kaydır ya da "Sustur"a dokun.' : 'Ezan kaydı eklenene kadar telefonun bildirim sesi çalar.',
+      sound: EZAN_SESI ?? 'default',
+      categoryIdentifier: CATEGORY_KILDIM,
+      data: { kind: 'deneme' }
+    },
+    trigger: { type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL, seconds: 5, channelId: kanal('ezan', sessizde && Platform.OS === 'android') }
+  });
+}
+
 export async function sendTestNotification(): Promise<void> {
   if (Platform.OS === 'web') return;
   await Notifications.scheduleNotificationAsync({
@@ -159,8 +201,8 @@ function sesFor(sound: SoundId): string | boolean {
   return 'default';
 }
 
-function planImzasi(plan: PlannedNotification[]): string {
-  return `${EZAN_KANALI}|` + plan.map((n) => `${n.id}@${n.atUtcMs}:${n.sound}:${n.title}`).join(';');
+function planImzasi(plan: PlannedNotification[], sessizde: boolean): string {
+  return `${EZAN_KANALI}|${sessizde ? 'alarm' : 'bildirim'}|` + plan.map((n) => `${n.id}@${n.atUtcMs}:${n.sound}:${n.title}`).join(';');
 }
 
 /**
@@ -168,9 +210,10 @@ function planImzasi(plan: PlannedNotification[]): string {
  * Plan değişmediyse ve telefonda hepsi duruyorsa hiçbir şeye dokunmaz (her açılışta 150 bildirimi
  * silip yeniden kurmamak için).
  */
-export async function applyPlan(plan: PlannedNotification[]): Promise<void> {
+export async function applyPlan(plan: PlannedNotification[], secenek: { ezanSessizde?: boolean } = {}): Promise<void> {
   if (Platform.OS === 'web') return;
-  const imza = planImzasi(plan);
+  const sessizde = !!secenek.ezanSessizde && Platform.OS === 'android';
+  const imza = planImzasi(plan, sessizde);
   const eski = await loadJson<string>(KEYS.planImzasi, '');
   if (eski === imza) {
     const kurulu = await Notifications.getAllScheduledNotificationsAsync();
@@ -193,7 +236,7 @@ export async function applyPlan(plan: PlannedNotification[]): Promise<void> {
       trigger: {
         type: Notifications.SchedulableTriggerInputTypes.DATE,
         date: new Date(n.atUtcMs),
-        channelId: CHANNEL_FOR[n.sound]
+        channelId: kanal(n.sound, sessizde)
       }
     });
   }
@@ -209,6 +252,11 @@ async function handleAction(actionId: string, notification: Notifications.Notifi
     pending.push({ date: data.date, namaz });
     await saveJson(KEYS.pendingActions, pending);
     await Notifications.dismissNotificationAsync(notification.request.identifier);
+  } else if (actionId === ACTION_SUSTUR || actionId === Notifications.DEFAULT_ACTION_IDENTIFIER) {
+    // Bildirim kalkınca Android ezan sesini de durdurur.
+    if ((notification.request.content.data as { kind?: string })?.kind === 'vakit' || actionId === ACTION_SUSTUR) {
+      await Notifications.dismissNotificationAsync(notification.request.identifier);
+    }
   } else if (actionId === ACTION_ERTELE) {
     const c = notification.request.content;
     await Notifications.scheduleNotificationAsync({

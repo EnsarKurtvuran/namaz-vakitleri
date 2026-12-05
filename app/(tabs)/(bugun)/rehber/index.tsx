@@ -1,5 +1,5 @@
 /**
- * İbadet rehberi: abdest, gusül, teyemmüm, namazın kılınışı ve Elif Be.
+ * İbadet rehberi: abdest, gusül, teyemmüm, namazın kılınışı, tövbe, sünnetler ve Elif Be.
  * İçerik: src/data/ilmihal.ts ve src/data/elifba.ts
  */
 import { router } from 'expo-router';
@@ -42,6 +42,19 @@ export default function RehberListesi() {
           </Pressable>
         ))}
       </Card>
+
+      <Pressable
+        onPress={() => router.push('/rehber/sunnetler')}
+        accessibilityRole="button"
+        style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: pressed ? c.soft : c.surface, borderRadius: 16, borderWidth: 1, borderColor: c.border, padding: 14 })}
+      >
+        <View style={{ flex: 1 }}>
+          <Text style={{ fontSize: c.fs(13), fontWeight: '600', color: c.muted }}>Günlük hayattan</Text>
+          <Text style={{ fontSize: c.fs(17), fontWeight: '700', color: c.text }}>Peygamberimizin sünnetleri</Text>
+          <Text style={{ fontSize: c.fs(13), color: c.muted }}>Yemek, temizlik, uyku, insanlarla, ibadet</Text>
+        </View>
+        <Icon name="ileri" size={18} color={c.muted} strokeWidth={2} />
+      </Pressable>
 
       <Pressable
         onPress={() => router.push('/kuran/elifba')}

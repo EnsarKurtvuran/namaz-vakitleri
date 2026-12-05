@@ -1,13 +1,13 @@
 /**
- * Dualar ve sureler: arama, okuma listem (bugün işaretlenir), namaz duaları ve
- * sureleri (ezber ilerlemesi), konulara göre.
+ * Dualar ve sureler: arama ve okuma listem. Okuma listesinde bütün dua ve sureler konu konu
+ * görünür (her gün okuduklarım, namaz duaları ve sureleri, sabah-akşam, yemek…); bugün okunanlar
+ * işaretlenir, namaz dualarında ezber durumu görünür.
  */
-import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 import { aramaAnahtari } from '../../../../src/core/kuran';
 import { iyelikEki } from '../../../../src/core/turkce';
-import { duaBul, DUALAR, KATEGORILER, NAMAZ_SIRASI } from '../../../../src/data/dualar';
+import { duaBul, DUALAR, NAMAZ_SIRASI, okumaGruplari } from '../../../../src/data/dualar';
 import { useApp } from '../../../../src/state/AppState';
 import { duaKaydi, gorevTamamla } from '../../../../src/state/kayitlar';
 import { DuaSatiri, duaAc, Isaret } from '../../../../src/ui/duaParca';
@@ -27,6 +27,9 @@ export default function Dualar() {
   const liste = k.liste.map(duaBul).filter((d): d is NonNullable<typeof d> => !!d);
   const namaz = NAMAZ_SIRASI.map(duaBul).filter((d): d is NonNullable<typeof d> => !!d);
   const ezberde = namaz.filter((d) => k.ezber.includes(d.id)).length;
+  const gruplar = useMemo(() => okumaGruplari(liste), [liste]);
+  const tumu = DUALAR;
+  const okunanSayi = tumu.filter((d) => bugun.includes(d.id)).length;
 
   const sonuclar = useMemo(() => {
     const a = aramaAnahtari(q);
@@ -69,80 +72,64 @@ export default function Dualar() {
         )
       ) : (
         <>
-          <Card>
-            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 14, paddingTop: 12, paddingBottom: 4 }}>
-              <Text accessibilityRole="header" style={{ fontSize: c.fs(17), fontWeight: '700', color: c.text }}>
-                Okuma listem
-              </Text>
-              <Text style={{ fontSize: c.fs(13), fontWeight: '600', color: c.accentText }}>
-                Bugün {liste.filter((d) => bugun.includes(d.id)).length} / {liste.length}
-              </Text>
-            </View>
-            {liste.length === 0 && (
-              <Text style={{ paddingHorizontal: 14, paddingBottom: 14, fontSize: c.fs(14), color: c.muted }}>
-                Listen boş. Bir duayı açıp sağ üstteki işarete dokunarak ekleyebilirsin.
-              </Text>
-            )}
-            {liste.map((d, i) => {
-              const on = bugun.includes(d.id);
-              return (
-                <View key={d.id} style={{ flexDirection: 'row', alignItems: 'center', paddingLeft: 4, borderBottomWidth: i < liste.length - 1 ? 1 : 0, borderBottomColor: c.divider }}>
-                  <Isaret on={on} label={d.ad + (on ? ': okundu' : ': okundu olarak işaretle')} onPress={() => okundu(d.id, !on)} />
-                  <Pressable onPress={() => duaAc(d)} accessibilityRole="button" style={{ flex: 1, flexDirection: 'row', alignItems: 'center', minHeight: 56, paddingRight: 14 }}>
-                    <View style={{ flex: 1 }}>
-                      <Text style={{ fontSize: c.fs(16), fontWeight: '600', color: c.text }}>{d.ad}</Text>
-                      <Text style={{ fontSize: c.fs(13), color: c.muted }}>{d.alt}</Text>
-                    </View>
-                    <Icon name="ileri" size={18} color={c.muted} strokeWidth={2} />
-                  </Pressable>
-                </View>
-              );
-            })}
-          </Card>
-
-          <Card>
-            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 14, paddingTop: 12 }}>
-              <Text accessibilityRole="header" style={{ flex: 1, fontSize: c.fs(17), fontWeight: '700', color: c.text }}>
-                Namaz duaları ve sureleri
-              </Text>
-              <Pressable onPress={() => router.push({ pathname: '/dualar/kategori', params: { k: 'namaz' } })} accessibilityRole="button" hitSlop={8}>
-                <Text style={{ fontSize: c.fs(14), fontWeight: '600', color: c.accentText }}>Tümü</Text>
-              </Pressable>
-            </View>
-            <View style={{ paddingHorizontal: 14, paddingTop: 10, gap: 6 }}>
-              <View
-                accessibilityRole="progressbar"
-                accessibilityLabel="Ezber ilerlemesi"
-                accessibilityValue={{ min: 0, max: namaz.length, now: ezberde }}
-                style={{ height: 8, borderRadius: 4, backgroundColor: c.dark ? c.divider : '#E3E6E1', overflow: 'hidden' }}
-              >
-                <View style={{ width: `${(ezberde / namaz.length) * 100}%` as `${number}%`, height: 8, backgroundColor: c.accent }} />
-              </View>
-              <Text style={{ fontSize: c.fs(13), color: c.muted }}>
-                {namaz.length} dua ve sureden {ezberde}'{iyelikEki(ezberde)} ezberinde
-              </Text>
-            </View>
-            {namaz.slice(0, 5).map((d, i) => {
-              const ez = k.ezber.includes(d.id);
-              return <DuaSatiri key={d.id} d={d} last={i === 4} durum={{ metin: ez ? 'Ezberinde' : 'Öğreniyorum', renk: ez ? c.accentText : c.amberText }} />;
-            })}
-          </Card>
-
-          <Text accessibilityRole="header" style={{ marginLeft: 4, fontSize: c.fs(17), fontWeight: '700', color: c.text }}>
-            Konulara göre
-          </Text>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-            {KATEGORILER.filter((x) => x.id !== 'namaz').map((x) => (
-              <Pressable
-                key={x.id}
-                onPress={() => router.push({ pathname: '/dualar/kategori', params: { k: x.id } })}
-                accessibilityRole="button"
-                style={{ minHeight: 44, paddingHorizontal: 16, borderRadius: 22, justifyContent: 'center', backgroundColor: c.surface, borderWidth: 1, borderColor: c.border }}
-              >
-                <Text style={{ fontSize: c.fs(15), fontWeight: '600', color: c.text }}>{x.ad}</Text>
-              </Pressable>
-            ))}
+          <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', marginHorizontal: 4 }}>
+            <Text accessibilityRole="header" style={{ fontSize: c.fs(20), fontWeight: '700', color: c.text }}>
+              Okuma listem
+            </Text>
+            <Text style={{ fontSize: c.fs(14), fontWeight: '600', color: c.accentText }}>
+              Bugün {okunanSayi} / {tumu.length}
+            </Text>
           </View>
+          <Text style={{ marginHorizontal: 4, marginTop: -6, fontSize: c.fs(13), lineHeight: c.fs(19), color: c.muted }}>
+            Okuduğunu soldaki daireye dokunarak işaretle. Bir duayı açıp sağ üstteki işaretle "Her gün okuduklarım"a ekleyebilirsin.
+          </Text>
+          {gruplar.map((g) => (
+            <Card key={g.id}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, paddingHorizontal: 14, paddingTop: 12, paddingBottom: g.id === 'namaz' ? 0 : 4 }}>
+                <Text accessibilityRole="header" style={{ flex: 1, fontSize: c.fs(17), fontWeight: '700', color: c.text }}>
+                  {g.ad}
+                </Text>
+                <Text style={{ fontSize: c.fs(13), fontWeight: '600', color: c.muted }}>
+                  {g.dualar.filter((d) => bugun.includes(d.id)).length} / {g.dualar.length}
+                </Text>
+              </View>
+              {g.id === 'namaz' && (
+                <View style={{ paddingHorizontal: 14, paddingTop: 8, paddingBottom: 4, gap: 6 }}>
+                  <View
+                    accessibilityRole="progressbar"
+                    accessibilityLabel="Ezber ilerlemesi"
+                    accessibilityValue={{ min: 0, max: namaz.length, now: ezberde }}
+                    style={{ height: 8, borderRadius: 4, backgroundColor: c.dark ? c.divider : '#E3E6E1', overflow: 'hidden' }}
+                  >
+                    <View style={{ width: `${(ezberde / Math.max(1, namaz.length)) * 100}%` as `${number}%`, height: 8, backgroundColor: c.accent }} />
+                  </View>
+                  <Text style={{ fontSize: c.fs(13), color: c.muted }}>
+                    {namaz.length} dua ve sureden {ezberde}'{iyelikEki(ezberde)} ezberinde
+                  </Text>
+                </View>
+              )}
+              {g.dualar.length === 0 && (
+                <Text style={{ paddingHorizontal: 14, paddingBottom: 14, fontSize: c.fs(14), color: c.muted }}>Henüz eklemedin.</Text>
+              )}
+              {g.dualar.map((d, i) => {
+                const on = bugun.includes(d.id);
+                const ez = g.id === 'namaz' ? k.ezber.includes(d.id) : null;
+                return (
+                  <View key={d.id} style={{ flexDirection: 'row', alignItems: 'center', paddingLeft: 4, borderBottomWidth: i < g.dualar.length - 1 ? 1 : 0, borderBottomColor: c.divider }}>
+                    <Isaret on={on} label={d.ad + (on ? ': okundu' : ': okundu olarak işaretle')} onPress={() => okundu(d.id, !on)} />
+                    <Pressable onPress={() => duaAc(d)} accessibilityRole="button" style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 56, paddingRight: 14 }}>
+                      <View style={{ flex: 1, paddingVertical: 6 }}>
+                        <Text style={{ fontSize: c.fs(16), fontWeight: '600', color: c.text }}>{d.ad}</Text>
+                        <Text style={{ fontSize: c.fs(13), color: c.muted }}>{d.alt}</Text>
+                      </View>
+                      {ez != null && <Text style={{ fontSize: c.fs(12), fontWeight: '600', color: ez ? c.accentText : c.amberText }}>{ez ? 'Ezberinde' : 'Öğreniyorum'}</Text>}
+                      <Icon name="ileri" size={18} color={c.muted} strokeWidth={2} />
+                    </Pressable>
+                  </View>
+                );
+              })}
+            </Card>
+          ))}
         </>
       )}
     </Page>

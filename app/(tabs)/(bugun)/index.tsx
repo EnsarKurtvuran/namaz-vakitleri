@@ -4,7 +4,8 @@
 import { router } from 'expo-router';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { formatHijri, hijriDate } from '../../../src/core/calendar';
+import { formatHijri, hijriDate, yakinKandil } from '../../../src/core/calendar';
+import { cumaDurumu } from '../../../src/core/cuma';
 import { findNextPrayer, hasEntered, PRAYER_IDS, PRAYER_NAMES, PRAYER_TO_NAMAZ } from '../../../src/core/prayer';
 import { formatLongDate, formatRemaining, minutesToHHMM } from '../../../src/core/time';
 import { useApp } from '../../../src/state/AppState';
@@ -16,8 +17,7 @@ import { usePalette } from '../../../src/ui/theme';
 const STORIES: { label: string; icon: IconName }[] = [
   { label: 'Günün ayeti', icon: 'ayet' },
   { label: 'Günün hadisi', icon: 'hadis' },
-  { label: 'Günün sözü', icon: 'soz' },
-  { label: 'Cuma mesajı', icon: 'cuma' }
+  { label: 'Günün sözü', icon: 'soz' }
 ];
 
 const SHORTCUTS: { label: string; icon: IconName; href: string }[] = [
@@ -38,6 +38,10 @@ export default function Bugun() {
   const today = getDay(now.date);
   const next = findNextPrayer(now.date, now.minutes, getDay);
   const columns = prefs.fontStep >= 2 ? 3 : 4;
+  // Dördüncü hikâye: yakında kandil varsa kandil mesajı; Perşembe akşamından Cuma akşamına kadar Cuma mesajı
+  const kandil = yakinKandil(now.date);
+  const cuma = cumaDurumu(now.date, now.minutes, today.times.aksam);
+  const hikayeler = kandil ? [...STORIES, { label: 'Kandil mesajı', icon: 'cuma' as IconName }] : cuma.acik ? [...STORIES, { label: 'Cuma mesajı', icon: 'cuma' as IconName }] : STORIES;
 
   return (
     <ScrollView style={{ flex: 1, backgroundColor: c.bg }} contentContainerStyle={{ paddingTop: insets.top + 12, paddingHorizontal: 16, paddingBottom: 16, gap: 14 }}>
@@ -138,7 +142,7 @@ export default function Bugun() {
       <KazaKarti />
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 14 }}>
-        {STORIES.map((s, i) => (
+        {hikayeler.map((s, i) => (
           <Pressable key={s.label} onPress={() => router.push({ pathname: '/paylas', params: { sekme: String(i) } })} accessibilityRole="button" style={{ width: 74, alignItems: 'center', gap: 6 }}>
             <View style={{ width: 66, height: 66, borderRadius: 33, backgroundColor: c.amber, alignItems: 'center', justifyContent: 'center' }}>
               <View style={{ width: 58, height: 58, borderRadius: 29, backgroundColor: c.surface, alignItems: 'center', justifyContent: 'center' }}>

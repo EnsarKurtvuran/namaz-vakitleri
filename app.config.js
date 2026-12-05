@@ -2,7 +2,8 @@
  * Uygulama ayarlarının son hâli (app.json'ın üstüne eklenir).
  *
  * 1. Supabase adresi ve herkese açık anahtarı: .env dosyası varsa oradan, yoksa app.json → extra'dan.
- * 2. Özel ezan sesi: assets/sounds/ezan.wav varsa uygulamaya gömülür.
+ * 2. Ezan sesi: assets/sounds/ezan_tam.mp3 (Android, tam ezan) ve ezan_kisa.wav (iPhone, 30 sn'den kısa)
+ *    varsa uygulamaya gömülür (bkz. assets/sounds/README.md, scripts/ezan-hazirla.js).
  * 3. Firebase: firebase/google-services.json (Android) ve firebase/GoogleService-Info.plist (iPhone)
  *    varsa Firebase eklentileri açılır. Dosyalar yokken uygulama Firebase'siz derlenir
  *    (yerel kodu da eklenmez: react-native.config.js).
@@ -13,7 +14,10 @@ const path = require('path');
 
 const var_ = (p) => fs.existsSync(path.join(__dirname, p));
 
-const EZAN_DOSYASI = 'assets/sounds/ezan.wav';
+const EZAN_TAM = 'assets/sounds/ezan_tam.mp3';
+const EZAN_KISA = 'assets/sounds/ezan_kisa.wav';
+/** Eski düzen: tek bir kısa ezan.wav (iki telefonda da) */
+const EZAN_ESKI = 'assets/sounds/ezan.wav';
 const FIREBASE_ANDROID = 'firebase/google-services.json';
 const FIREBASE_IOS = 'firebase/GoogleService-Info.plist';
 
@@ -36,12 +40,12 @@ module.exports = ({ config }) => {
   const kod = Number(process.env.VAKIT_SURUM_KODU);
   if (Number.isInteger(kod) && kod > 0) android.versionCode = kod;
 
-  // Özel ezan sesi
-  const ezanVar = var_(EZAN_DOSYASI);
-  extra.ezanSesi = ezanVar ? path.basename(EZAN_DOSYASI) : '';
-  plugins = plugins.map((p) =>
-    Array.isArray(p) && p[0] === 'expo-notifications' ? ['expo-notifications', { ...(p[1] ?? {}), sounds: ezanVar ? ['./' + EZAN_DOSYASI] : [] }] : p
-  );
+  // Ezan sesi: Android tam ezanı bildirim kanalının sesi olarak çalar; iPhone en fazla 30 sn çalar.
+  const tam = var_(EZAN_TAM) ? EZAN_TAM : var_(EZAN_ESKI) ? EZAN_ESKI : null;
+  const kisa = var_(EZAN_KISA) ? EZAN_KISA : var_(EZAN_ESKI) ? EZAN_ESKI : null;
+  extra.ezanSesi = { android: tam ? path.basename(tam) : '', ios: kisa ? path.basename(kisa) : '' };
+  const sesler = [...new Set([tam, kisa].filter(Boolean))].map((f) => './' + f);
+  plugins = plugins.map((p) => (Array.isArray(p) && p[0] === 'expo-notifications' ? ['expo-notifications', { ...(p[1] ?? {}), sounds: sesler }] : p));
 
   // Firebase (FCM). EAS Build hangi telefon için derlediğini EAS_BUILD_PLATFORM ile söyler.
   const fbAndroid = var_(FIREBASE_ANDROID);

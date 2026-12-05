@@ -40,7 +40,9 @@ Son güncelleme: 3 Aralık 2026
 - Namaz vakti bildirimi; vakit başına ses seçimi (ezan, kısa ses, sessiz). Bildirimde "Kıldım" ve "Ertele" düğmeleri.
 - Ek bildirimler (kullanıcı açıp kapatabilir): sabah duası, Cuma mesajı, günün hadisi, kandil ve mübarek gün hatırlatması.
 - Bildirimler sunucusuz, telefonda önceden kurulur: Android'de 30 gün; iPhone'da 64 bekleyen bildirim sınırı yüzünden en yakın 64 bildirim (~10–12 gün). Uygulama açıldıkça ve arka planda günde bir yenilenir. Bir vakit kapatılınca, ses değişince ya da yer değişince eski plan silinip yenisi kurulur.
-- Özel ezan sesi: `assets/sounds/ezan.wav` (WAV, 30 sn'den kısa). Android'de ayrı "ezan_sesli" kanalı, iPhone'da bildirim sesi. Telefon sessizdeyken çalmaz.
+- **Ezan sesi** (Aralık 2026): vakit girince telefonda ezan okunur; ses uygulamanın içinde, internetsiz. Android'de tam ezan (`assets/sounds/ezan_tam.mp3`, bildirim kanalının sesi), iPhone'da ilk 29 saniye (`ezan_kisa.wav`; iPhone daha uzun bildirim sesi çalmaz). İkisi tek bir kayıttan `scripts/ezan-hazirla.js` ile üretilir. Kayıt henüz yok: sahibi izinli bir kayıt bulup gönderecek.
+  - Telefon sessizdeyken: kullanıcı seçer ("Sessizdeyken de ezan oku", varsayılan kapalı; açıksa Android alarm sesiyle okur). iPhone sessizdeyken okumaz.
+  - Susturmak: bildirimi kaydırmak, "Sustur", "Kıldım" ya da bildirime dokunmak. Vakitten önce hatırlatma ayrı (kısa uyarı).
 - Uzaktan genel hatırlatıcılar: Firebase Cloud Messaging; her telefon `genel_hatirlaticilar` konusuna abone olur, Firebase panelinden herkese gönderilir.
 - iPhone'da aynı anda en fazla 64 bekleyen bildirim olabilir. Android 14'te tam zamanlı alarm izni ayrıca istenir.
 - **Kaza hesabı** (Aralık 2026, `src/core/kaza.ts`, ekran `app/kaza-hesap.tsx`): erkek ya da kadın seçilir; namazın farz olduğu tarih (ya da doğum tarihi ve ergenlik yaşı) ile düzenli kılmaya başlanan tarih arasındaki her gün için her vakitten bir kaza (vitir isteğe bağlı, varsayılan açık).
@@ -57,6 +59,11 @@ Son güncelleme: 3 Aralık 2026
 - **İbadet rehberi** (sahibinin isteğiyle, Aralık 2026; `src/data/ilmihal.ts`, ekran `/rehber`): abdest, gusül, teyemmüm ve namazın kılınışı. Diyanet İlmihal'ine göre, Hanefî mezhebi esas alınarak kendi cümlelerimizle kısaca yazıldı (metin kopyalanmadı): farzlar, adım adım yapılış, bozan şeyler; namazda rekâtlar, 12 farz, iki rekâtlı namaz adım adım (tekbir, tesbihler ve selamın Arapçası, okunuşu ve anlamı; Sübhâneke, Fâtiha, Ettehiyyâtü gibi dualara bağlantı), üç-dört rekâtlı namazlar, vitir ve kadınlarda farklar. Yayından önce bir hocanın kontrolünden geçecek.
 - **Kur'an öğreniyorum: Elif Be** (`src/data/elifba.ts`, ekran `/kuran/elifba`): 29 harf (Lamelif dahil) başta, ortada, sonda yazılışı ve söylenişiyle; harekeler, cezm, şedde, tenvin, uzatma; okuma alıştırmaları (önce kendin oku, sonra dokunup bak). Öğrenilen harfler telefonda saklanır. Ses yok; harflerin söylenişi için hocadan dinlemek önerilir. Yayından önce hoca kontrolü.
 - Bugün ekranındaki "Görseller" kısayolunun yerine "Rehber" geldi (görseller hikâye halkalarından zaten açılıyor).
+- **Dualar** (Aralık 2026): Okuma listem bütün dua ve sureleri konu başlıkları altında gösterir (Her gün okuduklarım, Namaz duaları ve sureleri, Sabah-akşam, Yemek, Yolculuk, Şifa, Ramazan, Diğer sureler); her birine "okudum" işareti konur, namaz dualarında ezber durumu görünür.
+- **Kur'an sekmesi**: ilk girişte "Kur'an-ı Kerim'i okuyabiliyor musun?" diye sorulur. Okuyabiliyorsa sureler ve cüzler açılır. Öğrenmek istiyorsa sekmede Elif Be açılır; 29 harfin hepsi "öğrendim" denince (ya da "Okumayı biliyorum, Kur'an'a geç" ile) Kur'an listesi gelir.
+- **Tövbe** rehbere eklendi: hükmü, üç şartı, kul hakkı, kılınmayan ibadetler, adım adım (tövbe namazı, istiğfar, Seyyidü'l-istiğfar Arapça/okunuş/anlam).
+- **Peygamberimizin sünnetleri** (`src/data/sunnetler.ts`, `/rehber/sunnetler`): yemek, temizlik, uyku, insanlarla ve ibadet başlıklarında 28 sünnet; açıklama, hadisin özü (kendi cümlelerimizle) ve kaynağı (hadis kitabı ve bölümü); "Bugün uyguladım" ve günün sünneti. Hoca kontrolü bekliyor.
+- **Rehber çizimleri**: fotoğraf yerine sade, yüzsüz çizimler (fotoğrafta gerçek kişi ve telif sorunu olur). Namazda 8 duruş (kıble sağda), erkek ve kadın için ayrı (kadında başörtüsü, uzun elbise; tekbir, kıyam, rükû, secde ve oturuştaki farklar). Abdest ve gusülde yıkanan yer mavi, meshedilen yer turuncu; teyemmümde ellerin toprağa konması.
 - Kur'an okuma ekranında okunuş ve Türkçe meal (sahibinin isteğiyle Sürüm 1'e alındı): Arapçanın altında ikisi ayrı ayrı açılıp kapatılır, kaynakları seçilir. Arapça metin her zaman uygulamanın içindeki doğrulanmış metindir; servislerden yalnızca okunuş ve meal gelir. Sure sure iner, telefonda saklanır, sonra internetsiz açılır. Kod: `src/services/quranService.ts`, ayar: `kuranGosterimKaydi`.
   - Varsayılan okunuş: Açık Kuran (sade Türkçe okunuş); yedeği AlQuran Cloud çeviriyazısı (Muhammet Abay).
   - Varsayılan meal: Diyanet İşleri (AlQuran Cloud üzerinden). Listede Diyanet Vakfı, Elmalılı, Süleyman Ateş, Suat Yıldırım, Gölpınarlı, Ali Bulaç ve Açık Kuran'daki Türkçe mealler de var.
@@ -75,6 +82,11 @@ Ayrıntılar: [plan-agac-temalar-plus.md](plan-agac-temalar-plus.md).
 - Sahne: gökyüzü o günün gerçek vakitlerine göre (şafak, gündüz, ikindi, gün batımı, gece), ağaç gerçek mevsime göre değişir. Kandil gecelerinde kandiller yanar, Ramazan akşamlarında mahya çıkar, bayramda süs gelir.
 - 8 kuş ücretsiz. Nadir kuşlar ve Bahçem'deki ağaç türleri Sürüm 2'de Plus ile gelir. Ağacın büyümesi ve bütün aşamaları her zaman ücretsiz.
 - Ağaç yedek dosyasına dahildir.
+
+## Cuma mesajı
+
+- Cuma mesajı Perşembe akşam ezanıyla görünür, Cuma akşam ezanında kalkar (hicrî gün akşamla başlar; sahibinin kararı). Bugün ekranındaki hikâye halkası ve mesaj görselleri ekranındaki sekme yalnızca bu arada görünür; kandil yakınsa yerine kandil mesajı gelir.
+- Mesajlar anlamlı, biraz iğneleyici ama güzel (26 mesaj, `src/data/icerik.ts`); her hafta sıradaki gelir, Perşembe akşamı ve Cuma günü aynı mesaj kalır.
 
 ## Temalar
 

@@ -20,6 +20,7 @@
     "src/data/icerik.ts",
     "src/data/iller.ts",
     "src/data/ilmihal.ts",
-    "src/data/elifba.ts"
+    "src/data/elifba.ts",
+    "src/data/sunnetler.ts"
   ]
 }

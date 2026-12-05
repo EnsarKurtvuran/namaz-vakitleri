@@ -131,8 +131,32 @@ export const kazaKartiKaydi = kayit<string>('vakit.kazakarti.v1', '', (ham) => (
 
 // ---------- Elif Be ----------
 
-/** Elif Be'de "öğrendim" denen harfler */
-export const elifbaKaydi = kayit<{ ogrenilen: string[] }>('vakit.elifba.v1', { ogrenilen: [] }, (ham) => {
-  const h = (ham ?? {}) as { ogrenilen?: unknown };
-  return { ogrenilen: Array.isArray(h.ogrenilen) ? h.ogrenilen.filter((x): x is string => typeof x === 'string').slice(0, 40) : [] };
+/**
+ * Elif Be: "öğrendim" denen harfler ve Kur'an sekmesinin hâli:
+ *   sor: ilk girişte "Kur'an okumayı biliyor musun?" diye sorulur
+ *   ogreniyor: sekmede Elif Be açılır (harfler bitince ya da istenince Kur'an'a geçilir)
+ *   okuyor: sekmede sure, cüz ve yer imleri listesi açılır
+ */
+export type KuranModu = 'sor' | 'ogreniyor' | 'okuyor';
+export const elifbaKaydi = kayit<{ ogrenilen: string[]; mod: KuranModu }>('vakit.elifba.v1', { ogrenilen: [], mod: 'sor' }, (ham) => {
+  const h = (ham ?? {}) as { ogrenilen?: unknown; mod?: unknown };
+  return {
+    ogrenilen: Array.isArray(h.ogrenilen) ? h.ogrenilen.filter((x): x is string => typeof x === 'string').slice(0, 40) : [],
+    mod: h.mod === 'ogreniyor' || h.mod === 'okuyor' ? h.mod : 'sor'
+  };
+});
+
+// ---------- Sünnetler ----------
+
+/** Gün gün "bugün uyguladım" denen sünnetler (son 60 gün) */
+export const sunnetKaydi = kayit<Record<DateKey, string[]>>('vakit.sunnet.v1', {}, (ham) => {
+  const out: Record<DateKey, string[]> = {};
+  if (ham && typeof ham === 'object') {
+    const gunler = Object.keys(ham as object).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort().slice(-60);
+    for (const d of gunler) {
+      const l = (ham as Record<string, unknown>)[d];
+      if (Array.isArray(l)) out[d] = l.filter((x): x is string => typeof x === 'string');
+    }
+  }
+  return out;
 });

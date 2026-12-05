@@ -22,6 +22,8 @@ export interface NotificationSettings {
   extras: Record<ExtraId, { on: boolean; at: number }>; // at: yerel dakika
   /** Yalnızca Ramazan günlerinde: sahur alarmı ve iftar bildirimi */
   ramazan: { sahur: { on: boolean; beforeMin: number }; iftar: { on: boolean } };
+  /** Android: telefon sessizdeyken de ezan okunsun (alarm sesi olarak çalar). Varsayılan kapalı. */
+  ezanSessizde?: boolean;
 }
 
 export const DEFAULT_SETTINGS: NotificationSettings = {

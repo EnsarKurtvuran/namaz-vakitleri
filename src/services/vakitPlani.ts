@@ -22,6 +22,6 @@ export async function bildirimleriKur(place: Place, settings: NotificationSettin
   const today = toLocal(now, place.coords.offsetMin).date;
   const days = getDays(place, today, gun);
   const plan = planNotifications(days, settings, { nowUtcMs: now, offsetMin: place.coords.offsetMin, limit });
-  await applyPlan(plan);
+  await applyPlan(plan, { ezanSessizde: settings.ezanSessizde });
   return plan.length;
 }

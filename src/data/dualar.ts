@@ -469,3 +469,23 @@ export function satirArapca(s: Satir, metin: string[][]): string {
   if (!s.kirp) return ayet;
   return ayet.split(' ').slice(s.kirp.bas, s.kirp.son).join(' ');
 }
+
+/**
+ * Okuma listesi grupları: önce kullanıcının her gün okudukları, sonra konular (Namaz duaları ve
+ * sureleri ilk sırada), en sonda konusu olmayan sureler. Her dua yalnızca ilk konusunda görünür.
+ */
+export function okumaGruplari(herGun: Dua[]): { id: string; ad: string; dualar: Dua[] }[] {
+  const out: { id: string; ad: string; dualar: Dua[] }[] = [{ id: 'hergun', ad: 'Her gün okuduklarım', dualar: herGun }];
+  const namazSira = (d: Dua) => {
+    const i = NAMAZ_SIRASI.indexOf(d.id);
+    return i < 0 ? 999 : i;
+  };
+  for (const kt of KATEGORILER) {
+    let dualar = DUALAR.filter((d) => d.kategori[0] === kt.id);
+    if (kt.id === 'namaz') dualar = [...dualar].sort((a, b) => namazSira(a) - namazSira(b));
+    if (dualar.length) out.push({ id: kt.id, ad: kt.ad, dualar });
+  }
+  const diger = DUALAR.filter((d) => d.kategori.length === 0);
+  if (diger.length) out.push({ id: 'diger', ad: 'Diğer sureler', dualar: diger });
+  return out;
+}
