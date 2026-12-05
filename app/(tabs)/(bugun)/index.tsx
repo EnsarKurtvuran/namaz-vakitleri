@@ -27,7 +27,7 @@ const SHORTCUTS: { label: string; icon: IconName; href: string }[] = [
   { label: 'İmsakiye', icon: 'imsakiye', href: '/imsakiye' },
   { label: 'Kaza', icon: 'kaza', href: '/gelisim' },
   { label: 'Takvim', icon: 'takvim', href: '/takvim' },
-  { label: 'Görseller', icon: 'gorsel', href: '/paylas' },
+  { label: 'Rehber', icon: 'kitap', href: '/rehber' },
   { label: "Kur'an", icon: 'kuran', href: '/kuran' }
 ];
 

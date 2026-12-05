@@ -126,6 +126,14 @@ export default function DahaFazla() {
       </View>
 
       <View>
+        <Text style={h2}>Öğren</Text>
+        <View style={card}>
+          <Row icon="kitap" label="İbadet rehberi" detail="Abdest, gusül, teyemmüm, namaz" onPress={() => router.push('/rehber')} />
+          <Row icon="kuran" label="Elif Be" detail="Kur'an öğreniyorum" onPress={() => router.push('/kuran/elifba')} last />
+        </View>
+      </View>
+
+      <View>
         <Text style={h2}>Ayarlar</Text>
         <View style={card}>
           <Row icon="zil" label="Bildirimler" detail={summarizePrayers(app.settings)} onPress={() => router.push('/daha-fazla/bildirimler')} />
