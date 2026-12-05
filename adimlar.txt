@@ -1,0 +1,6 @@
+dokunuldu: Listeden il seç
+dokunuldu: Adana
+bulunamadı: Bildirimlere izin ver
+bulunamadı: Allow
+bulunamadı: Gelişim
+bulunamadı: Daha fazla
