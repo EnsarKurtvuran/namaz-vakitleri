@@ -4,7 +4,7 @@
  *
  * Arapçanın altında okunuş ve Türkçe meal açılıp kapatılabilir; kaynaklar seçilebilir.
  * İkisi sure sure internetten iner ve telefonda saklanır (src/services/quranService.ts).
- * Dinleme bir sonraki sürümde gelecek.
+ * Dinleme: üstteki ses düğmesi ya da ayetteki ▶ ile; çalan ayet vurgulanır (src/ui/KuranOynatici.tsx).
  */
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -20,6 +20,9 @@ import { useKuranCevirisi } from '../src/state/useKuranCevirisi';
 import { ANLAM_BOY, Arapca, ARAPCA_BOY, BOY_ADI, OKUNUS_BOY } from '../src/ui/Arapca';
 import { Icon } from '../src/ui/Icon';
 import { BackButton } from '../src/ui/kit';
+import { DinlemeIstegi, KuranOynatici } from '../src/ui/KuranOynatici';
+import { baslangicAyeti, hafizBul } from '../src/core/kuranSes';
+import { kuranSesKaydi } from '../src/state/kayitlar';
 import { usePalette } from '../src/ui/theme';
 
 type Oge = { tur: 'baslik'; sure: number } | { tur: 'ayet'; g: number };
@@ -33,6 +36,10 @@ export default function Oku() {
   const p = useLocalSearchParams<{ sure?: string; ayet?: string; cuz?: string; hatim?: string }>();
   const [k, setK] = kuranKaydi.use();
   const liste = useRef<FlatList<Oge>>(null);
+  const [dinleme, setDinleme] = useState<DinlemeIstegi | null>(null);
+  const [calan, setCalan] = useState<number | null>(null);
+  const ilkGorunen = useRef<number | null>(null);
+  const [ses] = kuranSesKaydi.use();
   const zamanlayici = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const cuz = p.cuz ? Math.max(1, Math.min(30, Number(p.cuz) || 1)) : null;
@@ -78,6 +85,7 @@ export default function Oku() {
   const gorunenler = useRef(({ viewableItems }: { viewableItems: ListViewToken[] }) => {
     const ilk = viewableItems.find((v) => v.item?.tur === 'ayet')?.item as { tur: 'ayet'; g: number } | undefined;
     if (!ilk) return;
+    ilkGorunen.current = ilk.g;
     if (zamanlayici.current) clearTimeout(zamanlayici.current);
     zamanlayici.current = setTimeout(() => kaydet(ilk.g), 700);
   }).current;
@@ -100,6 +108,23 @@ export default function Oku() {
     [setK]
   );
 
+  const ayetler = useMemo(() => {
+    const out: number[] = [];
+    for (let g = aralik.bas; g <= aralik.son; g++) out.push(g);
+    return out;
+  }, [aralik.bas, aralik.son]);
+
+  // Çalan ayet değişince ekranı ona kaydır
+  const calanDegisti = useCallback(
+    (g: number | null) => {
+      setCalan(g);
+      if (g == null) return;
+      const i = ogeler.findIndex((o) => o.tur === 'ayet' && o.g === g);
+      if (i >= 0) liste.current?.scrollToIndex({ index: i, animated: true, viewPosition: 0.1 });
+    },
+    [ogeler]
+  );
+
   const baslik = cuz ? `${cuz}. cüz` : sure(sureNo).ad;
   const altBaslik = cuz
     ? `Sayfa ${cuzSayfalari(cuz).ilk}–${cuzSayfalari(cuz).son}${p.hatim ? ' · Hatimdeki cüzün' : ''}`
@@ -115,6 +140,15 @@ export default function Oku() {
           </Text>
           <Text style={{ fontSize: c.fs(13), color: c.muted }}>{altBaslik}</Text>
         </View>
+        <Pressable
+          onPress={() => (dinleme ? setDinleme(null) : setDinleme({ g: baslangicAyeti(aralik.bas, aralik.son, ilkGorunen.current ?? k.son), n: Date.now() }))}
+          accessibilityRole="button"
+          accessibilityState={{ selected: !!dinleme }}
+          accessibilityLabel={dinleme ? 'Dinlemeyi kapat' : 'Dinle'}
+          style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: dinleme ? c.accent : c.soft, alignItems: 'center', justifyContent: 'center' }}
+        >
+          <Icon name="ses" size={22} color={dinleme ? c.onAccent : c.accentText} strokeWidth={2} />
+        </Pressable>
         <Pressable
           onPress={() => setK((x) => ({ ...x, yazi: ((x.yazi + 1) % 3) as 0 | 1 | 2 }))}
           accessibilityRole="button"
@@ -196,7 +230,7 @@ export default function Oku() {
             {ayar.okunusGoster && kaynakAdlari.okunus.length > 0 && `\nOkunuş: ${kaynakAdlari.okunus.join(', ')} · ${kaynakNotu(ayar.okunusKaynagi)}`}
             {ayar.mealGoster && kaynakAdlari.meal.length > 0 && `\nMeal: ${kaynakAdlari.meal.join(', ')} · ${kaynakNotu(ayar.mealKaynagi)}`}
             {'\n'}Meal, Kur'an'ın anlamını aktarma çabasıdır; Kur'an'ın kendisi Arapça metindir.
-            {'\n'}Dinleme bir sonraki sürümde gelecek.
+            {'\n'}Sesler: AlQuran Cloud (cdn.islamic.network) · {hafizBul(ses.hafiz).ad}
           </Text>
         }
         renderItem={({ item }) => {
@@ -225,12 +259,24 @@ export default function Oku() {
           const meal = ayar.mealGoster ? cv?.meal?.metinler[y.ayet - 1] : undefined;
           const dipnotlar = ayar.mealGoster ? (cv?.meal?.dipnotlar?.[y.ayet - 1] ?? []) : [];
           return (
-            <View accessibilityLabel={`${sure(y.sure).ad} ${y.ayet}. ayet`} style={{ paddingTop: 8, paddingBottom: 12, paddingHorizontal: 14, borderRadius: 16, backgroundColor: c.surface, borderWidth: 1, borderColor: k.son === item.g ? c.accentText : c.border }}>
+            <View
+              accessibilityLabel={`${sure(y.sure).ad} ${y.ayet}. ayet${calan === item.g ? ', okunuyor' : ''}`}
+              style={{ paddingTop: 8, paddingBottom: 12, paddingHorizontal: 14, borderRadius: 16, backgroundColor: calan === item.g ? c.soft : c.surface, borderWidth: calan === item.g ? 2 : 1, borderColor: calan === item.g ? c.amber : k.son === item.g ? c.accentText : c.border }}
+            >
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
                 <View style={{ minWidth: 30, height: 30, paddingHorizontal: 6, borderRadius: 15, backgroundColor: c.soft, alignItems: 'center', justifyContent: 'center' }}>
                   <Text style={{ fontSize: 13, fontWeight: '700', color: c.accentText }}>{y.ayet}</Text>
                 </View>
                 <View style={{ flex: 1 }} />
+                <Pressable
+                  onPress={() => setDinleme({ g: item.g, n: Date.now() })}
+                  accessibilityRole="button"
+                  accessibilityLabel="Bu ayetten dinle"
+                  hitSlop={4}
+                  style={{ width: 40, height: 40, alignItems: 'center', justifyContent: 'center' }}
+                >
+                  <Icon name="oynat" size={18} color={calan === item.g ? c.amber : c.muted} strokeWidth={1.6} />
+                </Pressable>
                 <Pressable
                   onPress={() => router.push({ pathname: '/paylas', params: { ayet: String(item.g) } })}
                   accessibilityRole="button"
@@ -273,6 +319,7 @@ export default function Oku() {
           );
         }}
       />
+      {dinleme && <KuranOynatici ayetler={ayetler} istek={dinleme} baslik={baslik} onAyet={calanDegisti} kapat={() => setDinleme(null)} />}
     </View>
   );
 }

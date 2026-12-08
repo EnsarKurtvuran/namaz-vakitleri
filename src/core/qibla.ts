@@ -57,3 +57,20 @@ export function formatKm(km: number): string {
   const rounded = km >= 100 ? Math.round(km / 10) * 10 : Math.round(km);
   return String(rounded).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 }
+
+/**
+ * Pusula titremesini azaltır. Yeni ölçümü bir öncekine kısa yoldan yaklaştırır
+ * (359° → 1° geçişinde ters tarafa dönmez). Küçük oynamalar yavaş, büyük dönüşler hızlı izlenir.
+ */
+export function yumusatYon(onceki: number | null, yeni: number, alfa = 0.15): number {
+  if (onceki == null || !Number.isFinite(onceki)) return normalizeDeg(yeni);
+  const d = angleDiff(onceki, yeni);
+  const a = Math.abs(d) > 25 ? 0.45 : alfa;
+  return normalizeDeg(onceki + d * a);
+}
+
+/** Kıbleye dönük mü? Sınırda titreşim tekrar etmesin diye girerken ±4°, çıkarken ±7°. */
+export function kibleyeDonuk(oncedenDonuk: boolean, sapma: number): boolean {
+  const m = Math.abs(sapma);
+  return oncedenDonuk ? m <= 7 : m <= 4;
+}

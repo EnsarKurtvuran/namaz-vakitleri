@@ -43,6 +43,7 @@ Son güncelleme: 3 Aralık 2026
 - **Ezan sesi** (Aralık 2026): vakit girince telefonda ezan okunur; ses uygulamanın içinde, internetsiz. Android'de tam ezan (`assets/sounds/ezan_tam.mp3`, bildirim kanalının sesi), iPhone'da ilk 29 saniye (`ezan_kisa.wav`; iPhone daha uzun bildirim sesi çalmaz). İkisi tek bir kayıttan `scripts/ezan-hazirla.js` ile üretilir. Kayıt henüz yok: sahibi izinli bir kayıt bulup gönderecek.
   - Telefon sessizdeyken: kullanıcı seçer ("Sessizdeyken de ezan oku", varsayılan kapalı; açıksa Android alarm sesiyle okur). iPhone sessizdeyken okumaz.
   - Susturmak: bildirimi kaydırmak, "Sustur", "Kıldım" ya da bildirime dokunmak. Vakitten önce hatırlatma ayrı (kısa uyarı).
+  - "Vakitte ezan okunsun" anahtarı (Bildirimler → Ezan sesi; varsayılan açık): kapatılınca ezan seçili vakitlerde ve sahurda kısa uyarı çalar. Her vakit için ayrıca Ezan / Kısa uyarı / Sessiz seçilebilir.
 - Uzaktan genel hatırlatıcılar: Firebase Cloud Messaging; her telefon `genel_hatirlaticilar` konusuna abone olur, Firebase panelinden herkese gönderilir.
 - iPhone'da aynı anda en fazla 64 bekleyen bildirim olabilir. Android 14'te tam zamanlı alarm izni ayrıca istenir.
 - **Kaza hesabı** (Aralık 2026, `src/core/kaza.ts`, ekran `app/kaza-hesap.tsx`): erkek ya da kadın seçilir; namazın farz olduğu tarih (ya da doğum tarihi ve ergenlik yaşı) ile düzenli kılmaya başlanan tarih arasındaki her gün için her vakitten bir kaza (vitir isteğe bağlı, varsayılan açık).
@@ -51,6 +52,9 @@ Son güncelleme: 3 Aralık 2026
   - Teşvik: günlük hedef (3, 5, 10, 20) seçilir; "Günde 5 kaza kılarsan kazaların yaklaşık 2 ayda biter" gibi hesap ve bugünkü ilerleme gösterilir.
 - **Gün sonu kaza takibi**: kaza hesabı yazıldıktan sonra "kıldım" işaretlenmeyen vakitler o gün bitince kazaya eklenir (yatsı eksikse vitir de). Tek günse sormadan eklenir ve ertesi gün "kıldıysan dokun" kartıyla geri alınabilir; uygulama birkaç gün açılmadıysa önce sorulur (sahibinin kararı). Kadınlar "Bugün özel günümdeyim" diyebilir; o günün vakitleri eklenmez. Takip kapatılabilir.
   - Ergenlik girdileri ve özel günler yedek dosyasına yazılmaz.
+
+- **Kıble pusulası**: ölçümler yumuşatılır (kısa yoldan, 359°→1° geçişinde sıçramaz), 0,7°'den küçük oynamalar ekrana yansımaz; gerçek kuzey bir kez gelince arada gelen manyetik ölçümler atlanır. Titreşim girerken ±4°, çıkarken ±7° (sınırda tekrar tekrar titreşmesin).
+- Paylaşılan görsellerin altında ev simgesi yerine uygulamanın logosu (hilal ve ağaç, `src/ui/Logo.tsx`).
 
 ## Kur'an, dualar ve sesler
 
@@ -63,12 +67,17 @@ Son güncelleme: 3 Aralık 2026
 - **Kur'an sekmesi**: ilk girişte "Kur'an-ı Kerim'i okuyabiliyor musun?" diye sorulur. Okuyabiliyorsa sureler ve cüzler açılır. Öğrenmek istiyorsa sekmede Elif Be açılır; 29 harfin hepsi "öğrendim" denince (ya da "Okumayı biliyorum, Kur'an'a geç" ile) Kur'an listesi gelir.
 - **Tövbe** rehbere eklendi: hükmü, üç şartı, kul hakkı, kılınmayan ibadetler, adım adım (tövbe namazı, istiğfar, Seyyidü'l-istiğfar Arapça/okunuş/anlam).
 - **Peygamberimizin sünnetleri** (`src/data/sunnetler.ts`, `/rehber/sunnetler`): yemek, temizlik, uyku, insanlarla ve ibadet başlıklarında 28 sünnet; açıklama, hadisin özü (kendi cümlelerimizle) ve kaynağı (hadis kitabı ve bölümü); "Bugün uyguladım" ve günün sünneti. Hoca kontrolü bekliyor.
+- **Rehber** (Aralık 2026) üç başlıkta: İnanç (imanın şartları ve Amentü, İslam'ın şartları), Temizlik ve namaz (abdest, gusül, teyemmüm, namaz, teheccüd, tövbe), Hac ve umre (umre adım adım, ihram yasakları; hac farzları, vacipleri, çeşitleri ve temettü haccı gün gün). Altında Zekât ve fitre, Oruç takibi, Elif Be ve Tecvid dersleri.
+- **Tecvid dersleri** (`src/data/tecvid.ts`, ekran `/kuran/tecvid`): 8 ders (tecvid nedir, medler, tenvin ve sakin nun, sakin mim, ğunne, kalkale, ra ve Allah lafzı, durma işaretleri); her kuralın harfleri ve Arapça örnekleri okunuşuyla. Öğrenilen dersler işaretlenir. Elif Be bitince Kur'an sekmesinde önerilir. Hoca kontrolü bekliyor.
+- **Zekât ve fitre** (`src/core/zekat.ts`, ekran `/rehber/zekat`): fitre (kişi sayısı), fidye (gün sayısı), zekât (varlıklar − borçlar; nisab 80,18 gram altın, kırkta bir). Fitre ve fidye tutarı Supabase'deki `uygulama_ayarlari` tablosunun "fitre" satırından gelir; sahibi her yıl Diyanet açıklayınca panelden değiştirir (internet yoksa son bilinen: 2026, 240 TL). Yazılan tutarlar hiçbir yere kaydedilmez.
+- **Oruç takibi** (`src/core/oruc.ts`, ekran `/oruc`): Ramazan günlerine tuttum / tutamadım işareti; tutamadıklar kaza orucu borcuna eklenir. Önceki yıllardan kalan borç yazılır, tutulan kaza orucu işaretlenir. İmsakiyeden ve Daha fazla → Öğren'den açılır.
 - **Rehber çizimleri**: fotoğraf yerine sade, yüzsüz çizimler (fotoğrafta gerçek kişi ve telif sorunu olur). Namazda 8 duruş (kıble sağda), erkek ve kadın için ayrı (kadında başörtüsü, uzun elbise; tekbir, kıyam, rükû, secde ve oturuştaki farklar). Abdest ve gusülde yıkanan yer mavi, meshedilen yer turuncu; teyemmümde ellerin toprağa konması.
 - Kur'an okuma ekranında okunuş ve Türkçe meal (sahibinin isteğiyle Sürüm 1'e alındı): Arapçanın altında ikisi ayrı ayrı açılıp kapatılır, kaynakları seçilir. Arapça metin her zaman uygulamanın içindeki doğrulanmış metindir; servislerden yalnızca okunuş ve meal gelir. Sure sure iner, telefonda saklanır, sonra internetsiz açılır. Kod: `src/services/quranService.ts`, ayar: `kuranGosterimKaydi`.
   - Varsayılan okunuş: Açık Kuran (sade Türkçe okunuş); yedeği AlQuran Cloud çeviriyazısı (Muhammet Abay).
   - Varsayılan meal: Diyanet İşleri (AlQuran Cloud üzerinden). Listede Diyanet Vakfı, Elmalılı, Süleyman Ateş, Suat Yıldırım, Gölpınarlı, Ali Bulaç ve Açık Kuran'daki Türkçe mealler de var.
   - **Yayından önce lisans**: Açık Kuran verisi CC BY-NC-SA 4.0 (ticari olmayan kullanım; Plus gelince sorun olabilir). Diyanet mealinin uygulamada kullanımı için Diyanet'ten yazılı izin istenecek. AlQuran Cloud'daki meallerin ve çeviriyazının hakları çevirmenlerindedir. Kaynak notları ekranın altında gösteriliyor.
-- Kur'an'ı sesli dinleme (huzur veren bir hocanın sesiyle) isteniyor. Kaynağı ve lisansı henüz seçilmedi.
+- **Kur'an dinleme** (Aralık 2026; `src/ui/KuranOynatici.tsx`, `src/core/kuranSes.ts`): okuma ekranındaki ses düğmesi ya da ayetteki ▶ ile ayet ayet dinlenir; çalan ayet vurgulanır ve ekran onu izler. Hafız seçilir (Afasi, Husari, Huzeyfi, Muaykılî), ayet tekrar ettirilebilir, ekrandaki sure ya da cüz telefona indirilip internetsiz dinlenir, telefon kilitliyken de çalar. Sesler AlQuran Cloud'un açık ses sunucusundan (cdn.islamic.network) gelir.
+  - **Yayından önce lisans**: AlQuran Cloud koşullarına göre kişisel ve eğitim amaçlı kullanım serbest, kayıtların hakları hafızlarda; ücretli bir üründe hafızlar kaldırılmasını isteyebilir. Plus gelmeden önce izin alınacak ya da izinli kayıtlar kullanılacak.
 
 ## Ağacım
 
@@ -96,7 +105,7 @@ Ayrıntılar: [plan-agac-temalar-plus.md](plan-agac-temalar-plus.md).
 
 ## Gelir (Sürüm 2)
 
-- Reklam yok.
+- Reklam yok. Sahibi Aralık 2026'da yeniden sordu; reklamsız + Plus kararı aynen kaldı (reklam ağları veri toplar ve "Konumun telefonunda kalır" sözüyle çelişir; Türkiye'de reklam geliri düşük).
 - "Plus" paketi: ana seçenek yıllık abonelik (7 gün ücretsiz deneme), yanında tek seferlik "Ömür boyu Plus". Aylık seçenek ilk etapta yok.
 - Plus yalnızca görünüş ve süs içerir: Osmanlı esintili temalar, Bahçem'de ağaç türleri ve süsler, nadir kuşlar, kendi fotoğrafıyla hareketli hikâye, uygulama simgeleri, widget stilleri.
 - Satış ekranı açılışta çıkmaz; yalnızca kilitli bir şeye dokununca görünür.

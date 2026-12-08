@@ -74,6 +74,14 @@
           "resizeMode": "contain",
           "backgroundColor": "#0F5A44"
         }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": false,
+          "recordAudioAndroid": false,
+          "enableBackgroundPlayback": true
+        }
       ]
     ],
     "web": {

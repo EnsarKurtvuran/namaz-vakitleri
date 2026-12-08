@@ -19,6 +19,7 @@ import { showAlert } from '../../../src/ui/alert';
 import { Arapca } from '../../../src/ui/Arapca';
 import { Icon } from '../../../src/ui/Icon';
 import { Page, PrimaryButton, SecondaryButton } from '../../../src/ui/kit';
+import { Logo } from '../../../src/ui/Logo';
 import { usePalette } from '../../../src/ui/theme';
 
 interface Icerik {
@@ -147,7 +148,7 @@ export default function Paylas() {
             </Text>
           )}
           <View style={{ position: 'absolute', bottom: 18, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-            <Icon name="ev" size={14} color={r.ince} strokeWidth={2} />
+            <Logo size={20} color={r.ince} id="paylas-logo" />
             <Text style={{ fontSize: 12, fontWeight: '600', color: r.ince }} maxFontSizeMultiplier={1}>
               Vakit uygulaması
             </Text>

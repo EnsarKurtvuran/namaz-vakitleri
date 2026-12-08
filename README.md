@@ -19,11 +19,11 @@ iPhone ve Android için tek kod (Expo SDK 58 / React Native 0.88). İlk sürüm 
 | Açılış | Konum izni ya da listeden il seçimi (81 il), hangi vakitte hangi sesle bildirim, bildirim ve Android alarm izni |
 | Bugün | Sıradaki vakit, kıldım işaretli vakit kutucukları, günün içerikleri (hikâyeler), 8 kısayol |
 | Zikirmatik | 5 zikir, sayaç, tur, günlük toplam, titreşim |
-| Kıble | Pusula, açı ve Mekke'ye uzaklık |
-| İmsakiye | Ramazan'a geri sayım, sahur alarmı, iftar bildirimi, 29 günlük tablo, PDF |
+| Kıble | Pusula (titremesiz, yumuşatılmış), açı ve Mekke'ye uzaklık |
+| İmsakiye | Ramazan'a geri sayım, sahur alarmı, iftar bildirimi, 29 günlük tablo, PDF; oruç takibi (tuttum / tutamadım, kaza orucu borcu) |
 | Vakit takvimi | Aylık ve yıllık; PDF olarak paylaşma ve yazdırma |
-| Kur'an | Sure, cüz ve yer imleri listeleri; arama (sure adı, `2:255`, `yasin 12`, Arapça kelime); ayet ayet okuma, üç yazı boyu, kaldığın yer; Arapçanın altında açılıp kapanan okunuş ve Türkçe meal (kaynak seçilebilir, inen sureler internetsiz açılır) |
-| Rehber | Abdest, gusül, teyemmüm, namazın kılınışı ve tövbe adım adım, çizimlerle (namazda erkek/kadın duruşları); Peygamberimizin sünnetleri; Kur'an öğreniyorum: Elif Be (harfler, harekeler, okuma) — Kur'an sekmesinde ilk girişte sorulur |
+| Kur'an | Sure, cüz ve yer imleri listeleri; arama (sure adı, `2:255`, `yasin 12`, Arapça kelime); ayet ayet okuma, üç yazı boyu, kaldığın yer; Arapçanın altında açılıp kapanan okunuş ve Türkçe meal (kaynak seçilebilir, inen sureler internetsiz açılır); ayet ayet dinleme (4 hafız, ayet tekrarı, telefona indirip internetsiz dinleme, kilit ekranında çalma) |
+| Rehber | İnanç (imanın şartları, Amentü, İslam'ın şartları); abdest, gusül, teyemmüm, namaz, teheccüd ve tövbe adım adım, çizimlerle (namazda erkek/kadın duruşları); umre ve hac; Peygamberimizin sünnetleri; zekât, fitre ve fidye hesabı; Kur'an öğreniyorum: Elif Be ve Tecvid dersleri |
 | Dualar ve sureler | Satır satır Arapça, okunuş ve Türkçe anlam (üçü ayrı açılıp kapanır); okuma listem, okudum, ezber; konulara göre |
 | Mesaj görselleri | Günün ayeti, hadisi, sözü, Cuma ve kandil mesajı; 4 renk; 9:16 görsel olarak paylaşma ya da galeriye kaydetme; Kur'an'dan bir ayeti paylaşma |
 | Hatim | 30 cüz; cüz alma, okundu, bırakma; telefonu olmayan biri adına cüz verme; listeyi WhatsApp'ta paylaşma; davet bağlantısıyla katılma (sunucu kurulunca) |
@@ -41,7 +41,7 @@ Ağacım görevleri, kullanıcı ilgili işi yapınca kendiliğinden işaretleni
 ```bash
 npm install
 npm run typecheck      # uygulamanın tür denetimi
-npm run test:core      # 63 çekirdek test (vakit hesabı, bildirim planı, Supabase satırı, Aladhan, vakit servisleri, Kur'an meal/okunuş, kaza hesabı ve gün sonu takibi, ek görevler, ibadet rehberi ve Elif Be içeriği, dualar, hatim, Ağacım…)
+npm run test:core      # 70 çekirdek test (kıble yumuşatma, zekât ve fitre, oruç takibi, Kur'an sesi, tecvid, vakit hesabı, bildirim planı, Supabase satırı, Aladhan, vakit servisleri, Kur'an meal/okunuş, kaza hesabı ve gün sonu takibi, ek görevler, ibadet rehberi ve Elif Be içeriği, dualar, hatim, Ağacım…)
 npm run test:server    # hatim sunucusu, taklit bir veritabanıyla uçtan uca (14 deneme)
 npx expo start         # geliştirme
 ```
@@ -84,7 +84,9 @@ Kurulum adımları:
 
 - [ ] `src/data/dualar.ts` ve `src/data/icerik.ts`: okunuşlar, Türkçe anlamlar, Kur'an dışı duaların Arapçası, hadis metinleri ve kaynak numaraları bir hocanın kontrolünden geçecek (kontrol edilen duada `kontrol: true`).
 - [ ] Kur'an metninin bir hafız tarafından kontrolü; Tanzil kullanım koşullarının yeniden okunması.
-- [ ] İbadet rehberi (`src/data/ilmihal.ts`: abdest, gusül, teyemmüm, namaz, tövbe), çizimler, sünnetler (`src/data/sunnetler.ts`) ve Elif Be (`src/data/elifba.ts`) bir hocanın kontrolünden geçecek (kontrol edilen konuda `kontrol: true`).
+- [ ] İbadet rehberi (`src/data/ilmihal.ts`: iman, İslam, abdest, gusül, teyemmüm, namaz, teheccüd, tövbe, umre, hac), çizimler, sünnetler (`src/data/sunnetler.ts`), Elif Be (`src/data/elifba.ts`), tecvid dersleri (`src/data/tecvid.ts`) ve zekât/fitre/fidye açıklamaları (`app/(tabs)/(bugun)/rehber/zekat.tsx`) bir hocanın kontrolünden geçecek (kontrol edilen konuda `kontrol: true`).
+- [ ] Kur'an dinleme sesleri (AlQuran Cloud, hafızlar): ücretli sürümden önce izin ya da izinli kayıt.
+- [ ] 2027 fitre tutarı: Diyanet açıklayınca Supabase → Table Editor → `uygulama_ayarlari` → `fitre` satırındaki `yil`, `fitre`, `fidye` değiştirilecek.
 - [ ] Ezan kaydı: izinli bir kayıt `scripts/ezan-hazirla.js` ile eklenecek (`assets/sounds/README.md`).
 - [ ] Okunuş ve meal kaynaklarının izinleri: Diyanet meali için Diyanet'ten yazılı izin; Açık Kuran CC BY-NC-SA 4.0 (ticari olmayan); AlQuran Cloud çevirmenleri (`src/data/kuran/KAYNAK.md`).
 - [ ] Lisanslı meal (Sürüm 2) gelince günün ayetindeki anlamlar onunla değiştirilecek.

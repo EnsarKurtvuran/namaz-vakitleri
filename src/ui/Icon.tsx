@@ -37,13 +37,22 @@ export const ICONS = {
   geri: 'm15 5-7 7 7 7',
   uyari: 'M12 4 2.5 20h19ZM12 10v4M12 17h.01',
   telefon: 'M9.5 2.5h5A2.5 2.5 0 0 1 17 5v14a2.5 2.5 0 0 1-2.5 2.5h-5A2.5 2.5 0 0 1 7 19V5a2.5 2.5 0 0 1 2.5-2.5ZM11 18.5h2',
-  yazdir: 'M7 9V3h10v6M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M7 14h10v7H7Z'
+  yazdir: 'M7 9V3h10v6M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M7 14h10v7H7Z',
+  oynat: 'M8 5.5v13l10.5-6.5Z',
+  duraklat: 'M8.5 5.5v13M15.5 5.5v13',
+  onceki: 'M18 6.5 9.5 12l8.5 5.5ZM6.5 6v12',
+  sonraki: 'M6 6.5l8.5 5.5L6 17.5ZM17.5 6v12',
+  tekrar: 'M4.5 11a7.5 7.5 0 0 1 13-4.5L19.5 8.5M19.5 4v4.5H15M19.5 13a7.5 7.5 0 0 1-13 4.5L4.5 15.5M4.5 20v-4.5H9',
+  ses: 'M4 9.5v5h3.5L12 18.5v-13L7.5 9.5ZM15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11',
+  hilal: 'M15.5 4.5a8 8 0 1 0 4.5 13A7 7 0 0 1 15.5 4.5Z',
+  para: 'M12 4c4.4 0 8 1.3 8 3s-3.6 3-8 3-8-1.3-8-3 3.6-3 8-3ZM4 7v5c0 1.7 3.6 3 8 3s8-1.3 8-3V7M4 12v5c0 1.7 3.6 3 8 3s8-1.3 8-3v-5',
+  kabe: 'M4 8.5 12 5l8 3.5v9L12 21l-8-3.5ZM4 8.5 12 12l8-3.5M12 12v9M4 11.5l8 3.5 8-3.5'
 } as const;
 
 export type IconName = keyof typeof ICONS;
 
 /** Dolu çizilen simgeler */
-const DOLU: Partial<Record<IconName, true>> = { imDolu: true };
+const DOLU: Partial<Record<IconName, true>> = { imDolu: true, oynat: true, onceki: true, sonraki: true };
 
 export function Icon({ name, size = 24, color, strokeWidth = 1.8 }: { name: IconName; size?: number; color: string; strokeWidth?: number }) {
   return (

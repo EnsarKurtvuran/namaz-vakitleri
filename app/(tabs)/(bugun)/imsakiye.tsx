@@ -1,6 +1,7 @@
 /**
  * Ramazan imsakiyesi: geri sayım, sahur alarmı, iftar bildirimi, 29/30 günlük tablo, PDF.
  */
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { daysUntil, imsakiye, imsakiyeHtml } from '../../../src/core/takvim';
@@ -101,6 +102,19 @@ export default function Imsakiye() {
           last
         />
       </Card>
+
+      <Pressable
+        onPress={() => router.push('/oruc')}
+        accessibilityRole="button"
+        style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 16, borderWidth: 1, borderColor: c.border, backgroundColor: pressed ? c.soft : c.surface })}
+      >
+        <Icon name="hilal" size={22} color={c.accentText} />
+        <View style={{ flex: 1 }}>
+          <Text style={{ fontSize: c.fs(16), fontWeight: '600', color: c.text }}>Oruç takibim</Text>
+          <Text style={{ fontSize: c.fs(13), color: c.muted }}>Tuttum / tutamadım, kaza orucu borcu</Text>
+        </View>
+        <Icon name="ileri" size={18} color={c.muted} strokeWidth={2} />
+      </Pressable>
 
       <Card>
         <View style={{ flexDirection: 'row', backgroundColor: c.dark ? c.divider : '#F0F2EE', paddingVertical: 9, paddingHorizontal: 14 }}>
