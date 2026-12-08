@@ -150,6 +150,7 @@ function readSettings(v: unknown): NotificationSettings {
     if (isObj(r.iftar) && typeof r.iftar.on === 'boolean') out.ramazan.iftar = { on: r.iftar.on };
   }
   if (isObj(v) && typeof v.ezanSessizde === 'boolean') out.ezanSessizde = v.ezanSessizde;
+  if (isObj(v) && typeof v.ezanKapali === 'boolean') out.ezanKapali = v.ezanKapali;
   return out;
 }
 

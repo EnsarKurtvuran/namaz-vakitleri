@@ -6,6 +6,8 @@ import { agacDuzelt, AgacKaydi, BOS_AGAC, bugununGorevleri, GorevId, gorevDegist
 import { Hatim } from '../core/hatim';
 import { TOPLAM_AYET } from '../core/kuran';
 import { gosterimDuzelt, KuranGosterimAyari, VARSAYILAN_GOSTERIM } from '../core/kuranCeviri';
+import { HAFIZLAR, VARSAYILAN_HAFIZ } from '../core/kuranSes';
+import { BOS_ORUC, OrucKaydi, orucDuzelt } from '../core/oruc';
 import { dateKey, DateKey } from '../core/time';
 import { VARSAYILAN_LISTE } from '../data/dualar';
 import { kayit } from './store';
@@ -145,6 +147,27 @@ export const elifbaKaydi = kayit<{ ogrenilen: string[]; mod: KuranModu }>('vakit
     mod: h.mod === 'ogreniyor' || h.mod === 'okuyor' ? h.mod : 'sor'
   };
 });
+
+// ---------- Kur'an dinleme ----------
+
+export const kuranSesKaydi = kayit<{ hafiz: string; tekrar: boolean }>('vakit.kuranSes.v1', { hafiz: VARSAYILAN_HAFIZ, tekrar: false }, (ham) => {
+  const h = (ham ?? {}) as { hafiz?: unknown; tekrar?: unknown };
+  return {
+    hafiz: typeof h.hafiz === 'string' && HAFIZLAR.some((x) => x.id === h.hafiz) ? h.hafiz : VARSAYILAN_HAFIZ,
+    tekrar: h.tekrar === true
+  };
+});
+
+// ---------- Tecvid ----------
+
+export const tecvidKaydi = kayit<{ ogrenilen: string[] }>('vakit.tecvid.v1', { ogrenilen: [] }, (ham) => {
+  const h = (ham ?? {}) as { ogrenilen?: unknown };
+  return { ogrenilen: Array.isArray(h.ogrenilen) ? h.ogrenilen.filter((x): x is string => typeof x === 'string').slice(0, 30) : [] };
+});
+
+// ---------- Oruç ----------
+
+export const orucKaydi = kayit<OrucKaydi>('vakit.oruc.v1', BOS_ORUC, orucDuzelt);
 
 // ---------- Sünnetler ----------
 

@@ -1,5 +1,6 @@
 /**
- * İbadet rehberi: abdest, gusül, teyemmüm, namazın kılınışı ve tövbe.
+ * İbadet rehberi: imanın ve İslam'ın şartları; abdest, gusül, teyemmüm, namazın kılınışı,
+ * teheccüd ve tövbe; umre ve hac.
  *
  * Diyanet İşleri Başkanlığı'nın İlmihal'ine göre, Hanefî mezhebi esas alınarak kendi
  * cümlelerimizle kısaca yazıldı (metin kopyalanmadı). Yayından önce bir hocanın kontrolünden
@@ -9,7 +10,15 @@
  * Dualar ve sureler için `dua` alanı Dualar bölümündeki kaydı açar (src/data/dualar.ts).
  */
 
-export type RehberId = 'abdest' | 'gusul' | 'teyemmum' | 'namaz' | 'tovbe';
+export type RehberId = 'iman' | 'islam' | 'abdest' | 'gusul' | 'teyemmum' | 'namaz' | 'teheccud' | 'tovbe' | 'umre' | 'hac';
+
+/** Rehber listesindeki başlıklar */
+export type RehberGrup = 'inanc' | 'ibadet' | 'hac';
+export const REHBER_GRUPLARI: { id: RehberGrup; ad: string }[] = [
+  { id: 'inanc', ad: 'İnanç' },
+  { id: 'ibadet', ad: 'Temizlik ve namaz' },
+  { id: 'hac', ad: 'Hac ve umre' }
+];
 
 /** Çizimler (src/ui/RehberCizimi.tsx): namaz duruşları, yıkanan ya da meshedilen yer, teyemmümde darp */
 export type DurusId = 'tekbir' | 'kiyam' | 'ruku' | 'kavme' | 'secde' | 'celse' | 'kade' | 'selam';
@@ -44,6 +53,7 @@ export interface RehberBolum {
 
 export interface RehberKonu {
   id: RehberId;
+  grup: RehberGrup;
   ad: string;
   alt: string;
   ozet: string;
@@ -66,9 +76,104 @@ export const KELIME_I_SEHADET: RehberIfade = {
   anlam: "Şahitlik ederim ki Allah'tan başka ilah yoktur; yine şahitlik ederim ki Muhammed O'nun kulu ve elçisidir."
 };
 
+export const AMENTU: RehberIfade = {
+  arapca:
+    'آمَنْتُ بِاللَّهِ وَمَلَائِكَتِهِ وَكُتُبِهِ وَرُسُلِهِ وَالْيَوْمِ الْآخِرِ وَبِالْقَدَرِ خَيْرِهِ وَشَرِّهِ مِنَ اللَّهِ تَعَالَى وَالْبَعْثُ بَعْدَ الْمَوْتِ حَقٌّ، أَشْهَدُ أَنْ لَا إِلَٰهَ إِلَّا اللَّهُ وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ',
+  okunus:
+    "Âmentü billâhi ve melâiketihî ve kütübihî ve rusülihî ve'l-yevmi'l-âhiri ve bi'l-kaderi hayrihî ve şerrihî minallâhi teâlâ ve'l-ba'sü ba'de'l-mevti hakkun. Eşhedü en lâ ilâhe illallâh ve eşhedü enne Muhammeden abdühû ve rasûlüh.",
+  anlam:
+    "Allah'a, meleklerine, kitaplarına, peygamberlerine, ahiret gününe, kadere, hayrın ve şerrin Allah'tan olduğuna inandım. Öldükten sonra dirilmek haktır. Şahitlik ederim ki Allah'tan başka ilah yoktur; yine şahitlik ederim ki Muhammed O'nun kulu ve elçisidir."
+};
+
+export const TELBIYE: RehberIfade = {
+  arapca: 'لَبَّيْكَ اللَّهُمَّ لَبَّيْكَ، لَبَّيْكَ لَا شَرِيكَ لَكَ لَبَّيْكَ، إِنَّ الْحَمْدَ وَالنِّعْمَةَ لَكَ وَالْمُلْكَ، لَا شَرِيكَ لَكَ',
+  okunus: "Lebbeyk, Allâhümme lebbeyk. Lebbeyke lâ şerîke leke lebbeyk. İnne'l-hamde ve'n-ni'mete leke ve'l-mülk, lâ şerîke lek.",
+  anlam: "Buyur Allah'ım, emrindeyim! Senin ortağın yoktur, emrindeyim. Hamd Sana yakışır, nimet de mülk de Senindir. Senin ortağın yoktur."
+};
+
 export const REHBER: RehberKonu[] = [
   {
+    id: 'iman',
+    grup: 'inanc',
+    ad: 'İmanın şartları',
+    alt: 'Amentü ve altı şart',
+    ozet: "İman, Peygamberimizin Allah'tan getirdiği haberlerin doğru olduğunu kalple kabul edip dille söylemektir. İmanın altı şartı Amentü'de bir arada sayılır.",
+    kaynak: KAYNAK,
+    kontrol: false,
+    bolumler: [
+      {
+        baslik: 'Amentü',
+        adimlar: [{ baslik: 'Amentü', metin: 'İmanın şartlarını bir arada söyleyen sözdür; ezberlenmesi tavsiye edilir.', ifade: AMENTU }]
+      },
+      {
+        baslik: 'İmanın şartları (6)',
+        adimlar: [
+          { baslik: "Allah'a iman", metin: "Allah'ın var ve bir olduğuna, eşi ve benzeri bulunmadığına, her şeyi yaratanın O olduğuna inanmaktır." },
+          {
+            baslik: 'Meleklere iman',
+            metin: "Allah'ın nurdan yarattığı, emirlerine karşı gelmeyen, yemek, içmek ve uyumak gibi ihtiyaçları olmayan meleklerin varlığına inanmaktır. Cebrail, Mikail, İsrafil ve Azrail büyük meleklerdendir."
+          },
+          {
+            baslik: 'Kitaplara iman',
+            metin: "Allah'ın peygamberlerine kitaplar ve sayfalar indirdiğine inanmaktır. Dört büyük kitap Tevrat (Hz. Musa), Zebur (Hz. Davud), İncil (Hz. İsa) ve Kur'an-ı Kerim'dir (Hz. Muhammed). Kur'an son kitaptır ve korunmuştur."
+          },
+          {
+            baslik: 'Peygamberlere iman',
+            metin: "Allah'ın insanlara doğru yolu göstermek için peygamberler gönderdiğine inanmaktır. İlki Hz. Âdem, sonuncusu Hz. Muhammed'dir; ondan sonra peygamber gelmeyecektir."
+          },
+          { baslik: 'Ahiret gününe iman', metin: 'Dünya hayatının bir gün sona ereceğine; öldükten sonra dirilmeye, hesaba, cennet ve cehenneme inanmaktır.' },
+          {
+            baslik: 'Kader ve kazaya iman',
+            metin: "Olmuş ve olacak her şeyin Allah'ın bilgisi ve takdiriyle olduğuna inanmaktır. İnsana seçme hürriyeti verilmiştir; yaptıklarından sorumludur."
+          }
+        ]
+      },
+      {
+        baslik: 'İman ve İslam',
+        maddeler: [
+          'İman kalple inanmak ve dille söylemektir; İslam bu inancın ibadetlerle ve güzel davranışlarla yaşanmasıdır.',
+          "İmanın şartları neye inanılacağını, İslam'ın şartları ne yapılacağını anlatır."
+        ]
+      }
+    ]
+  },
+  {
+    id: 'islam',
+    grup: 'inanc',
+    ad: "İslam'ın şartları",
+    alt: 'Şehadet, namaz, oruç, zekât, hac',
+    ozet: "İslam, Allah'a teslim olmak demektir. Peygamberimiz İslam'ın beş temel üzerine kurulduğunu bildirmiştir (Buhârî, Îmân, 1).",
+    kaynak: KAYNAK,
+    kontrol: false,
+    bolumler: [
+      {
+        baslik: "İslam'ın şartları (5)",
+        adimlar: [
+          {
+            baslik: 'Kelime-i şehadet getirmek',
+            metin: "Allah'tan başka ilah olmadığına ve Hz. Muhammed'in O'nun kulu ve elçisi olduğuna şahitlik etmektir.",
+            ifade: KELIME_I_SEHADET
+          },
+          { baslik: 'Namaz kılmak', metin: 'Ergenlik çağına girmiş ve aklı başında her Müslümana günde beş vakit namaz farzdır.' },
+          {
+            baslik: 'Oruç tutmak',
+            metin: "Ramazan ayı boyunca imsaktan akşam ezanına kadar yemeyi, içmeyi ve cinsel ilişkiyi bırakmaktır. Ergen, aklı başında, sağlıklı ve yolcu olmayan her Müslümana farzdır."
+          },
+          {
+            baslik: 'Zekât vermek',
+            metin: 'Temel ihtiyaçları ve borçları dışında nisab miktarı (80,18 gram altın değerinde) malı olan Müslümanın, üzerinden bir yıl geçen malının kırkta birini ihtiyaç sahiplerine vermesidir.'
+          },
+          {
+            baslik: 'Hacca gitmek',
+            metin: "Sağlığı, yol güvenliği ve maddi imkânı olan Müslümanın ömründe bir kez, belirli günlerde Arafat'ta bulunması ve Kâbe'yi tavaf etmesidir."
+          }
+        ]
+      }
+    ]
+  },
+  {
     id: 'abdest',
+    grup: 'ibadet',
     ad: 'Abdest nasıl alınır?',
     alt: 'Farzları, adım adım alınışı, bozan şeyler',
     ozet: "Abdest; namaz kılmak, Kur'an'a dokunmak ve Kâbe'yi tavaf etmek için alınan temizliktir. Kadın ve erkek için alınışı aynıdır.",
@@ -134,6 +239,7 @@ export const REHBER: RehberKonu[] = [
   },
   {
     id: 'gusul',
+    grup: 'ibadet',
     ad: 'Gusül nasıl alınır?',
     alt: 'Ne zaman gerekir, farzları, adım adım',
     ozet: 'Gusül, bütün bedenin yıkanmasıdır; boy abdesti de denir. Gusül abdesti alan kişi ayrıca abdest almadan namaz kılabilir.',
@@ -179,6 +285,7 @@ export const REHBER: RehberKonu[] = [
   },
   {
     id: 'teyemmum',
+    grup: 'ibadet',
     ad: 'Teyemmüm nasıl alınır?',
     alt: 'Su olmadığında abdest ve gusül yerine',
     ozet: 'Teyemmüm; su bulunamadığında ya da kullanılamadığında, abdest ve gusül yerine temiz toprakla yapılan temizliktir. Abdest için de gusül için de aynı şekilde yapılır; yalnızca niyet farklıdır.',
@@ -235,6 +342,7 @@ export const REHBER: RehberKonu[] = [
   },
   {
     id: 'namaz',
+    grup: 'ibadet',
     ad: 'Namaz nasıl kılınır?',
     alt: 'Rekâtlar, farzlar, adım adım kılınış, kadınlarda farklar',
     ozet: 'Namaz, günde beş vakit kılınan farz ibadettir. Aşağıda örnek olarak iki rekâtlı bir namazın kılınışı adım adım anlatılır; diğer namazlar da aynı hareketlerle kılınır.',
@@ -362,7 +470,69 @@ export const REHBER: RehberKonu[] = [
     ]
   },
   {
+    id: 'teheccud',
+    grup: 'ibadet',
+    ad: 'Teheccüd namazı',
+    alt: 'Gece namazı: vakti, rekâtı, kılınışı',
+    ozet: 'Teheccüd, yatsı namazından sonra bir süre uyuyup kalkarak kılınan nafile gece namazıdır. Peygamberimiz bu namaza devam etmiş, farzlardan sonra en faziletli namazın gece namazı olduğunu bildirmiştir (Müslim, Sıyâm, 202).',
+    kaynak: KAYNAK,
+    kontrol: false,
+    bolumler: [
+      {
+        baslik: 'Hükmü',
+        maddeler: [
+          'Sünnettir (nafile namaz): kılana sevap vardır, kılmayana günah yoktur.',
+          "Kur'an'da Peygamberimize gecenin bir bölümünde kalkıp teheccüd kılması emredilir (İsrâ, 17/79)."
+        ]
+      },
+      {
+        baslik: 'Vakti',
+        maddeler: [
+          'Yatsı namazından sonra başlar, sabah namazının vakti (imsak) girince biter.',
+          'Bir süre uyuyup kalkarak kılınması esastır; uyumadan kılınan gece namazı da sevaptır.',
+          "Gecenin son üçte biri en faziletli zamandır; bu, imsak saatinden önceki birkaç saate denk gelir."
+        ]
+      },
+      {
+        baslik: 'Kaç rekât?',
+        maddeler: [
+          'En az 2, en çok 8 rekât kılınması tavsiye edilir; her iki rekâtta bir selam verilir (2, 4, 6 ya da 8).',
+          "Peygamberimizin gece namazı çoğu zaman vitirle birlikte on bir rekâttı."
+        ]
+      },
+      {
+        baslik: 'İki rekât teheccüd',
+        adimlar: [
+          { baslik: 'Niyet', metin: 'Abdestli olarak kıbleye dönülür ve "Niyet ettim Allah rızası için teheccüd namazı kılmaya" diye niyet edilir.', cizim: 'durus:kavme' },
+          { baslik: 'Başlama tekbiri', metin: '"Allâhu ekber" denerek namaza başlanır.', ifade: TEKBIR, cizim: 'durus:tekbir' },
+          {
+            baslik: 'Birinci rekât',
+            metin: "Sübhaneke, Eûzü-Besmele, Fâtiha ve bir sure ya da en az üç kısa ayet okunur; rükû ve iki secde yapılır. Gece namazında uzun okumak güzeldir.",
+            dualar: ['subhaneke', 'fatiha'],
+            cizim: 'durus:kiyam'
+          },
+          { baslik: 'İkinci rekât', metin: 'Ayağa kalkılır; Besmele, Fâtiha ve bir sure okunur; rükû ve iki secde yapılır.', cizim: 'durus:secde' },
+          {
+            baslik: 'Oturuş ve selam',
+            metin: "Oturulur; Tahiyyat, Salli-Bârik ve Rabbenâ duaları okunur. Önce sağa, sonra sola selam verilir.",
+            dualar: ['tahiyyat', 'salli', 'barik', 'rabbena-atina'],
+            cizim: 'durus:selam'
+          },
+          { baslik: 'Devam etmek istersen', metin: 'Dört, altı ya da sekiz rekât kılmak isteyen, her iki rekâtta bir selam vererek aynı şekilde devam eder.', cizim: 'durus:kade' }
+        ]
+      },
+      {
+        baslik: 'Ardından',
+        maddeler: [
+          "Gece kalkınca Kur'an okumak, istiğfar etmek ve dua etmek tavsiye edilir.",
+          'Vitir namazını yatsıdan sonra kılmadıysan teheccüdden sonra, sabah vakti girmeden kılabilirsin.'
+        ]
+      }
+    ]
+  },
+  {
     id: 'tovbe',
+    grup: 'ibadet',
     ad: 'Tövbe nedir, nasıl edilir?',
     alt: 'Hükmü, şartları, kul hakkı, tövbe namazı ve istiğfar',
     ozet: "Tövbe, işlenen bir günahtan pişmanlık duyup Allah'a yönelmek ve O'ndan bağışlanma dilemektir. Kelime anlamı \"dönmek\"tir. Allah, samimi tövbeleri kabul edeceğini bildirmiş; rahmetinden ümit kesilmemesini istemiştir.",
@@ -431,6 +601,145 @@ export const REHBER: RehberKonu[] = [
           {
             baslik: 'Ardından',
             metin: "Günah insanlara anlatılmaz; Allah'ın örttüğü açılmaz. Kötülüğün yerine iyilik yapılır, günaha götüren ortamdan uzak durulur."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'umre',
+    grup: 'hac',
+    ad: 'Umre nasıl yapılır?',
+    alt: "İhram, tavaf, sa'y ve tıraş",
+    ozet: "Umre, ihrama girip Kâbe'yi tavaf etmek, Safa ile Merve arasında sa'y yapmak ve tıraş olup ihramdan çıkmaktır. Belirli bir vakti yoktur; Hanefîlere göre ömürde bir kez yapmak sünnettir.",
+    kaynak: KAYNAK,
+    kontrol: false,
+    bolumler: [
+      {
+        baslik: 'Farzları ve vacipleri',
+        maddeler: [
+          'Şartı ihrama girmek, farzı tavafın en az dört şavtıdır.',
+          "Vacipleri Safa ile Merve arasında sa'y ve tıraş olmak (ya da saçı kısaltmak) ile tavafı yediye tamamlamaktır.",
+          'Arefe günü ve Kurban Bayramı günlerinde umre yapmak mekruhtur.'
+        ]
+      },
+      {
+        baslik: 'Adım adım umre',
+        adimlar: [
+          {
+            baslik: 'Hazırlık',
+            metin: 'Mikat yerine gelmeden tırnaklar kesilir, temizlenilir; gusül ya da abdest alınır. Erkekler dikişsiz iki parça ihram örtüsüne bürünür. Kadınlar tesettürlü kıyafetleriyle kalır; yüzleri ve elleri açık olur.'
+          },
+          {
+            baslik: 'İhrama girmek',
+            metin: "Mekruh bir vakit değilse iki rekât ihram namazı kılınır. \"Allah'ım, umre yapmak istiyorum; onu bana kolaylaştır ve kabul eyle\" diye niyet edilir ve telbiye getirilir. Bundan sonra ihram yasakları başlar.",
+            ifade: TELBIYE
+          },
+          {
+            baslik: "Mescid-i Haram'a giriş",
+            metin: "Telbiye getirilerek Mekke'ye varılır. Abdestli olarak Mescid-i Haram'a girilir; Kâbe görülünce dua edilir. Tavafa başlarken telbiye bırakılır."
+          },
+          {
+            baslik: 'Tavaf',
+            metin: "Hacerü'l-esved hizasından başlanır; Kâbe sol tarafta kalacak şekilde yedi kez dönülür. Her dönüşe şavt denir. Her şavtın başında Hacerü'l-esved'e el kaldırılarak selam verilir. Erkekler sağ omzunu açar ve ilk üç şavtta kısa adımlarla, çalımlı yürür.",
+            ifade: { arapca: 'بِسْمِ اللَّهِ اللَّهُ أَكْبَرُ', okunus: 'Bismillâhi Allâhu ekber', anlam: "Allah'ın adıyla, Allah en büyüktür" }
+          },
+          {
+            baslik: 'Tavaf namazı ve zemzem',
+            metin: "Tavaftan sonra mümkünse Makâm-ı İbrâhim'in arkasında, değilse Mescid-i Haram'ın uygun bir yerinde iki rekât tavaf namazı kılınır. Ardından zemzem içilir."
+          },
+          {
+            baslik: "Sa'y",
+            metin: "Safa tepesine çıkılıp Kâbe'ye dönülerek dua edilir. Safa'dan Merve'ye yürünür; bu bir şavttır. Merve'den Safa'ya dönüş ikinci şavttır. Yedinci şavt Merve'de biter. Erkekler yeşil ışıklı bölümde hızlı yürür."
+          },
+          {
+            baslik: 'Tıraş ve ihramdan çıkış',
+            metin: 'Erkekler saçlarını tıraş eder ya da kısaltır; kadınlar saçlarının ucundan bir miktar keser. Böylece ihramdan çıkılır ve umre tamamlanır.'
+          }
+        ]
+      },
+      {
+        baslik: 'İhram yasakları',
+        maddeler: [
+          'Saç, sakal ve vücut kıllarını kesmek ya da koparmak; tırnak kesmek',
+          'Koku sürmek, kokulu sabun ve krem kullanmak',
+          'Erkeklerin dikişli elbise giymesi, başını ve yüzünü örtmesi; kadınların yüzünü örtmesi',
+          'Eşler arasında cinsel yakınlık',
+          'Kara hayvanlarını avlamak; Harem bölgesinde ağaç ve bitki koparmak',
+          'Kavga etmek, kırıcı ve kötü söz söylemek'
+        ],
+        not: 'Bir yasak çiğnenirse türüne göre kurban (dem) ya da sadaka gerekir; böyle bir durumda kafilenin rehber hocasına danış. Özel hâlindeki kadın tavaf dışındaki her şeyi yapar; tavafı temizlendikten sonra yapar.'
+      }
+    ]
+  },
+  {
+    id: 'hac',
+    grup: 'hac',
+    ad: 'Hac nasıl yapılır?',
+    alt: 'Farzları, vacipleri, temettü haccı gün gün',
+    ozet: "Hac, gücü yeten Müslümanın ömründe bir kez, Zilhicce ayının belirli günlerinde Arafat'ta vakfe yapması ve Kâbe'yi tavaf etmesidir. Türkiye'den gidenlerin çoğu temettü haccı yapar: önce umre yapıp ihramdan çıkar, sonra hac için yeniden ihrama girer.",
+    kaynak: KAYNAK,
+    kontrol: false,
+    bolumler: [
+      {
+        baslik: 'Haccın farzları (3)',
+        maddeler: [
+          'İhram (şartıdır)',
+          "Arafat vakfesi: Arefe günü öğleden sonra ile bayram sabahı tan yeri ağarıncaya kadar Arafat'ta bir süre bulunmak",
+          'Ziyaret tavafı: Arafat vakfesinden sonra, bayram günlerinde yapılan tavaf'
+        ]
+      },
+      {
+        baslik: 'Haccın vacipleri',
+        maddeler: [
+          'Müzdelife vakfesi',
+          "Safa ile Merve arasında sa'y",
+          'Şeytan taşlamak',
+          'Tıraş olmak ya da saçı kısaltmak',
+          'Temettü ve kıran haccında şükür kurbanı kesmek',
+          'Veda tavafı (Mekke dışından gelenler için)'
+        ]
+      },
+      {
+        baslik: 'Hac çeşitleri',
+        maddeler: [
+          'İfrad: yalnız hac için ihrama girilir.',
+          'Temettü: hac aylarında önce umre yapılıp ihramdan çıkılır, sonra hac için ayrıca ihrama girilir; şükür kurbanı gerekir.',
+          'Kıran: hac ve umre için birlikte ihrama girilir, hepsi bitene kadar ihramdan çıkılmaz; şükür kurbanı gerekir.'
+        ]
+      },
+      {
+        baslik: 'Temettü haccı adım adım',
+        adimlar: [
+          { baslik: 'Umre', metin: "Mikatta umre için ihrama girilir ve umre yapılır (Umre rehberine bak). Tıraş olup ihramdan çıkılır; hac gününe kadar Mekke'de normal hayata devam edilir." },
+          {
+            baslik: 'Terviye günü (8 Zilhicce)',
+            metin: "Hac için Mekke'de ihrama girilir: gusül, ihram örtüleri, iki rekât ihram namazı, \"Allah'ım, hac yapmak istiyorum\" diye niyet ve telbiye.",
+            ifade: TELBIYE
+          },
+          {
+            baslik: 'Arafat (9 Zilhicce, arefe)',
+            metin: "Öğleden sonra Arafat'ta vakfe yapılır: kıbleye dönük dua, telbiye, tekbir ve istiğfarla vakit geçirilir. Haccın en önemli farzıdır; Arafat'ı kaçıran haccı kaçırmış olur. Güneş batınca Müzdelife'ye geçilir."
+          },
+          {
+            baslik: 'Müzdelife (bayram gecesi)',
+            metin: 'Akşam ve yatsı namazları yatsı vaktinde birlikte kılınır. Gece burada geçirilir; şeytan taşlamak için nohut büyüklüğünde taşlar toplanır. Sabah namazından sonra, güneş doğmadan önce bir süre vakfe yapılır.'
+          },
+          {
+            baslik: 'Bayramın 1. günü (10 Zilhicce)',
+            metin: "Mina'da büyük şeytana (Akabe cemresi) yedi taş atılır; ilk taşla telbiye bırakılır. Sonra şükür kurbanı kesilir, ardından tıraş olunur. Tıraştan sonra eşlerle ilgili olan dışında ihram yasakları kalkar."
+          },
+          {
+            baslik: "Ziyaret tavafı ve sa'y",
+            metin: "Bayramın ilk üç günü içinde Mekke'ye gidilip ziyaret tavafı yapılır, ardından hac için sa'y yapılır. Böylece bütün ihram yasakları kalkar."
+          },
+          {
+            baslik: 'Bayramın 2. ve 3. günleri',
+            metin: "Mina'da kalınır; her gün öğleden sonra sırayla küçük, orta ve büyük şeytana yedişer taş atılır. Dördüncü gün Mina'da kalan, o gün de taş atar."
+          },
+          {
+            baslik: 'Veda tavafı',
+            metin: "Mekke'den ayrılmadan önce veda tavafı yapılır; ardından sa'y yapılmaz. Özel hâlindeki kadın veda tavafı yapamaz ve ona bir şey gerekmez."
           }
         ]
       }

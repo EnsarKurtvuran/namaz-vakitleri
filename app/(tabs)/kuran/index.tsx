@@ -285,6 +285,19 @@ function ElifbaSekmesi({ ogrenilen, kuranaGec }: { ogrenilen: number; kuranaGec:
             <Text style={{ fontSize: c.fs(15), fontWeight: '700', color: '#14201B' }}>Kur'an'a geç</Text>
           </View>
         </Pressable>
+      ) : null}
+      {bitti ? (
+        <Pressable
+          onPress={() => router.push('/kuran/tecvid')}
+          accessibilityRole="button"
+          style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14, borderRadius: 16, borderWidth: 1, borderColor: c.border, backgroundColor: pressed ? c.soft : c.surface })}
+        >
+          <View style={{ flex: 1 }}>
+            <Text style={{ fontSize: c.fs(16), fontWeight: '700', color: c.text }}>Sıradaki adım: Tecvid dersleri</Text>
+            <Text style={{ fontSize: c.fs(13), color: c.muted }}>Kur'an'ı kurallarıyla okumayı öğren</Text>
+          </View>
+          <Icon name="ileri" size={18} color={c.muted} strokeWidth={2} />
+        </Pressable>
       ) : (
         <View style={{ gap: 6 }}>
           <View

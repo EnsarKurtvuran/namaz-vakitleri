@@ -125,7 +125,14 @@ export default function Bildirimler() {
             </Text>
             <Text style={{ fontSize: c.fs(13), lineHeight: c.fs(19), color: c.muted }}>Susturmak için bildirimi kaydır ya da "Sustur"a dokun.</Text>
           </View>
-          {Platform.OS !== 'ios' && (
+          <ToggleRow
+            title="Vakitte ezan okunsun"
+            detail={settings.ezanKapali ? 'Kapalı: vakit girince kısa uyarı sesi çalar' : 'Açık: vakit girince ezan okunur'}
+            value={!settings.ezanKapali}
+            onChange={(on) => setSettings({ ...settings, ezanKapali: !on })}
+            last={Platform.OS === 'ios' || !!settings.ezanKapali}
+          />
+          {Platform.OS !== 'ios' && !settings.ezanKapali && (
             <ToggleRow
               title="Sessizdeyken de ezan oku"
               detail="Telefon sessiz moddayken alarm sesiyle okur"

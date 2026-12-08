@@ -21,6 +21,7 @@
     "src/data/iller.ts",
     "src/data/ilmihal.ts",
     "src/data/elifba.ts",
-    "src/data/sunnetler.ts"
+    "src/data/sunnetler.ts",
+    "src/data/tecvid.ts"
   ]
 }

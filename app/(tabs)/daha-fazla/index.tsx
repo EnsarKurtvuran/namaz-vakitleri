@@ -128,9 +128,12 @@ export default function DahaFazla() {
       <View>
         <Text style={h2}>Öğren</Text>
         <View style={card}>
-          <Row icon="kitap" label="İbadet rehberi" detail="Abdest, gusül, teyemmüm, namaz, tövbe" onPress={() => router.push('/rehber')} />
+          <Row icon="kitap" label="İbadet rehberi" detail="İman, İslam, abdest, namaz, teheccüd, hac, umre" onPress={() => router.push('/rehber')} />
           <Row icon="hadis" label="Peygamberimizin sünnetleri" detail="Günlük hayattan" onPress={() => router.push('/rehber/sunnetler')} />
-          <Row icon="kuran" label="Elif Be" detail="Kur'an öğreniyorum" onPress={() => router.push('/kuran/elifba')} last />
+          <Row icon="para" label="Zekât ve fitre" detail="Fitre, fidye ve zekât hesapla" onPress={() => router.push('/rehber/zekat')} />
+          <Row icon="hilal" label="Oruç takibi" detail="Ramazan günleri, kaza orucu" onPress={() => router.push('/oruc')} />
+          <Row icon="kuran" label="Elif Be" detail="Kur'an öğreniyorum" onPress={() => router.push('/kuran/elifba')} />
+          <Row icon="ayet" label="Tecvid dersleri" detail="Kur'an'ı kurallarıyla okumak" onPress={() => router.push('/kuran/tecvid')} last />
         </View>
       </View>
 

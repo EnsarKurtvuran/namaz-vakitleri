@@ -24,6 +24,8 @@ export interface NotificationSettings {
   ramazan: { sahur: { on: boolean; beforeMin: number }; iftar: { on: boolean } };
   /** Android: telefon sessizdeyken de ezan okunsun (alarm sesi olarak çalar). Varsayılan kapalı. */
   ezanSessizde?: boolean;
+  /** Vakitte ezan okunmasın: "Ezan" sesi seçili vakitlerde kısa uyarı çalar. Varsayılan: ezan açık. */
+  ezanKapali?: boolean;
 }
 
 export const DEFAULT_SETTINGS: NotificationSettings = {
@@ -158,12 +160,13 @@ export function planNotifications(days: DayTimes[], settings: NotificationSettin
         kind: 'ramazan',
         title: `Sahur vakti · İmsak ${minutesToHHMM(imsak)}`,
         body: `İmsaka ${ramazan.sahur.beforeMin} dakika var. Hayırlı sahurlar.`,
-        sound: 'ezan',
+        sound: settings.ezanKapali ? 'kisa' : 'ezan',
         category: null
       });
     }
     for (const id of PRAYER_IDS) {
       const p = settings.prayers[id];
+      const ezanOlur = (s: SoundId): SoundId => (settings.ezanKapali && s === 'ezan' ? 'kisa' : s);
       const iftar = id === 'aksam' && oruc && ramazan.iftar.on;
       if (!p.on && !iftar) continue;
       const at = day.times[id];
@@ -176,7 +179,7 @@ export function planNotifications(days: DayTimes[], settings: NotificationSettin
         prayer: id,
         title: text.title,
         body: text.body,
-        sound: p.on ? p.sound : 'ezan',
+        sound: ezanOlur(p.on ? p.sound : 'ezan'),
         category: PRAYER_TO_NAMAZ[id] ? 'kildim' : null
       });
       if (p.on && settings.remindBeforeMin > 0 && id !== 'gunes') {

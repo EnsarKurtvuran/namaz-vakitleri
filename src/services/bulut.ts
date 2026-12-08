@@ -92,3 +92,18 @@ export async function ayarlariOku(): Promise<Partial<AyarSatiri> | null> {
     return null;
   }
 }
+
+/**
+ * Uzaktan güncellenen bir ayarı okur (`uygulama_ayarlari` tablosu, herkes okuyabilir).
+ * Supabase ayarlanmamışsa, internet yoksa ya da satır yoksa null.
+ */
+export async function bulutAyariOku(anahtar: string): Promise<unknown | null> {
+  if (!bulutAyarli) return null;
+  try {
+    const { data, error } = await supabase().from('uygulama_ayarlari').select('deger').eq('anahtar', anahtar).maybeSingle();
+    if (error || !data) return null;
+    return (data as { deger: unknown }).deger ?? null;
+  } catch {
+    return null;
+  }
+}

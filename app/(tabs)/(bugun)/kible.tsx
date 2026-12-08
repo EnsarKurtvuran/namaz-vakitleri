@@ -1,12 +1,13 @@
 /**
  * Kıble pusulası. Telefonun pusulası yön verir; kıble açısı konumdan hesaplanır.
  * Kâbe simgesi tepeye gelince (±4°) titreşir. Pusulası olmayan cihazda açı yazıyla gösterilir.
+ * Ölçümler yumuşatılır ve 0,7°'den küçük oynamalar ekrana yansımaz; iğne titremez.
  */
 import * as Location from 'expo-location';
 import { useEffect, useRef, useState } from 'react';
 import { Text, useWindowDimensions, View } from 'react-native';
 import Svg, { Circle, G, Path, Rect, Text as SvgText } from 'react-native-svg';
-import { angleDiff, directionName, distanceToKaabaKm, formatKm, qiblaBearing } from '../../../src/core/qibla';
+import { angleDiff, directionName, distanceToKaabaKm, formatKm, kibleyeDonuk, qiblaBearing, yumusatYon } from '../../../src/core/qibla';
 import { successHaptic } from '../../../src/services/device';
 import { useApp } from '../../../src/state/AppState';
 import { Icon } from '../../../src/ui/Icon';
@@ -21,6 +22,9 @@ export default function Kible() {
   const { width } = useWindowDimensions();
   const [compass, setCompass] = useState<Compass>({ status: 'bekliyor' });
   const wasAligned = useRef(false);
+  const yumusak = useRef<number | null>(null);
+  const gosterilen = useRef<number | null>(null);
+  const gercekKuzey = useRef(false);
 
   const bearing = qiblaBearing(place.coords.lat, place.coords.lon);
   const km = distanceToKaabaKm(place.coords.lat, place.coords.lon);
@@ -32,7 +36,16 @@ export default function Kible() {
       try {
         sub = await Location.watchHeadingAsync((h) => {
           const trueNorth = h.trueHeading >= 0;
-          setCompass({ status: 'var', heading: trueNorth ? h.trueHeading : h.magHeading, accuracy: h.accuracy, trueNorth });
+          // Gerçek kuzey bir kez geldiyse arada gelen manyetik ölçümleri atla (birkaç derece zıplatıyor)
+          if (!trueNorth && gercekKuzey.current) return;
+          if (trueNorth) gercekKuzey.current = true;
+          const ham = trueNorth ? h.trueHeading : h.magHeading;
+          if (!Number.isFinite(ham)) return;
+          yumusak.current = yumusatYon(yumusak.current, ham);
+          const yeni = yumusak.current;
+          if (gosterilen.current != null && Math.abs(angleDiff(gosterilen.current, yeni)) < 0.7) return;
+          gosterilen.current = yeni;
+          setCompass({ status: 'var', heading: yeni, accuracy: h.accuracy, trueNorth });
         });
         if (cancelled) sub.remove();
       } catch {
@@ -49,7 +62,7 @@ export default function Kible() {
 
   const heading = compass.status === 'var' ? compass.heading : 0;
   const off = angleDiff(heading, bearing);
-  const aligned = compass.status === 'var' && Math.abs(off) <= 4;
+  const aligned = compass.status === 'var' && kibleyeDonuk(wasAligned.current, off);
 
   useEffect(() => {
     if (aligned && !wasAligned.current) successHaptic();
