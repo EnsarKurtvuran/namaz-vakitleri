@@ -73,7 +73,7 @@ export default function KazaHesap() {
           onPress: () => {
             dispatch({ type: 'kazaHesabiUygula', counts: hesap.counts, bugun: now.date, girdi });
             if (router.canGoBack()) router.back();
-            else router.replace('/gelisim');
+            else router.replace('/takip');
           }
         }
       ]

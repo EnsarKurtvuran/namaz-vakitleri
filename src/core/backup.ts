@@ -162,6 +162,7 @@ function readSettings(v: unknown): NotificationSettings {
     out.cumaNamazi = { on: v.cumaNamazi.on, beforeMin: Math.round(v.cumaNamazi.beforeMin) };
   }
   if (isObj(v) && (v.hatirlatmaSesi === 'zil' || v.hatirlatmaSesi === 'kisa' || v.hatirlatmaSesi === 'sessiz')) out.hatirlatmaSesi = v.hatirlatmaSesi;
+  if (isObj(v) && typeof v.sabahEzaniDk === 'number' && v.sabahEzaniDk >= 0 && v.sabahEzaniDk <= 120) out.sabahEzaniDk = Math.round(v.sabahEzaniDk);
   return out;
 }
 

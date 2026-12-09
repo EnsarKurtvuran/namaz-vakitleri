@@ -127,7 +127,7 @@ export default function OrucTakibi() {
           Hastalık, yolculuk, hamilelik, emzirme ve kadınların özel günleri yüzünden tutulamayan oruçlar, Ramazan'dan sonra gün gün kaza edilir. Oruç tutamayacak kadar yaşlı ya da iyileşme umudu olmayan hasta olanlar her gün için fidye verir.
         </Text>
         <View style={{ marginTop: 6, flexDirection: 'row' }}>
-          <Chip label="Fidye hesapla" onPress={() => router.push({ pathname: '/rehber/zekat', params: { sekme: 'fidye' } })} />
+          <Chip label="Fidye hesapla" onPress={() => router.push({ pathname: '/ibadet/rehber/zekat', params: { sekme: 'fidye' } })} />
         </View>
       </Card>
     </Page>

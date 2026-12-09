@@ -63,7 +63,7 @@ const ZINCIRLER: Zincir[] = [
     href: '/',
     acik: (v) => v.siradakiNamaz != null
   },
-  { id: 'zikir', esikler: [100, 400, 1000], olcu: (v) => v.zikir, ad: (e) => `${e} zikir çek`, birim: '', nerede: 'Zikirmatik', href: '/zikirmatik' },
+  { id: 'zikir', esikler: [100, 400, 1000], olcu: (v) => v.zikir, ad: (e) => `${e} zikir çek`, birim: '', nerede: 'Zikirmatik', href: '/ibadet/zikirmatik' },
   { id: 'kuran', esikler: [2, 5, 10, 20], olcu: (v) => v.kuranSayfa, ad: (e) => (e === 20 ? "Bir cüz (20 sayfa) Kur'an oku" : `${e} sayfa Kur'an oku`), birim: 'sayfa', nerede: "Kur'an", href: '/kuran' },
   {
     id: 'kaza',
@@ -72,10 +72,10 @@ const ZINCIRLER: Zincir[] = [
     ad: (e) => (e === 1 ? 'Bir kaza namazı kıl' : `${e} kaza namazı kıl`),
     birim: 'kaza',
     nerede: 'Gelişim · Kaza',
-    href: '/gelisim',
+    href: '/takip',
     acik: (v) => v.kazaBorcu > 0
   },
-  { id: 'dua', esikler: [2, 4, 6], olcu: (v) => v.dua, ad: (e) => `${e} dua oku`, birim: 'dua', nerede: 'Dualar', href: '/dualar' }
+  { id: 'dua', esikler: [2, 4, 6], olcu: (v) => v.dua, ad: (e) => `${e} dua oku`, birim: 'dua', nerede: 'Dualar', href: '/ibadet/dualar' }
 ];
 
 /** Aynı anda görünen en çok zincir sayısı */

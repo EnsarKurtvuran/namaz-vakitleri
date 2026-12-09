@@ -1,27 +1,27 @@
 /**
- * Gelişim: Ağacım, bugünün namazları, bu hafta ve kaza takibi.
+ * Takip: Ağacım, bugünün namazları, bu hafta ve kaza takibi.
  * (Şükür günlüğü ve güzel davranış hedefi Sürüm 3'te.)
  */
 import { router } from 'expo-router';
-import { ASAMA_ADI, ilerleme } from '../../src/core/agac';
-import { Icon } from '../../src/ui/Icon';
+import { ASAMA_ADI, ilerleme } from '../../../src/core/agac';
+import { Icon } from '../../../src/ui/Icon';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { GUNLUK_HEDEFLER, kazaBitisi, sayiYaz, VARSAYILAN_HEDEF } from '../../src/core/kaza';
-import { hasEntered, NAMAZ_IDS, NAMAZ_NAMES, NamazId, PrayerId } from '../../src/core/prayer';
-import { KAZA_IDS, kazaTotal, prayedCount, weekSummary } from '../../src/core/tracking';
-import { GUN_KISA } from '../../src/core/takvim';
-import { AYLAR, dayOfWeek, parseDateKey } from '../../src/core/time';
-import { useApp } from '../../src/state/AppState';
-import { gorevTamamla } from '../../src/state/kayitlar';
-import { KazaKarti } from '../../src/ui/KazaKarti';
-import { Segment, Toggle } from '../../src/ui/kit';
-import { usePalette } from '../../src/ui/theme';
+import { GUNLUK_HEDEFLER, kazaBitisi, sayiYaz, VARSAYILAN_HEDEF } from '../../../src/core/kaza';
+import { hasEntered, NAMAZ_IDS, NAMAZ_NAMES, NamazId, PrayerId } from '../../../src/core/prayer';
+import { KAZA_IDS, kazaTotal, prayedCount, weekSummary } from '../../../src/core/tracking';
+import { GUN_KISA } from '../../../src/core/takvim';
+import { AYLAR, dayOfWeek, parseDateKey } from '../../../src/core/time';
+import { useApp } from '../../../src/state/AppState';
+import { gorevTamamla } from '../../../src/state/kayitlar';
+import { KazaKarti } from '../../../src/ui/KazaKarti';
+import { Segment, Toggle } from '../../../src/ui/kit';
+import { usePalette } from '../../../src/ui/theme';
 
 const NAMAZ_TO_PRAYER: Record<NamazId, PrayerId> = { sabah: 'imsak', ogle: 'ogle', ikindi: 'ikindi', aksam: 'aksam', yatsi: 'yatsi' };
 const KAZA_NAMES: Record<string, string> = { ...NAMAZ_NAMES, vitir: 'Vitir' };
 
-export default function Gelisim() {
+export default function Takip() {
   const c = usePalette();
   const insets = useSafeAreaInsets();
   const { now, getDay, tracking, dispatch, prefs } = useApp();
@@ -43,11 +43,11 @@ export default function Gelisim() {
 
   return (
     <ScrollView style={{ flex: 1, backgroundColor: c.bg }} contentContainerStyle={{ paddingTop: insets.top + 12, paddingHorizontal: 16, paddingBottom: 24, gap: 12 }}>
-      <Text style={{ fontSize: c.fs(26), fontWeight: '700', color: c.text }}>Gelişim</Text>
+      <Text style={{ fontSize: c.fs(26), fontWeight: '700', color: c.text }}>Takip</Text>
 
       <KazaKarti />
 
-      <Pressable onPress={() => router.push('/agac')} accessibilityRole="button" style={[card, { flexDirection: 'row', alignItems: 'center', gap: 12 }]}>
+      <Pressable onPress={() => router.push('/takip/agac')} accessibilityRole="button" style={[card, { flexDirection: 'row', alignItems: 'center', gap: 12 }]}>
         <View style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: c.soft, alignItems: 'center', justifyContent: 'center' }}>
           <Icon name="agac" size={28} color={c.accentText} />
         </View>

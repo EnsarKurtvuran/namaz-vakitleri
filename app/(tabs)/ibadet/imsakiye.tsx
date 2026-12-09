@@ -104,7 +104,7 @@ export default function Imsakiye() {
       </Card>
 
       <Pressable
-        onPress={() => router.push('/oruc')}
+        onPress={() => router.push('/ibadet/oruc')}
         accessibilityRole="button"
         style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 16, borderWidth: 1, borderColor: c.border, backgroundColor: pressed ? c.soft : c.surface })}
       >

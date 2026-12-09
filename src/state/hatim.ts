@@ -1,9 +1,11 @@
 /**
- * Hatim işlemleri: telefonda (yerel) ya da sunucuda (davetli) hatimler için aynı arayüz.
+ * Hatim işlemleri: telefonda (yerel) ya da sunucuda (davetli, açık) hatimler için aynı arayüz.
+ * Açık hatimler (hatim arkadaşı): adlar tutulmaz; isteyen ilini gösterir.
  */
-import { cuzAl, cuzBirak, cuzOkundu, Hatim, HatimSonuc, yeniHatim } from '../core/hatim';
+import { cuzAl, cuzBirak, cuzOkundu, Hatim, HatimNiyeti, HatimSonuc, yeniHatim } from '../core/hatim';
 import { DateKey } from '../core/time';
-import { sunucu, SunucuHatasi } from '../services/hatimSunucu';
+import { ILLER } from '../data/iller';
+import { AcikHatimOzeti, sunucu, SunucuHatasi } from '../services/hatimSunucu';
 import { hatimKaydi, rastgeleKimlik, uyeNo } from './kayitlar';
 
 function kaydet(h: Hatim, sec = true) {
@@ -41,7 +43,11 @@ export async function cuzIslem(h: Hatim, n: number, islem: CuzIslemi, ad?: strin
   if (h.uzak) {
     try {
       const yeni =
-        islem === 'al' ? await sunucu.al(h.id, n, ad ?? benimAdim, uye, ad != null) : islem === 'okundu' ? await sunucu.okundu(h.id, n, uye) : await sunucu.birak(h.id, n, uye);
+        islem === 'al'
+          ? await sunucu.al(h.id, n, ad ?? benimAdim, uye, ad != null, h.acik ? gosterilenIl() : null)
+          : islem === 'okundu'
+            ? await sunucu.okundu(h.id, n, uye)
+            : await sunucu.birak(h.id, n, uye);
       kaydet(yeni, false);
       return { ok: true, hatim: yeni };
     } catch (e) {
@@ -92,4 +98,62 @@ export function hatimiKaldir(id: string) {
 
 export function adimiKaydet(ad: string) {
   hatimKaydi.set((k) => ({ ...k, ad: ad.trim().slice(0, 30) }));
+}
+
+// ---------- Hatim arkadaşı (herkese açık hatimler) ----------
+
+/** "İstanbul, Kadıköy" ya da "İstanbul (il merkezi)" → "İstanbul" */
+export function yerdenIl(yer: string): string | null {
+  const il = ILLER.find((x) => yer === x.name || yer.startsWith(x.name + ',') || yer.startsWith(x.name + ' '));
+  return il?.name ?? null;
+}
+
+let sonYer = '';
+/** Konum değişince Bugün ekranı burayı günceller (hatim işlemlerinde il buradan okunur). */
+export function hatimYeriniBildir(yer: string) {
+  sonYer = yer;
+}
+
+/** Kullanıcı ilini göstermeyi seçtiyse il adı, yoksa null ("Bir kardeşin") */
+function gosterilenIl(): string | null {
+  return hatimKaydi.get().ilGoster ? yerdenIl(sonYer) : null;
+}
+
+export function ilGosterAyarla(on: boolean) {
+  hatimKaydi.set((k) => ({ ...k, ilGoster: on }));
+}
+
+export type AcikListe = { ok: true; liste: AcikHatimOzeti[] } | { ok: false; hata: string };
+
+export async function acikHatimleriGetir(): Promise<AcikListe> {
+  try {
+    return { ok: true, liste: await sunucu.acikHatimler() };
+  } catch (e) {
+    return { ok: false, hata: e instanceof SunucuHatasi ? e.kod : 'baglanti' };
+  }
+}
+
+export type CuzBulSonucu = { ok: true; hatim: Hatim; n: number } | { ok: true; hatim: null } | { ok: false; hata: string };
+
+/** Başkasının açık hatminden boştaki bir cüzü alır ve hatmi listeme ekler. Boş cüz yoksa hatim: null. */
+export async function hatimArkadasiBul(): Promise<CuzBulSonucu> {
+  try {
+    const r = await sunucu.cuzVer(await uyeNo(), gosterilenIl());
+    if (!r) return { ok: true, hatim: null };
+    kaydet(r.hatim);
+    return { ok: true, hatim: r.hatim, n: r.n };
+  } catch (e) {
+    return { ok: false, hata: e instanceof SunucuHatasi ? e.kod : 'baglanti' };
+  }
+}
+
+/** Herkese açık hatim başlatır: adı niyetten gelir, kimse adını görmez. */
+export async function acikHatimBaslat(niyet: HatimNiyeti): Promise<IslemSonucu> {
+  try {
+    const h = await sunucu.olustur({ ad: '', olusturan: '', uye: await uyeNo(), hedef: null, acik: true, niyet });
+    kaydet(h);
+    return { ok: true, hatim: h };
+  } catch (e) {
+    return { ok: false, hata: e instanceof SunucuHatasi ? e.kod : 'baglanti' };
+  }
 }

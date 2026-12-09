@@ -94,7 +94,7 @@ export const SUNNET_KONULARI: SunnetKonusu[] = [
         aciklama: 'Cuma namazından önce gusledilir, temiz elbise giyilir, güzel koku sürülür.',
         hadis: 'Cuma günü gusledip temizlenen, güzel koku sürünen ve namaza giden kişinin iki Cuma arasındaki günahlarının bağışlanacağı müjdelendi.',
         kaynak: 'Buhârî, Cuma',
-        href: '/rehber/gusul'
+        href: '/ibadet/rehber/gusul'
       },
       {
         id: 'guzellik',
@@ -228,7 +228,7 @@ export const SUNNET_KONULARI: SunnetKonusu[] = [
         aciklama: 'Sabahın, öğlenin, akşamın ve yatsının sünnetleri farzlarla birlikte kılınır.',
         hadis: 'Günde on iki rekât sünnet namaz kılan kimse için cennette bir ev yapılacağı müjdelendi.',
         kaynak: 'Müslim, Salâtü’l-müsâfirîn',
-        href: '/rehber/namaz'
+        href: '/ibadet/rehber/namaz'
       },
       {
         id: 'tesbihat',
@@ -236,7 +236,7 @@ export const SUNNET_KONULARI: SunnetKonusu[] = [
         aciklama: 'Farz namazdan sonra 33 kez Sübhânallâh, 33 kez Elhamdülillâh, 33 kez Allâhu ekber denir.',
         hadis: 'Peygamberimiz her namazın ardından bu tesbihleri yapmayı tavsiye etti.',
         kaynak: 'Müslim, Mesâcid',
-        href: '/zikirmatik'
+        href: '/ibadet/zikirmatik'
       },
       {
         id: 'pazartesi-persembe',

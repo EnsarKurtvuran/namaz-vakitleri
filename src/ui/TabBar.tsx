@@ -1,22 +1,22 @@
 /**
- * Instagram düzeninde alt menü: Bugün · Kur'an · Hatim (ortada) · Gelişim · Daha fazla.
+ * Alt menü: Bugün · Kur'an · İbadet (ortada, vurgulu) · Takip · Profil.
+ * En çok kullanılan araçlar ortadaki İbadet'te, ayarlar en sağdaki Profil'de (Instagram düzeni).
  * Simgelerin altında her zaman yazı var.
  */
 import type { Tabs } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
-import Svg, { Circle } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon, IconName } from './Icon';
 import { usePalette } from './theme';
 
 type BottomTabBarProps = Parameters<NonNullable<React.ComponentProps<typeof Tabs>['tabBar']>>[0];
 
-const TABS: Record<string, { label: string; icon: IconName | 'dots' }> = {
+const TABS: Record<string, { label: string; icon: IconName }> = {
   '(bugun)': { label: 'Bugün', icon: 'ev' },
   kuran: { label: "Kur'an", icon: 'kuran' },
-  hatim: { label: 'Hatim', icon: 'hatim' },
-  gelisim: { label: 'Gelişim', icon: 'gelisim' },
-  'daha-fazla': { label: 'Daha fazla', icon: 'dots' }
+  ibadet: { label: 'İbadet', icon: 'ibadet' },
+  takip: { label: 'Takip', icon: 'takip' },
+  profil: { label: 'Profil', icon: 'kisi' }
 };
 
 export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
@@ -52,16 +52,10 @@ export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
             accessibilityLabel={tab.label}
             style={{ flex: 1, minHeight: 52, alignItems: 'center', justifyContent: 'center', gap: 3 }}
           >
-            {route.name === 'hatim' ? (
+            {route.name === 'ibadet' ? (
               <View style={{ width: 46, height: 30, borderRadius: 10, backgroundColor: c.accent, alignItems: 'center', justifyContent: 'center' }}>
-                <Icon name="hatim" size={22} color={c.onAccent} strokeWidth={2} />
+                <Icon name="ibadet" size={22} color={c.onAccent} strokeWidth={2} />
               </View>
-            ) : tab.icon === 'dots' ? (
-              <Svg width={26} height={26} viewBox="0 0 24 24" fill={color}>
-                <Circle cx={5} cy={12} r={focused ? 2.1 : 1.9} />
-                <Circle cx={12} cy={12} r={focused ? 2.1 : 1.9} />
-                <Circle cx={19} cy={12} r={focused ? 2.1 : 1.9} />
-              </Svg>
             ) : (
               <Icon name={tab.icon} size={26} color={color} strokeWidth={focused ? 2 : 1.8} />
             )}

@@ -36,7 +36,7 @@ export default function RehberListesi() {
                   key={k.id}
                   onPress={() =>
                     router.push({
-                      pathname: "/rehber/[id]",
+                      pathname: "/ibadet/rehber/[id]",
                       params: { id: k.id },
                     })
                   }
@@ -114,8 +114,8 @@ export default function RehberListesi() {
       <View style={{ flexDirection: "row", gap: 10 }}>
         {(
           [
-            ["para", "Zekât ve fitre", "Fitre, fidye, zekât", "/rehber/zekat"],
-            ["hilal", "Oruç takibi", "Kaza orucu borcu", "/oruc"],
+            ["para", "Zekât ve fitre", "Fitre, fidye, zekât", "/ibadet/rehber/zekat"],
+            ["hilal", "Oruç takibi", "Kaza orucu borcu", "/ibadet/oruc"],
           ] as const
         ).map(([ikon, ad, alt, yol]) => (
           <Pressable
@@ -144,7 +144,7 @@ export default function RehberListesi() {
       </View>
 
       <Pressable
-        onPress={() => router.push("/rehber/sunnetler")}
+        onPress={() => router.push("/ibadet/rehber/sunnetler")}
         accessibilityRole="button"
         style={({ pressed }) => ({
           flexDirection: "row",

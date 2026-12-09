@@ -7,6 +7,9 @@
  * Bir hatimde 30 cüz vardır. Her cüz boşta, okunuyor ya da okundu olur.
  * Hesap yoktur: kişiyi telefonun ürettiği rastgele bir üye numarası ve
  * yazdığı ad tanımlar. Ad yalnızca o hatimde görünür.
+ *
+ * Herkese açık hatimlerde (hatim arkadaşı) ad tutulmaz: okuyan "Bir kardeşin" olarak, isterse
+ * iliyle görünür. Sunucudaki kurallar: supabase/migrations/20261209110000_toplu_hatim.sql
  */
 /** YYYY-MM-DD */
 type DateKey = string;
@@ -19,6 +22,8 @@ export interface Cuz {
   kim?: string;
   /** Okuyanın üye numarası (bu telefonun ise benim cüzüm) */
   uye?: string;
+  /** Açık hatimde okuyanın (isterse gösterdiği) ili */
+  il?: string;
 }
 
 export interface Hatim {
@@ -35,6 +40,26 @@ export interface Hatim {
   uzak: boolean;
   /** Hatim tamamlanınca yeni hatme geçildi mi */
   arsiv?: boolean;
+  /** Herkese açık hatim (hatim arkadaşı): adlar gösterilmez */
+  acik?: boolean;
+  /** Açık hatmin niyeti */
+  niyet?: HatimNiyeti;
+}
+
+export type HatimNiyeti = 'genel' | 'sifa' | 'merhum' | 'hayirli-is' | 'ramazan' | 'kandil';
+
+export const NIYETLER: { id: HatimNiyeti; ad: string }[] = [
+  { id: 'genel', ad: 'Allah rızası için' },
+  { id: 'sifa', ad: 'Hastalara şifa' },
+  { id: 'merhum', ad: 'Ahirete göçenler için' },
+  { id: 'hayirli-is', ad: 'Hayırlı işler için' },
+  { id: 'ramazan', ad: 'Ramazan hatmi' },
+  { id: 'kandil', ad: 'Kandil hatmi' }
+];
+
+/** Açık hatimde okuyanın görünen adı: "Bir kardeşin" ya da "Bir kardeşin · Konya" */
+export function kardesAdi(c: Cuz): string {
+  return c.il ? `Bir kardeşin · ${c.il}` : 'Bir kardeşin';
 }
 
 export const AD_EN_COK = 30;
@@ -166,5 +191,9 @@ export function listeMetni(h: Hatim): string {
 export function davetMetni(h: Hatim, link: string): string {
   const o = ozet(h);
   const hedef = h.hedefAdi ?? h.hedef;
-  return `${h.olusturan} seni "${h.ad}" hatmine davet ediyor.${hedef ? ' Hedef: ' + hedef + '.' : ''} ${o.bos} cüz boşta.\nBir cüz seçmek için: ${link}`;
+  return [
+    `${h.acik ? 'Vakit uygulamasında herkese açık bir hatim var' : `${h.olusturan} seni "${h.ad}" hatmine davet ediyor`}.${hedef ? ' Hedef: ' + hedef + '.' : ''} ${o.bos} cüz boşta.`,
+    `Katılmak için Vakit uygulamasında Kur'an › Hatim › "Davet kodun mu var?" bölümüne bu kodu yaz: ${h.id}`,
+    `Uygulama telefonunda yüklüyse: ${link}`
+  ].join('\n');
 }

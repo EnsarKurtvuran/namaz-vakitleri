@@ -5,26 +5,28 @@
  */
 import * as Clipboard from 'expo-clipboard';
 import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
+import { ReactNode, useCallback, useEffect, useState } from 'react';
 import { Modal, Platform, Pressable, ScrollView, Share, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { basHarfler, benimCuzlerim, Cuz, davetMetni, digerKatilimcilar, Hatim, listeMetni, ozet } from '../../../src/core/hatim';
-import { cuzSayfalari } from '../../../src/core/kuran';
-import { formatLongDate } from '../../../src/core/time';
-import { davetLinki, HATA_METNI } from '../../../src/services/hatimSunucu';
-import { useApp } from '../../../src/state/AppState';
-import { adimiKaydet, cuzIslem, CuzIslemi, hatimiKaldir, hatimSec, hatimYenile } from '../../../src/state/hatim';
-import { hatimKaydi, uyeKaydi } from '../../../src/state/kayitlar';
-import { showAlert } from '../../../src/ui/alert';
-import { Icon } from '../../../src/ui/Icon';
-import { Card, PrimaryButton, SecondaryButton } from '../../../src/ui/kit';
-import { HatimCubugu } from '../../../src/ui/kuranParca';
-import { usePalette } from '../../../src/ui/theme';
+import { basHarfler, benimCuzlerim, Cuz, davetMetni, digerKatilimcilar, Hatim, HatimNiyeti, kardesAdi, listeMetni, NIYETLER, ozet } from '../core/hatim';
+import { cuzSayfalari } from '../core/kuran';
+import { formatLongDate } from '../core/time';
+import { AcikHatimOzeti, davetKodu, davetLinki, HATA_METNI } from '../services/hatimSunucu';
+import { useApp } from '../state/AppState';
+import { acikHatimBaslat, acikHatimleriGetir, adimiKaydet, cuzIslem, CuzIslemi, hatimArkadasiBul, hatimiKaldir, hatimSec, hatimYenile, hatimYeriniBildir, ilGosterAyarla } from '../state/hatim';
+import { hatimKaydi, uyeKaydi } from '../state/kayitlar';
+import { showAlert } from './alert';
+import { Icon } from './Icon';
+import { Card, PrimaryButton, SecondaryButton, Toggle } from './kit';
+import { HatimCubugu } from './kuranParca';
+import { usePalette } from './theme';
 
-export default function HatimSayfasi() {
+/** Kur'an sekmesinin "Hatim" bölümü. `ust`: sekmenin başlığı ve Oku · Dinle · Hatim seçimi. */
+export function HatimSayfasi({ ust }: { ust: ReactNode }) {
   const c = usePalette();
   const insets = useSafeAreaInsets();
-  const { prefs, setPrefs } = useApp();
+  const { prefs, setPrefs, place } = useApp();
+  hatimYeriniBildir(place.name);
   const [k] = hatimKaydi.use();
   const [uye] = uyeKaydi.use();
   const [secilenCuz, setSecilenCuz] = useState<number | null>(null);
@@ -49,9 +51,7 @@ export default function HatimSayfasi() {
   if (!h) {
     return (
       <ScrollView style={{ flex: 1, backgroundColor: c.bg }} contentContainerStyle={{ flexGrow: 1, paddingTop: insets.top + 12, paddingHorizontal: 16, paddingBottom: 24, gap: 14 }}>
-        <Text accessibilityRole="header" style={{ fontSize: c.fs(26), fontWeight: '700', color: c.text }}>
-          Hatim
-        </Text>
+        {ust}
         <Card padded style={{ gap: 10, alignItems: 'center', paddingVertical: 28 }}>
           <View style={{ width: 72, height: 72, borderRadius: 36, backgroundColor: c.soft, alignItems: 'center', justifyContent: 'center' }}>
             <Icon name="hatim" size={36} color={c.accentText} />
@@ -61,16 +61,16 @@ export default function HatimSayfasi() {
             Ailen ya da arkadaşlarınla 30 cüzü paylaşın. Herkes kendi cüzünü okur, kimin hangi cüzü okuduğunu buradan görürsün.
           </Text>
         </Card>
-        <PrimaryButton label="Yeni hatim başlat" onPress={() => router.push('/hatim/yeni')} icon={<Icon name="arti" size={20} color={c.onAccent} strokeWidth={2.4} />} />
-        <Text style={{ fontSize: c.fs(13), lineHeight: c.fs(19), color: c.muted, textAlign: 'center' }}>
-          Sana bir hatim daveti geldiyse bağlantıya dokunman yeter; hatim burada açılır.
-        </Text>
+        <PrimaryButton label="Yeni hatim başlat" onPress={() => router.push('/kuran/hatim/yeni')} icon={<Icon name="arti" size={20} color={c.onAccent} strokeWidth={2.4} />} />
+        <DavetKodu />
+        <HatimArkadasi />
       </ScrollView>
     );
   }
 
   const o = ozet(h);
-  const yonetici = h.yonetici === uye;
+  // Açık hatimde (hatim arkadaşı) başlatanın ayrıcalığı yok: herkes yalnızca kendi cüzünü değiştirir
+  const yonetici = !h.acik && h.yonetici === uye;
   const benim = benimCuzlerim(h, uye);
   const okudugum = benim.find((n) => h.cuzler[n - 1].durum === 'okunuyor');
 
@@ -88,11 +88,9 @@ export default function HatimSayfasi() {
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
       <ScrollView contentContainerStyle={{ paddingTop: insets.top + 12, paddingHorizontal: 16, paddingBottom: 24, gap: 14 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-          <Text accessibilityRole="header" style={{ fontSize: c.fs(26), fontWeight: '700', color: c.text }}>
-            Hatim
-          </Text>
-          <Pressable onPress={() => router.push('/hatim/yeni')} accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', gap: 6, height: 40, paddingHorizontal: 14, borderRadius: 20, backgroundColor: c.soft }}>
+        {ust}
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end' }}>
+          <Pressable onPress={() => router.push('/kuran/hatim/yeni')} accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', gap: 6, height: 40, paddingHorizontal: 14, borderRadius: 20, backgroundColor: c.soft }}>
             <Icon name="arti" size={18} color={c.accentText} strokeWidth={2.4} />
             <Text style={{ fontSize: c.fs(14), fontWeight: '600', color: c.accentText }}>Yeni hatim</Text>
           </Pressable>
@@ -117,7 +115,7 @@ export default function HatimSayfasi() {
         <Card padded style={{ gap: 6 }}>
           <Text style={{ fontSize: c.fs(19), fontWeight: '700', color: c.text }}>{h.ad}</Text>
           <Text style={{ fontSize: c.fs(14), color: c.muted }}>
-            Başlatan: {yonetici ? 'Sen' : h.olusturan}
+            {h.acik ? 'Herkese açık · ' : ''}Başlatan: {h.yonetici === uye ? 'Sen' : h.olusturan}
             {h.hedefAdi || h.hedef ? ` · Hedef: ${h.hedefAdi ?? formatLongDate(h.hedef!).split(' ').slice(0, 2).join(' ')}` : ''}
           </Text>
           <View style={{ marginTop: 6 }}>
@@ -191,6 +189,8 @@ export default function HatimSayfasi() {
         >
           <Text style={{ fontSize: c.fs(14), color: c.muted }}>Bu hatmi listemden kaldır</Text>
         </Pressable>
+        <DavetKodu />
+        <HatimArkadasi />
       </ScrollView>
 
       <CuzPenceresi h={h} n={secilenCuz} uye={uye} yonetici={yonetici} kapat={() => setSecilenCuz(null)} />
@@ -207,7 +207,7 @@ function CuzKutusu({ n, cuz, benim, onPress }: { n: number; cuz: Cuz; benim: boo
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={`${n}. cüz: ${okundu ? 'okundu' : okunuyor ? (benim ? 'sen okuyorsun' : `${cuz.kim} okuyor`) : 'boşta'}${okundu && cuz.kim ? ', ' + cuz.kim : ''}`}
+      accessibilityLabel={`${n}. cüz: ${okundu ? 'okundu' : okunuyor ? (benim ? 'sen okuyorsun' : `${cuz.kim ?? kardesAdi(cuz)} okuyor`) : 'boşta'}${okundu && cuz.kim ? ', ' + cuz.kim : ''}`}
       style={{
         width: '15.5%',
         flexGrow: 1,
@@ -255,7 +255,7 @@ function CuzPenceresi({ h, n, uye, yonetici, kapat }: { h: Hatim; n: number | nu
   const sayfa = cuzSayfalari(n);
 
   const yap = async (islem: CuzIslemi, adina?: string) => {
-    if (islem === 'al' && adina == null) {
+    if (islem === 'al' && adina == null && !h.acik) {
       if (!benimAdim.trim()) return showAlert('Adını yaz', 'Adın yalnızca bu hatimde görünür.');
       adimiKaydet(benimAdim);
     }
@@ -266,7 +266,7 @@ function CuzPenceresi({ h, n, uye, yonetici, kapat }: { h: Hatim; n: number | nu
     kapat();
   };
 
-  const okuyan = cz.kim ? (benim ? 'Sen' : cz.kim) : '';
+  const okuyan = benim ? 'Sen' : h.acik ? (cz.durum === 'bos' ? '' : kardesAdi(cz)) : (cz.kim ?? '');
   return (
     <Modal visible transparent animationType="slide" onRequestClose={kapat}>
       <Pressable onPress={kapat} accessibilityLabel="Kapat" style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.35)' }} />
@@ -288,7 +288,7 @@ function CuzPenceresi({ h, n, uye, yonetici, kapat }: { h: Hatim; n: number | nu
 
         {cz.durum === 'bos' && !baskasi && (
           <>
-            {!k.ad && (
+            {!k.ad && !h.acik && (
               <TextInput
                 value={benimAdim}
                 onChangeText={setBenimAdim}
@@ -341,9 +341,146 @@ function CuzPenceresi({ h, n, uye, yonetici, kapat }: { h: Hatim; n: number | nu
         {cz.durum === 'okundu' && (benim || yonetici) && <SecondaryButton label="Okunmadı olarak geri al" onPress={() => yap('birak')} />}
 
         {cz.durum !== 'bos' && !benim && !yonetici && (
-          <Text style={{ fontSize: c.fs(15), color: c.text }}>Bu cüzü {cz.kim ?? 'başka biri'} {cz.durum === 'okundu' ? 'okudu' : 'okuyor'}. Boştaki bir cüzü seçebilirsin.</Text>
+          <Text style={{ fontSize: c.fs(15), color: c.text }}>Bu cüzü {okuyan || 'başka biri'} {cz.durum === 'okundu' ? 'okudu' : 'okuyor'}. Boştaki bir cüzü seçebilirsin.</Text>
         )}
       </View>
     </Modal>
+  );
+}
+
+/** Davet koduyla katıl: kod yazılınca hatim açılır (bağlantıya dokunmak yerine) */
+function DavetKodu() {
+  const c = usePalette();
+  const [acik, setAcik] = useState(false);
+  const [yazi, setYazi] = useState('');
+  const kod = davetKodu(yazi);
+  if (!acik) {
+    return (
+      <Pressable onPress={() => setAcik(true)} accessibilityRole="button" style={{ alignSelf: 'center', minHeight: 44, justifyContent: 'center', paddingHorizontal: 8 }}>
+        <Text style={{ fontSize: c.fs(15), fontWeight: '600', color: c.accentText }}>Davet kodun mu var? Hatme katıl</Text>
+      </Pressable>
+    );
+  }
+  return (
+    <Card padded style={{ gap: 10 }}>
+      <Text style={{ fontSize: c.fs(15), color: c.text }}>Sana gönderilen 8 harfli kodu yaz.</Text>
+      <TextInput
+        value={yazi}
+        onChangeText={setYazi}
+        placeholder="ör. ab3k9xqz"
+        placeholderTextColor={c.muted}
+        autoCapitalize="none"
+        autoCorrect={false}
+        autoFocus
+        maxLength={40}
+        accessibilityLabel="Davet kodu"
+        style={{ height: 50, borderRadius: 14, paddingHorizontal: 14, fontSize: c.fs(18), letterSpacing: 2, color: c.text, backgroundColor: c.surface, borderWidth: 1, borderColor: c.border }}
+      />
+      <PrimaryButton label="Hatmi aç" disabled={!kod} onPress={() => kod && router.push({ pathname: '/kuran/hatim/katil', params: { id: kod } })} />
+    </Card>
+  );
+}
+
+/**
+ * Hatim arkadaşı: çevresinde hatim yapacak kimse olmayanlar başkalarının açık hatimlerine katılır.
+ * Kimse adını görmez ("Bir kardeşin"); isteyen ilini gösterir.
+ */
+function HatimArkadasi() {
+  const c = usePalette();
+  const [k] = hatimKaydi.use();
+  const [liste, setListe] = useState<AcikHatimOzeti[] | null>(null);
+  const [mesgul, setMesgul] = useState(false);
+  const [niyetSec, setNiyetSec] = useState(false);
+
+  const yenile = useCallback(() => {
+    acikHatimleriGetir().then((r) => setListe(r.ok ? r.liste : null));
+  }, []);
+  useFocusEffect(yenile);
+
+  const cuzBul = async () => {
+    setMesgul(true);
+    const r = await hatimArkadasiBul();
+    setMesgul(false);
+    if (!r.ok) return showAlert('Olmadı', HATA_METNI[r.hata] ?? 'Bir sorun oldu.');
+    if (!r.hatim) {
+      return showAlert('Şu an boşta cüz yok', 'Bütün açık hatimlerin cüzleri alınmış. Sen bir hatim başlat; kardeşlerin katılsın.', [
+        { text: 'Vazgeç', style: 'cancel' },
+        { text: 'Hatim başlat', onPress: () => setNiyetSec(true) }
+      ]);
+    }
+    yenile();
+    const { hatim, n } = r;
+    showAlert(`Sana ${n}. cüz düştü`, `${hatim.ad}. Allah kabul etsin; 10 gün içinde okuyup "Okudum" demeyi unutma.`, [
+      { text: 'Sonra', style: 'cancel' },
+      { text: 'Okumaya başla', onPress: () => router.push({ pathname: '/oku', params: { cuz: String(n), hatim: hatim.id } }) }
+    ]);
+  };
+
+  const baslat = async (niyet: HatimNiyeti) => {
+    setNiyetSec(false);
+    setMesgul(true);
+    const r = await acikHatimBaslat(niyet);
+    setMesgul(false);
+    if (!r.ok) return showAlert('Olmadı', HATA_METNI[r.hata] ?? 'Bir sorun oldu.');
+    yenile();
+    showAlert('Hatmin herkese açık', 'Vakit kullanan kardeşlerin cüz alabilir. İstersen sen de bir cüz seç.');
+  };
+
+  return (
+    <Card padded style={{ gap: 12 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+        <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: c.soft, alignItems: 'center', justifyContent: 'center' }}>
+          <Icon name="hatim" size={22} color={c.accentText} />
+        </View>
+        <Text accessibilityRole="header" style={{ flex: 1, fontSize: c.fs(18), fontWeight: '700', color: c.text }}>
+          Hatim arkadaşı
+        </Text>
+      </View>
+      <Text style={{ fontSize: c.fs(14), lineHeight: c.fs(21), color: c.muted }}>
+        Çevrende birlikte hatim yapacak kimse yoksa Vakit'i kullanan kardeşlerinin hatimlerine ortak ol. Adın görünmez; "Bir kardeşin" olarak katılırsın.
+      </Text>
+      <PrimaryButton label="Bana bir cüz ver" busy={mesgul} onPress={cuzBul} />
+      <SecondaryButton label="Herkese açık hatim başlat" onPress={() => setNiyetSec((x) => !x)} />
+      {niyetSec && (
+        <View style={{ gap: 8 }}>
+          <Text style={{ fontSize: c.fs(14), fontWeight: '600', color: c.text }}>Hatmin niyeti</Text>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+            {NIYETLER.map((x) => (
+              <Pressable key={x.id} onPress={() => baslat(x.id)} accessibilityRole="button" style={{ minHeight: 44, paddingHorizontal: 14, borderRadius: 22, justifyContent: 'center', backgroundColor: c.soft }}>
+                <Text style={{ fontSize: c.fs(14), fontWeight: '600', color: c.accentText }}>{x.ad}</Text>
+              </Pressable>
+            ))}
+          </View>
+        </View>
+      )}
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+        <View style={{ flex: 1 }}>
+          <Text style={{ fontSize: c.fs(15), fontWeight: '600', color: c.text }}>İlimi göster</Text>
+          <Text style={{ fontSize: c.fs(13), color: c.muted }}>Açıkken "Bir kardeşin · Konya" gibi görünürsün</Text>
+        </View>
+        <Toggle value={!!k.ilGoster} onChange={ilGosterAyarla} label="İlimi göster" />
+      </View>
+      {liste && liste.length > 0 && (
+        <View style={{ gap: 6 }}>
+          <Text style={{ fontSize: c.fs(14), fontWeight: '700', color: c.text }}>Açık hatimler</Text>
+          {liste.slice(0, 6).map((x) => (
+            <Pressable
+              key={x.id}
+              onPress={() => router.push({ pathname: '/kuran/hatim/katil', params: { id: x.id } })}
+              accessibilityRole="button"
+              accessibilityLabel={`${x.ad}, ${x.okundu} cüz okundu, ${x.bos} cüz boşta`}
+              style={({ pressed }) => ({ padding: 12, borderRadius: 14, gap: 6, borderWidth: 1, borderColor: c.border, backgroundColor: pressed ? c.soft : c.surface })}
+            >
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
+                <Text style={{ flex: 1, fontSize: c.fs(15), fontWeight: '600', color: c.text }}>{x.ad}</Text>
+                <Text style={{ fontSize: c.fs(13), color: x.benim ? c.accentText : c.muted, fontWeight: x.benim ? '700' : '400' }}>{x.benim ? 'Cüzün var' : `${x.bos} cüz boşta`}</Text>
+              </View>
+              <HatimCubugu okundu={x.okundu} okunuyor={x.okunuyor} />
+            </Pressable>
+          ))}
+        </View>
+      )}
+      {liste && liste.length === 0 && <Text style={{ fontSize: c.fs(13), color: c.muted }}>Şu an açık hatim yok. İlk hatmi sen başlat.</Text>}
+    </Card>
   );
 }

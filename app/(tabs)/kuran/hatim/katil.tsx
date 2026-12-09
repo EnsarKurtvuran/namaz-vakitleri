@@ -1,17 +1,18 @@
 /**
- * Davetle katılma: vakit://hatim/katil?id=... ya da https://<sunucu>/h/<id> bağlantısıyla açılır.
- * Üye olmadan, yalnızca adla bir cüz seçilir.
+ * Davetle katılma: vakit://kuran/hatim/katil?id=<kod> bağlantısıyla, davet koduyla ya da
+ * Hatim arkadaşı listesinden açılır. Üye olmadan, yalnızca adla bir cüz seçilir;
+ * herkese açık hatimlerde ad istenmez ("Bir kardeşin").
  */
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, Text, TextInput, View } from 'react-native';
-import { basHarfler, bitisGunu, bosCuzler, Hatim, ozet } from '../../../src/core/hatim';
-import { HATA_METNI } from '../../../src/services/hatimSunucu';
-import { cuzIslem, davetliHatim, hatimSec } from '../../../src/state/hatim';
-import { hatimKaydi } from '../../../src/state/kayitlar';
-import { showAlert } from '../../../src/ui/alert';
-import { Card, Page, PrimaryButton } from '../../../src/ui/kit';
-import { usePalette } from '../../../src/ui/theme';
+import { basHarfler, bitisGunu, bosCuzler, Hatim, ozet } from '../../../../src/core/hatim';
+import { HATA_METNI } from '../../../../src/services/hatimSunucu';
+import { cuzIslem, davetliHatim, hatimSec } from '../../../../src/state/hatim';
+import { hatimKaydi } from '../../../../src/state/kayitlar';
+import { showAlert } from '../../../../src/ui/alert';
+import { Card, Page, PrimaryButton } from '../../../../src/ui/kit';
+import { usePalette } from '../../../../src/ui/theme';
 
 export default function Katil() {
   const c = usePalette();
@@ -57,9 +58,9 @@ export default function Katil() {
   const bos = bosCuzler(h);
 
   const al = async () => {
-    if (!ad.trim()) return showAlert('Adını yaz', 'Adın yalnızca bu hatimde görünür.');
+    if (!h.acik && !ad.trim()) return showAlert('Adını yaz', 'Adın yalnızca bu hatimde görünür.');
     if (sec == null) return;
-    hatimKaydi.set((x) => ({ ...x, ad: ad.trim(), hatimler: x.hatimler.some((y) => y.id === h.id) ? x.hatimler : [h, ...x.hatimler] }));
+    hatimKaydi.set((x) => ({ ...x, ad: h.acik ? x.ad : ad.trim(), hatimler: x.hatimler.some((y) => y.id === h.id) ? x.hatimler : [h, ...x.hatimler] }));
     setMesgul(true);
     const r = await cuzIslem(h, sec, 'al');
     setMesgul(false);
@@ -70,7 +71,7 @@ export default function Katil() {
       return;
     }
     hatimSec(h.id);
-    router.replace('/hatim');
+    router.replace({ pathname: '/kuran', params: { mod: 'hatim' } });
   };
 
   const dugme = (on: boolean) => ({
@@ -90,7 +91,7 @@ export default function Katil() {
           <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: c.accent, alignItems: 'center', justifyContent: 'center' }}>
             <Text style={{ fontSize: 14, fontWeight: '700', color: c.onAccent }}>{basHarfler(h.olusturan)}</Text>
           </View>
-          <Text style={{ flex: 1, fontSize: c.fs(16), fontWeight: '600', color: c.text }}>{h.olusturan} seni hatme davet etti</Text>
+          <Text style={{ flex: 1, fontSize: c.fs(16), fontWeight: '600', color: c.text }}>{h.acik ? 'Herkese açık hatim' : `${h.olusturan} seni hatme davet etti`}</Text>
         </View>
         <Text style={{ fontSize: c.fs(19), fontWeight: '700', color: c.text }}>{h.ad}</Text>
         <Text style={{ fontSize: c.fs(14), color: c.muted }}>
@@ -129,7 +130,7 @@ export default function Katil() {
             Bir cüz yaklaşık 20 sayfa. Bu hedefle <Text style={{ fontWeight: '700', color: c.text }}>{bitisGunu(sayfa)} günde</Text> bitirirsin.
           </Text>
 
-          {!k.ad && (
+          {!k.ad && !h.acik && (
             <TextInput
               value={ad}
               onChangeText={setAd}
@@ -141,7 +142,9 @@ export default function Katil() {
             />
           )}
           <PrimaryButton label={sec ? `${sec}. cüzü al` : 'Cüz seç'} busy={mesgul} disabled={!sec} onPress={al} />
-          <Text style={{ fontSize: c.fs(12), color: c.muted, textAlign: 'center' }}>Üye olmadan katılabilirsin. Adın yalnızca bu hatimde görünür.</Text>
+          <Text style={{ fontSize: c.fs(12), color: c.muted, textAlign: 'center' }}>
+            {h.acik ? 'Adın görünmez; "Bir kardeşin" olarak katılırsın.' : 'Üye olmadan katılabilirsin. Adın yalnızca bu hatimde görünür.'}
+          </Text>
         </>
       )}
     </Page>

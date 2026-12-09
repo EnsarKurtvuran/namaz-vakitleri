@@ -80,7 +80,7 @@ export default function Bildirimler() {
   );
 
   return (
-    <Page title="Bildirimler">
+    <Page title="Uyarılar ve sesler">
       <View>
         <Text style={sectionTitle(c)}>Bildirim böyle görünür</Text>
         <Card padded style={{ borderRadius: 18 }}>
@@ -156,7 +156,7 @@ export default function Bildirimler() {
       </View>
 
       <Pressable
-        onPress={() => router.push('/daha-fazla/vakit-bildirimleri')}
+        onPress={() => router.push('/profil/vakit-bildirimleri')}
         accessibilityRole="button"
         style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 16, backgroundColor: c.surface, borderWidth: 1, borderColor: c.border }}
       >

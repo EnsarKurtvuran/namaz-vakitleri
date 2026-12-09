@@ -4,6 +4,7 @@ import { useApp } from '../../src/state/AppState';
 import { TabBar } from '../../src/ui/TabBar';
 import { usePalette } from '../../src/ui/theme';
 
+/** Alt menü: Bugün · Kur'an · İbadet (ortada) · Takip · Profil */
 export default function TabsLayout() {
   const { ready, prefs } = useApp();
   const c = usePalette();
@@ -14,9 +15,9 @@ export default function TabsLayout() {
     <Tabs backBehavior="history" screenOptions={{ headerShown: false }} tabBar={(props) => <TabBar {...props} />}>
       <Tabs.Screen name="(bugun)" />
       <Tabs.Screen name="kuran" />
-      <Tabs.Screen name="hatim" />
-      <Tabs.Screen name="gelisim" />
-      <Tabs.Screen name="daha-fazla" />
+      <Tabs.Screen name="ibadet" />
+      <Tabs.Screen name="takip" />
+      <Tabs.Screen name="profil" />
     </Tabs>
   );
 }

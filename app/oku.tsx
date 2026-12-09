@@ -33,10 +33,12 @@ export default function Oku() {
   const c = usePalette();
   const insets = useSafeAreaInsets();
   const { now } = useApp();
-  const p = useLocalSearchParams<{ sure?: string; ayet?: string; cuz?: string; hatim?: string }>();
+  const p = useLocalSearchParams<{ sure?: string; ayet?: string; cuz?: string; hatim?: string; dinle?: string }>();
   const [k, setK] = kuranKaydi.use();
   const liste = useRef<FlatList<Oge>>(null);
+  // Kur'an sekmesindeki "Dinle" listesinden açılınca dinleme baştan kendiliğinden başlar
   const [dinleme, setDinleme] = useState<DinlemeIstegi | null>(null);
+  const dinleBasladi = useRef(false);
   const [calan, setCalan] = useState<number | null>(null);
   const ilkGorunen = useRef<number | null>(null);
   const [ses] = kuranSesKaydi.use();
@@ -45,6 +47,13 @@ export default function Oku() {
   const cuz = p.cuz ? Math.max(1, Math.min(30, Number(p.cuz) || 1)) : null;
   const sureNo = p.sure ? Math.max(1, Math.min(114, Number(p.sure) || 1)) : 1;
   const aralik: Aralik = cuz ? cuzAraligi(cuz) : sureAraligi(sureNo);
+
+  useEffect(() => {
+    if (p.dinle === '1' && !dinleBasladi.current) {
+      dinleBasladi.current = true;
+      setDinleme({ g: aralik.bas, n: Date.now() });
+    }
+  }, [p.dinle, aralik.bas]);
 
   const ogeler: Oge[] = useMemo(() => {
     const out: Oge[] = [];

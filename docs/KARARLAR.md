@@ -9,19 +9,21 @@ Son güncelleme: 3 Aralık 2026
 - Türkçe bir İslami mobil uygulama (iPhone ve Android). Çalışma adı "Vakit"; kalıcı ad "… Vakti" kalıbında aranıyor, henüz seçilmedi.
 - Sürüm 1 ücretsiz ve Ramazan 2027'den (8 Şubat 2027) önce yayınlanacak.
 - **İbadet özellikleri her zaman ücretsiz:** namaz vakitleri ve ezan, Kur'an, hatim, namaz ve kaza takibi, dualar, bildirimler. Ücretli olan yalnızca görünüş ve süs olabilir (bkz. Gelir).
-- Kullanıcı hesap açmaz. Kayıtlar önce telefonda durur (internetsiz çalışır); "Yedeğimi kaydet" bir JSON dosyası verir.
+- Kullanıcı hesap açmak zorunda değildir. Kayıtlar önce telefonda durur (internetsiz çalışır); "Yedeğimi kaydet" bir JSON dosyası verir.
+- **9 Aralık 2026 (sahibinin isteği):** Profil'de misafir hesabına **Google ile bağlan** (Android ve iPhone) ve **Apple ile bağlan** (iPhone, Apple'ın kendi düğmesiyle) Sürüm 1'e alındı. Bağlanınca hatimler, ayarlar ve kurucu üyelik (`user_settings.katildi`) yeni telefonda gelir. Hesaptan çıkma ve hesabı silme (Google Play kuralı) Profil › Hesap'ta. Namaz takibi, kaza ve oruç kayıtları yine yalnızca telefonda; bulut yedeği Plus ile Sürüm 2'de.
 - **3 Aralık 2026:** Yer (il, ilçe) ve vakit bildirimi ayarlarının bir kopyası Supabase'e gider. Uygulama Supabase'e "misafir" (anonymous) olarak girer; her misafir yalnızca kendi satırını görür (RLS). GPS koordinatı gönderilmez. Misafir kimliği telefon değişince kaybolur; ileride e-posta / Apple / Google girişi bağlanabilir.
 - Cafe & Merge oyunu bu uygulamanın parçası değil; ayrı tutulur.
 - Arayüz Instagram'a benzer sadelikte; telefon ekranına tam uymalı, yazı boyutu büyütülebilir.
 
 ## Menü
 
-- Alt çubuk: **Bugün · Kur'an · Hatim (ortada, öne çıkan) · Gelişim · Daha fazla**.
-- **Önerilen yeni düzen** (Aralık 2026, sahibinin onayını bekliyor; taslaklar: claude.ai'deki "Vakit — yeni arayüz taslakları" tasarım panosu): **Bugün · Kur'an · İbadet (ortada) · Takip · Profil**. Hatim Kur'an sekmesinin içine (Oku · Dinle · Hatim), Daha fazla ikiye ayrılır: araçlar İbadet'e, ayarlar Profil'e (Uyarılar ve sesler, Konum, Görünüm, Yedek, Yardım, Hakkında; Sürüm 2'de giriş ve Plus). Bugün'de sıradaki vakit, vakitlerin yanında "kıldım" işareti, bağlama göre kart (oruç niyeti, kandil) ve Bugünüm görevleri. Sahibi kapsamı "yayından önce önemliler" olarak seçti; büyük yenilikler Sürüm 2'ye.
+- Alt çubuk (9 Aralık 2026'da sahibi taslakları onayladı ve uygulandı): **Bugün · Kur'an · İbadet (ortada) · Takip · Profil**. Eskisi: Bugün · Kur'an · Hatim · Gelişim · Daha fazla.
+- Yeni düzenin ayrıntısı (taslaklar: claude.ai'deki "Vakit — yeni arayüz taslakları" tasarım panosu): Hatim Kur'an sekmesinin içine (Oku · Dinle · Hatim), Daha fazla ikiye ayrılır: araçlar İbadet'e (12 kutu ve arama; Esmâü'l-Hüsnâ ve Dini günler dahil), ayarlar Profil'e (hesap bağlama, bildirim durumu, Uyarılar ve sesler, Konum ve vakitler, Görünüm, Yedeğim, Yardım ve öneri, Hakkında ve lisanslar). Gelişim'in adı Takip oldu (Ağacım, namaz ve kaza takibi). Bugün'de sıradaki vakit, vakitlerin yanında "kıldım" işareti, bağlama göre kart (oruç niyeti, kandil) ve Bugünüm görevleri. Sahibi kapsamı "yayından önce önemliler" olarak seçti; büyük yenilikler Sürüm 2'ye.
 - Açılış ekranında üç madde: "Konumun telefonunda kalır, yalnızca ilçen saklanır", "İbadet özellikleri her zaman ücretsiz", "İnternetsiz çalışır".
 
 ## Namaz vakitleri
 
+- **Vakitler camiyle tutmalı (sahibinin kesin isteği, 9 Aralık 2026).** Kontrol: ilçe vakitleri Diyanet'in kendi sayfasıyla dakikası dakikasına aynı. Fark çoğunlukla üç yerden gelir ve uygulamada karşılığı var: (1) sabah ezanını müftülükler mevsime göre imsakta ya da daha geç okutur → Profil › Konum ve vakitler › "Sabah ezanı" (imsakta / 30–75 dk sonra; Ramazan'da her zaman imsak; Bugün'de "Camide 07:23"); (2) il merkezi seçiliyse ilçede birkaç dakika fark → aynı ekranda uyarı ve "Vakit camiyle tutmuyor mu?" yardımı; (3) Fazilet gibi farklı yöntemli takvimler → yardımda anlatılır.
 - Vakitler Diyanet'in vakitlerine tam uymalı. Kaynak, Diyanet'in awqatsalah API'si. Bu API kullanıcı adı ve şifre istiyor ve her uç nokta kullanıcı başına az sayıda isteğe izin veriyor. Bu yüzden vakitleri uygulama değil sunucu (Vercel fonksiyonu) çeker: her ilçe ve yıl için bir kez, sonra saklar.
 - Sunucu hazır olana kadar (ve sunucu yoksa) vakitler **Aladhan API**'sinden Diyanet yöntemiyle (13) bu ay ve gelecek ay için iner ve telefona yazılır. Aladhan resmî Diyanet tablosu değil, aynı kurallarla yapılan hesaptır; temkin dakikaları uygulamanın kendi hesabıyla aynı ayarlandı (Diyanet'le en fazla 1–2 dk fark).
 - Sahibinin isteğiyle (Aralık 2026) iki ücretsiz açık servis eklendi; ikisi de Diyanet'in vakitlerini Diyanet'in ilçe numaralarıyla verir ve şifre istemez: **ezanvakti.imsakiyem.com** (asıl, 60 gün iner; IP başına 5 dakikada 100 istek) ve **namazvakti.mtopal.dev** (yedek, yıl sonuna kadar). Kod: `src/services/prayerTimesService.ts`.
@@ -123,7 +125,7 @@ Ayrıntılar: [plan-agac-temalar-plus.md](plan-agac-temalar-plus.md).
 
 - **Sürüm 1** (ücretsiz, Ramazan 2027 öncesi): vakitler, bildirimler, takip, Kur'an, dualar, hatim, mesaj görselleri, Ağacım, 3 + 7 tema.
 - **Sürüm 2**: Plus, Bahçem, satın alma ve geri yükleme.
-- **Sürüm 3**: isteğe bağlı hesap ve bulut yedeği; şükür günlüğü ve güzel davranış hedefi.
+- **Sürüm 3**: şükür günlüğü ve güzel davranış hedefi. (İsteğe bağlı Google/Apple hesabı Sürüm 1'e alındı; bulut yedeği Plus ile Sürüm 2'de.)
 
 ## Güvenlik ve hesaplar
 
@@ -146,9 +148,24 @@ Ayrıntılar: [plan-agac-temalar-plus.md](plan-agac-temalar-plus.md).
 - Diyanet kaydı ve sunucudaki uç nokta yollarının doğrulanması.
 - GitHub, Vercel ve Expo kurulumu; mağaza hesapları.
 - Kur'an sesi: AlQuran Cloud (hafızlar); ücretli sürümden önce izin.
-- Yeni arayüz taslaklarının onayı ve uygulanması.
+- Supabase'te Google ve Apple girişinin açılması (README › "Google ve Apple ile giriş"); hesap silme fonksiyonunun (`hesabimi_sil`) uygulanması.
+- Destek e-postası ve gizlilik politikası adresi (`app.json` › `extra.destekEposta`, `extra.gizlilikAdresi`).
 - Okunuş ve meal kaynaklarının kullanım izinleri (Diyanet meali, Açık Kuran CC BY-NC-SA, AlQuran Cloud çevirmenleri).
 - Ağaç, kuş ve tema çizimleri için çizer.
 - Tasarım panosunun 7 aşama ve 3 + 7 temaya göre güncellenmesi.
 - Plus fiyatları.
 - Supabase'de misafir girişinin açılması; Firebase projesi, iki dosya ve iPhone için APNs anahtarı; ezan ses kaydı (bkz. [KURULUM.md](KURULUM.md)).
+
+## Toplu hatim ve hatim arkadaşı (9 Aralık 2026)
+
+- Hatimler artık Vercel sunucusunda değil, zaten çalışan **Supabase**'te (`supabase/migrations/20261209110000_toplu_hatim.sql`). Tablolara doğrudan erişim kapalı; her işlem kuralları sunucuda denetleyen fonksiyonlardan geçer (`hatim_olustur`, `hatim_getir`, `hatim_cuz_al`, `hatim_cuz_okundu`, `hatim_cuz_birak`, `acik_hatimler`, `acik_cuz_ver`). Vercel'deki `server/api/hatim.ts` artık uygulama tarafından kullanılmıyor.
+- Davet: hatmin 8 harfli kodu WhatsApp'ta paylaşılır; karşı taraf Kur'an › Hatim › "Davet kodun mu var?"a yazar ya da `vakit://kuran/hatim/katil?id=<kod>` bağlantısına dokunur. İnternet yokken hatim telefonda başlatılabilir.
+- **Hatim arkadaşı** (sahibinin isteği): çevresi olmayanlar başkalarının herkese açık hatimlerine katılır. "Bana bir cüz ver" tamamlanmaya en yakın hatimden boştaki cüzü verir; "Herkese açık hatim başlat" niyet seçilerek açılır (Allah rızası, şifa, ahirete göçenler, hayırlı işler, Ramazan, kandil).
+- **Gizlilik kararı:** açık hatimlerde okuyanların adı hiç tutulmaz; herkes "Bir kardeşin" olarak görünür, isteyen yalnızca ilini gösterir (81 il adından biri, sunucuda denetlenir). Hatmin adı niyetten üretilir, serbest yazı yok (küfür, reklam girilemez). Gerekçe: ameli gizlemek ihlâsa yakın; yabancılara isim göstermek gizlilik riski; serbest alan denetim yükü getirir. Aile ve arkadaş (davetli) hatimlerinde isimler eskisi gibi görünür.
+- Sınırlar: aynı anda en fazla 3 açık-hatim cüzü, günde 5 hatim, kişi başı 2 açık hatim, toplam 500 açık hatim. Alınıp 10 gün okunmayan cüz boşa düşer.
+
+## İçerik (9 Aralık 2026)
+
+- **Esmâü'l-Hüsnâ:** 99 isim (Tirmizî sırası), Arapça, okunuş, kısa anlam ve dua hitabı ("Yâ Rahmân"); İbadet sekmesinde, aramada da çıkar. Anlamlar bu proje için yazıldı; hoca kontrolü bekliyor.
+- **Günün sözü:** Yunus Emre (14. yüzyıl; telif süresi çoktan dolmuş) ve büyük âlimlerden (Hz. Ömer, Hasan-ı Basrî, Ebû Hanîfe, İmam Mâlik, İmam Şâfiî, Ahmed b. Hanbel, Süfyân-ı Sevrî, Abdullah b. Mübârek, Fudayl b. Iyâz, Ömer b. Abdülazîz, Gazâlî, İbn Atâullah, İbnü'l-Kayyim, Mevlânâ) 22 söz. Türkçeleri bu proje için yazıldı (başkasının çevirisi kopyalanmadı). Kime ait olduğu tartışmalı sözler ("Gel ne olursan ol", "Yaratılanı hoş gör") bilerek alınmadı.
+- **Mesaj görselleri:** karta dokununca arka plan sıradaki renge geçer (Instagram hikâyesi gibi); 10 renk (düz ve geçişli), son seçilen hatırlanır. Hata düzeltildi: Bugün'deki "Günün ayeti" hikâyesi kandil yaklaşınca yanlışlıkla kandil mesajını açıyordu.

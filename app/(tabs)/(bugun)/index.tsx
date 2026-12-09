@@ -1,15 +1,18 @@
 /**
- * Bugün: sıradaki vakit, kıldım işaretli vakit kutucukları, hikâyeler, kısayollar.
+ * Bugün: sıradaki vakit, bağlama göre kart (yarın nafile oruç günüyse niyet), kıldım işaretli
+ * vakit kutucukları, kaza kartı ve günün içerikleri. Araçlar ortadaki İbadet sekmesinde.
  */
 import { router } from 'expo-router';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { formatHijri, hijriDate, yakinKandil } from '../../../src/core/calendar';
+import { formatHijri, hijriDate, holyDaysOn, isRamadanDay, yakinKandil } from '../../../src/core/calendar';
+import { niyetEt } from '../../../src/core/oruc';
+import { nafileSebepleri, sabahEzani, VARSAYILAN_NAFILE } from '../../../src/core/scheduler';
 import { cumaDurumu } from '../../../src/core/cuma';
 import { findNextPrayer, hasEntered, PRAYER_IDS, PRAYER_NAMES, PRAYER_TO_NAMAZ } from '../../../src/core/prayer';
-import { formatLongDate, formatRemaining, minutesToHHMM } from '../../../src/core/time';
+import { addDays, formatLongDate, formatRemaining, minutesToHHMM } from '../../../src/core/time';
 import { useApp } from '../../../src/state/AppState';
-import { gorevTamamla } from '../../../src/state/kayitlar';
+import { gorevTamamla, orucKaydi, orucKartiKaydi } from '../../../src/state/kayitlar';
 import { Icon, IconName } from '../../../src/ui/Icon';
 import { KazaKarti } from '../../../src/ui/KazaKarti';
 import { usePalette } from '../../../src/ui/theme';
@@ -20,24 +23,14 @@ const STORIES: { label: string; icon: IconName }[] = [
   { label: 'Günün sözü', icon: 'soz' }
 ];
 
-const SHORTCUTS: { label: string; icon: IconName; href: string }[] = [
-  { label: 'Dualar', icon: 'dualar', href: '/dualar' },
-  { label: 'Zikirmatik', icon: 'zikir', href: '/zikirmatik' },
-  { label: 'Kıble', icon: 'kible', href: '/kible' },
-  { label: 'İmsakiye', icon: 'imsakiye', href: '/imsakiye' },
-  { label: 'Kaza', icon: 'kaza', href: '/gelisim' },
-  { label: 'Takvim', icon: 'takvim', href: '/takvim' },
-  { label: 'Rehber', icon: 'kitap', href: '/rehber' },
-  { label: "Kur'an", icon: 'kuran', href: '/kuran' }
-];
-
 export default function Bugun() {
   const c = usePalette();
   const insets = useSafeAreaInsets();
-  const { now, place, getDay, tracking, dispatch, prefs } = useApp();
+  const { now, place, getDay, tracking, dispatch, settings } = useApp();
   const today = getDay(now.date);
+  // Camideki sabah ezanı imsaktan sonra okunuyorsa (ayar: Profil › Konum ve vakitler)
+  const camideSabah = (settings.sabahEzaniDk ?? 0) > 0 && !isRamadanDay(now.date) ? sabahEzani(today, settings.sabahEzaniDk, false) : null;
   const next = findNextPrayer(now.date, now.minutes, getDay);
-  const columns = prefs.fontStep >= 2 ? 3 : 4;
   // Dördüncü hikâye: yakında kandil varsa kandil mesajı; Perşembe akşamından Cuma akşamına kadar Cuma mesajı
   const kandil = yakinKandil(now.date);
   const cuma = cumaDurumu(now.date, now.minutes, today.times.aksam);
@@ -47,15 +40,15 @@ export default function Bugun() {
     <ScrollView style={{ flex: 1, backgroundColor: c.bg }} contentContainerStyle={{ paddingTop: insets.top + 12, paddingHorizontal: 16, paddingBottom: 16, gap: 14 }}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 }}>
         <View style={{ flex: 1 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          <Pressable onPress={() => router.push('/profil/vakitler')} accessibilityRole="button" accessibilityLabel={`Konum: ${place.name}. Konum ve vakit ayarları`} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start' }}>
             <Icon name="konum" size={18} color={c.accentText} strokeWidth={2.2} />
             <Text style={{ fontSize: c.fs(18), fontWeight: '700', color: c.text }}>{place.name}</Text>
-          </View>
+          </Pressable>
           <Text style={{ marginTop: 2, fontSize: c.fs(14), color: c.muted }}>
             {formatLongDate(now.date)} · {formatHijri(hijriDate(now.date))}
           </Text>
         </View>
-        <Pressable onPress={() => router.push('/agac')} accessibilityRole="button" accessibilityLabel="Ağacım" style={{ alignItems: 'center', gap: 2 }}>
+        <Pressable onPress={() => router.push('/takip/agac')} accessibilityRole="button" accessibilityLabel="Ağacım" style={{ alignItems: 'center', gap: 2 }}>
           <View style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: c.soft, alignItems: 'center', justifyContent: 'center' }}>
             <Icon name="agac" size={26} color={c.accentText} />
           </View>
@@ -81,6 +74,8 @@ export default function Bugun() {
       {today.source !== 'diyanet' && (
         <Text style={{ marginTop: -6, fontSize: c.fs(12), color: c.muted }}>Vakitler şimdilik Diyanet yöntemiyle hesaplanıyor; resmî Diyanet verisi inince kesinleşir.</Text>
       )}
+
+      <OrucNiyetKarti />
 
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         {PRAYER_IDS.map((id) => {
@@ -115,6 +110,9 @@ export default function Bugun() {
             >
               <Text style={{ fontSize: c.fs(14), fontWeight: '500', color: c.muted }}>{PRAYER_NAMES[id]}</Text>
               <Text style={{ fontSize: c.fs(20), fontWeight: '700', color: c.text, fontVariant: ['tabular-nums'] }}>{minutesToHHMM(today.times[id])}</Text>
+              {id === 'imsak' && camideSabah != null && (
+                <Text style={{ fontSize: c.fs(12), color: c.muted }}>Camide {minutesToHHMM(camideSabah)}</Text>
+              )}
               {canMark && (
                 <View
                   style={{
@@ -154,16 +152,52 @@ export default function Bugun() {
         ))}
       </ScrollView>
 
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 10 }}>
-        {SHORTCUTS.map((s) => (
-          <Pressable key={s.label} onPress={() => router.push(s.href as never)} accessibilityRole="button" style={{ width: `${100 / columns}%` as `${number}%`, alignItems: 'center', gap: 6 }}>
-            <View style={{ width: 52, height: 52, borderRadius: 16, backgroundColor: c.surface, borderWidth: 1, borderColor: c.border, alignItems: 'center', justifyContent: 'center' }}>
-              <Icon name={s.icon} size={26} color={c.accentText} />
-            </View>
-            <Text style={{ fontSize: c.fs(13), fontWeight: '600', color: c.text, textAlign: 'center' }}>{s.label}</Text>
-          </Pressable>
-        ))}
-      </View>
     </ScrollView>
+  );
+}
+
+/**
+ * Yarın, kullanıcının açtığı nafile oruç günlerinden biriyse (Pazartesi-Perşembe, Arefe, Aşure...)
+ * niyet kartı. "Niyet ettim" sahur alarmını kurar; "Bu sefer değil" kartı o gün için gizler.
+ */
+function OrucNiyetKarti() {
+  const c = usePalette();
+  const { now, settings, getDay } = useApp();
+  const [k, setK] = orucKaydi.use();
+  const [gizli, setGizli] = orucKartiKaydi.use();
+  const yarin = addDays(now.date, 1);
+  const ayar = settings.nafile ?? VARSAYILAN_NAFILE;
+  if (gizli === now.date || isRamadanDay(yarin) || holyDaysOn(yarin).some((h) => h.kind === 'bayram')) return null;
+  const sebep = nafileSebepleri(yarin, ayar, undefined, k.niyetler);
+  const niyet = k.niyetler[yarin];
+  if (sebep.length === 0 && !niyet) return null;
+  const sahurDk = settings.ramazan.sahur.beforeMin > 0 ? settings.ramazan.sahur.beforeMin : 45;
+  const sahur = minutesToHHMM(((getDay(yarin).times.imsak - sahurDk) % 1440 + 1440) % 1440);
+  return (
+    <View style={{ backgroundColor: c.surface, borderRadius: 18, borderWidth: 1, borderColor: c.border, padding: 14, gap: 8 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+        <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: c.soft, alignItems: 'center', justifyContent: 'center' }}>
+          <Icon name="hilal" size={20} color={c.accentText} />
+        </View>
+        <Text style={{ flex: 1, fontSize: c.fs(16), fontWeight: '700', color: c.text }}>{sebep.length > 0 ? `Yarın ${sebep.join(' · ')}` : 'Yarın oruçlusun'}</Text>
+      </View>
+      {niyet ? (
+        <Text style={{ fontSize: c.fs(14), lineHeight: c.fs(20), color: c.muted }}>
+          {niyet === 'kaza' ? 'Kaza' : 'Nafile'} oruca niyet ettin; sahur alarmı {sahur}'de çalacak.
+        </Text>
+      ) : (
+        <>
+          <Text style={{ fontSize: c.fs(14), lineHeight: c.fs(20), color: c.muted }}>Oruca niyet edersen sahur alarmı {sahur}'de çalar.</Text>
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            <Pressable onPress={() => setK((x) => niyetEt(x, yarin, 'nafile'))} accessibilityRole="button" style={{ minHeight: 44, paddingHorizontal: 16, borderRadius: 22, backgroundColor: c.accent, justifyContent: 'center' }}>
+              <Text style={{ fontSize: c.fs(15), fontWeight: '700', color: c.onAccent }}>Niyet ettim</Text>
+            </Pressable>
+            <Pressable onPress={() => setGizli(now.date)} accessibilityRole="button" style={{ minHeight: 44, paddingHorizontal: 16, borderRadius: 22, borderWidth: 1, borderColor: c.border, justifyContent: 'center' }}>
+              <Text style={{ fontSize: c.fs(15), fontWeight: '600', color: c.text }}>Bu sefer değil</Text>
+            </Pressable>
+          </View>
+        </>
+      )}
+    </View>
   );
 }
