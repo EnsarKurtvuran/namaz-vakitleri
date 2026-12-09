@@ -44,7 +44,10 @@ module.exports = ({ config }) => {
   const tam = var_(EZAN_TAM) ? EZAN_TAM : var_(EZAN_ESKI) ? EZAN_ESKI : null;
   const kisa = var_(EZAN_KISA) ? EZAN_KISA : var_(EZAN_ESKI) ? EZAN_ESKI : null;
   extra.ezanSesi = { android: tam ? path.basename(tam) : '', ios: kisa ? path.basename(kisa) : '' };
-  const sesler = [...new Set([tam, kisa].filter(Boolean))].map((f) => './' + f);
+  // Yumuşak zil: vakitten önce, Cuma ve oruç hatırlatmalarının sesi (uygulama için üretildi, telifsiz)
+  const ZIL = 'assets/sounds/zil.wav';
+  extra.zilSesi = var_(ZIL) ? path.basename(ZIL) : '';
+  const sesler = [...new Set([tam, kisa, var_(ZIL) ? ZIL : null].filter(Boolean))].map((f) => './' + f);
   plugins = plugins.map((p) => (Array.isArray(p) && p[0] === 'expo-notifications' ? ['expo-notifications', { ...(p[1] ?? {}), sounds: sesler }] : p));
 
   // Firebase (FCM). EAS Build hangi telefon için derlediğini EAS_BUILD_PLATFORM ile söyler.

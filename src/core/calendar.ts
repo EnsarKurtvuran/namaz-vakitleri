@@ -6,7 +6,7 @@
  */
 import { addDays, DateKey, diffDays } from './time';
 
-export type HolyKind = 'kandil' | 'ucaylar' | 'ramazan' | 'kadir' | 'arefe' | 'bayram';
+export type HolyKind = 'kandil' | 'ucaylar' | 'ramazan' | 'kadir' | 'arefe' | 'bayram' | 'yilbasi' | 'asure';
 
 export interface HolyDay {
   date: DateKey;
@@ -30,8 +30,12 @@ export const HOLY_DAYS: HolyDay[] = [
   { date: '2027-05-17', name: 'Kurban Bayramı 2. gün', kind: 'bayram' },
   { date: '2027-05-18', name: 'Kurban Bayramı 3. gün', kind: 'bayram' },
   { date: '2027-05-19', name: 'Kurban Bayramı 4. gün', kind: 'bayram' },
+  { date: '2027-06-06', name: 'Hicrî Yılbaşı', kind: 'yilbasi' },
+  { date: '2027-06-15', name: 'Aşure Günü', kind: 'asure' },
+  { date: '2027-08-13', name: 'Mevlid Kandili', kind: 'kandil' },
   { date: '2027-11-29', name: 'Üç Ayların Başlangıcı', kind: 'ucaylar' },
-  { date: '2027-12-02', name: 'Regaip Kandili', kind: 'kandil' }
+  { date: '2027-12-02', name: 'Regaip Kandili', kind: 'kandil' },
+  { date: '2027-12-24', name: 'Miraç Kandili', kind: 'kandil' }
 ];
 
 export function holyDaysOn(date: DateKey): HolyDay[] {
@@ -65,6 +69,7 @@ const KNOWN_MONTH_STARTS: { date: DateKey; year: number; month: number }[] = [
   { date: '2027-02-08', year: 1448, month: 9 },
   { date: '2027-03-09', year: 1448, month: 10 },
   { date: '2027-05-07', year: 1448, month: 12 },
+  { date: '2027-06-06', year: 1449, month: 1 },
   { date: '2027-11-29', year: 1449, month: 7 }
 ];
 
@@ -109,6 +114,17 @@ export function hijriDate(date: DateKey): HijriDate {
     }
   }
   return { ...tabularHijri(date, TABULAR_SHIFT), approximate: true };
+}
+
+/**
+ * Hicrî gün kesin mi? Ay başı Diyanet takviminden biliniyorsa ayın ilk 29 günü kesindir
+ * (her ay en az 29 gün çeker); 30. gün ancak sonraki ay başı da biliniyorsa kesindir.
+ */
+export function hicriKesin(date: DateKey): boolean {
+  const h = hijriDate(date);
+  if (!h.approximate) return true;
+  const known = [...KNOWN_MONTH_STARTS].reverse().find((k) => k.date <= date);
+  return !!known && known.year === h.year && known.month === h.month && h.day <= 29;
 }
 
 export function formatHijri(h: HijriDate): string {

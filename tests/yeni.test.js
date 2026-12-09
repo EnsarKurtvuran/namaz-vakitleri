@@ -11,6 +11,7 @@ const { calculateDay } = require('../build/core/prayerCalc');
 const ks = require('../build/core/kuranSes');
 const zk = require('../build/core/zekat');
 const or = require('../build/core/oruc');
+const { calculateDay: gun } = require('../build/core/prayerCalc');
 
 const USKUDAR = { lat: 41.0256, lon: 29.0153, offsetMin: 180 };
 
@@ -120,7 +121,80 @@ test('oruç: tuttum / tutamadım, kaza borcu', () => {
   assert.deepEqual(or.ramazanOzeti(k, r), { tutulan: 1, tutulamayan: 1, isaretsiz: r.days - 2 });
   // bozuk kayıt düzeltilir
   const d = or.orucDuzelt({ gunler: { '2027-02-08': 'tuttum', yanlis: 'tuttum', '2027-02-09': 'belki' }, oncekiBorc: -3, tutulanKaza: 2 });
-  assert.deepEqual(d, { gunler: { '2027-02-08': 'tuttum' }, oncekiBorc: 0, tutulanKaza: 2 });
+  assert.deepEqual(d, { gunler: { '2027-02-08': 'tuttum' }, oncekiBorc: 0, tutulanKaza: 2, niyetler: {} });
   // Ramazan'dan sonraki gün bayramdır
   assert.ok(cal.holyDaysOn(time.addDays(r.end, 1)).some((h) => h.kind === 'bayram'));
+});
+
+test('nafile oruç: hangi gün, hangi sebeple sorulur', () => {
+  const hepsi = { pazartesiPersembe: true, eyyamiBiz: true, arefeAsure: true, sevval: true, at: 21 * 60 };
+  // 2027-01-04 Pazartesi (Receb 1448'in 26'sı)
+  assert.deepEqual(sch.nafileSebepleri('2027-01-04', hepsi), ['Pazartesi']);
+  assert.deepEqual(sch.nafileSebepleri('2027-01-05', hepsi), []);
+  // Eyyâm-ı bîz: 13 Receb 1448 = 2026-12-22 (Salı)
+  assert.deepEqual(sch.nafileSebepleri('2026-12-22', hepsi), ["Eyyâm-ı bîz (hicrî ayın 13'ü)"]);
+  assert.deepEqual(sch.nafileSebepleri('2026-12-24', hepsi), ["Eyyâm-ı bîz (hicrî ayın 15'i)", 'Perşembe']);
+  // Ramazan'da ve bayramda sormaz
+  assert.deepEqual(sch.nafileSebepleri('2027-02-08', hepsi), []);
+  assert.deepEqual(sch.nafileSebepleri('2027-05-17', hepsi), []);
+  // Kurban arefesi evet, Ramazan Bayramı arefesi (Ramazan'ın son günü) hayır
+  assert.ok(sch.nafileSebepleri('2027-05-15', hepsi).includes('Arefe günü'));
+  assert.deepEqual(sch.nafileSebepleri('2027-03-08', hepsi), []);
+  // Aşure ve bir önceki gün
+  assert.ok(sch.nafileSebepleri('2027-06-15', hepsi).includes('Aşure günü'));
+  assert.ok(sch.nafileSebepleri('2027-06-14', hepsi).includes("Aşure'den bir önceki gün"));
+  // Şevval: Pazartesi/Perşembe, 6 niyete kadar (2027-03-15 Pazartesi = 7 Şevval; 11 Mart bayramın 3. günü)
+  assert.deepEqual(sch.nafileSebepleri('2027-03-11', hepsi), []);
+  assert.deepEqual(sch.nafileSebepleri('2027-03-15', hepsi), ['Şevval orucu (0/6)', 'Pazartesi']);
+  assert.equal(cal.hicriKesin('2027-03-15'), true);
+  assert.equal(cal.hicriKesin('2027-04-08'), false);
+  const alti = Object.fromEntries(['2027-03-12', '2027-03-13', '2027-03-14', '2027-03-16', '2027-03-17', '2027-03-18'].map((d) => [d, 'nafile']));
+  assert.deepEqual(sch.nafileSebepleri('2027-03-15', hepsi, undefined, alti), ['Pazartesi']);
+  // kapalıysa sormaz
+  assert.deepEqual(sch.nafileSebepleri('2027-01-04', { ...hepsi, pazartesiPersembe: false }), []);
+});
+
+test('plan: nafile soru bir akşam önce, niyet edilince sahur, Cuma namazı öğleden önce', () => {
+  const gunler = ['2027-01-03', '2027-01-04', '2027-01-05', '2027-01-06', '2027-01-07', '2027-01-08'].map((d) => gun(d, USKUDAR));
+  const plan = sch.planNotifications(gunler, sch.DEFAULT_SETTINGS, { nowUtcMs: 0, offsetMin: 180, limit: 400 });
+  const soru = plan.find((n) => n.id === '2027-01-04-nafile');
+  assert.ok(soru, 'Pazartesi orucu sorulmadı');
+  assert.equal(soru.atUtcMs, Date.UTC(2027, 0, 3, 21 - 3, 0));
+  assert.equal(soru.category, 'oruc');
+  assert.equal(soru.sound, 'zil');
+  const imsak = gunler[1].times.imsak;
+  assert.equal(soru.sahur.atUtcMs, Date.UTC(2027, 0, 4, 0, 0) + (imsak - 45 - 180) * 60000);
+  // Perşembe de sorulur
+  assert.ok(plan.some((n) => n.id === '2027-01-07-nafile'));
+  // niyet edilince: soru yok, sahur var
+  const niyetli = sch.planNotifications(gunler, sch.DEFAULT_SETTINGS, { nowUtcMs: 0, offsetMin: 180, limit: 400, niyetler: { '2027-01-04': 'nafile', '2027-01-05': 'kaza' } });
+  assert.ok(!niyetli.some((n) => n.id === '2027-01-04-nafile'));
+  const sahur = niyetli.find((n) => n.id === '2027-01-04-sahur');
+  assert.equal(sahur.atUtcMs, soru.sahur.atUtcMs);
+  assert.match(niyetli.find((n) => n.id === '2027-01-05-sahur').body, /Kaza orucun/);
+  // Cuma namazı: 2027-01-08 Cuma, öğleden 45 dk önce
+  const cuma = plan.find((n) => n.id === '2027-01-08-cuma-namazi');
+  assert.equal(cuma.atUtcMs, Date.UTC(2027, 0, 8, 0, 0) + (gunler[5].times.ogle - 45 - 180) * 60000);
+  const kapali = sch.planNotifications(gunler, { ...sch.DEFAULT_SETTINGS, cumaNamazi: { on: false, beforeMin: 45 }, nafile: { ...sch.VARSAYILAN_NAFILE, pazartesiPersembe: false } }, { nowUtcMs: 0, offsetMin: 180, limit: 400 });
+  assert.ok(!kapali.some((n) => n.kind === 'cuma' || n.kind === 'nafile'));
+  // hatırlatma sesi: varsayılan zil; ayarlanınca değişir
+  const kisa = sch.planNotifications(gunler, { ...sch.DEFAULT_SETTINGS, hatirlatmaSesi: 'kisa', remindBeforeMin: 10 }, { nowUtcMs: 0, offsetMin: 180, limit: 400 });
+  assert.ok(kisa.filter((n) => n.kind === 'onceden' || n.kind === 'cuma' || n.kind === 'nafile').every((n) => n.sound === 'kisa'));
+  // yedekten okunur
+  const r = bk.parseBackup(JSON.stringify({ app: 'vakit', format: 1, data: { settings: { hatirlatmaSesi: 'sessiz', cumaNamazi: { on: true, beforeMin: 60 }, nafile: { pazartesiPersembe: false, eyyamiBiz: true, arefeAsure: true, sevval: false, at: 1260 } } } }));
+  assert.equal(r.data.settings.hatirlatmaSesi, 'sessiz');
+  assert.equal(r.data.settings.cumaNamazi.beforeMin, 60);
+  assert.equal(r.data.settings.nafile.eyyamiBiz, true);
+});
+
+test('niyetler: ekle, vazgeç, say', () => {
+  let k = or.niyetEt(or.BOS_ORUC, '2027-01-04', 'nafile');
+  k = or.niyetEt(k, '2027-01-07', 'kaza');
+  k = or.niyetEt(k, '2026-12-24', 'nafile');
+  assert.deepEqual(or.yaklasanNiyetler(k, '2027-01-01').map((x) => x.tarih), ['2027-01-04', '2027-01-07']);
+  assert.equal(or.nafileSayisi(k, 2027, '2027-01-05'), 1);
+  assert.equal(or.nafileSayisi(k, 2026, '2027-01-05'), 1);
+  k = or.niyettenVazgec(k, '2027-01-04');
+  assert.equal(or.nafileSayisi(k, 2027, '2027-01-05'), 0);
+  assert.deepEqual(or.orucDuzelt({ niyetler: { '2027-01-04': 'nafile', x: 'kaza', '2027-01-05': 'belki' } }).niyetler, { '2027-01-04': 'nafile' });
 });

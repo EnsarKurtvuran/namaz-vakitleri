@@ -17,6 +17,7 @@ Son güncelleme: 3 Aralık 2026
 ## Menü
 
 - Alt çubuk: **Bugün · Kur'an · Hatim (ortada, öne çıkan) · Gelişim · Daha fazla**.
+- **Önerilen yeni düzen** (Aralık 2026, sahibinin onayını bekliyor; taslaklar: claude.ai'deki "Vakit — yeni arayüz taslakları" tasarım panosu): **Bugün · Kur'an · İbadet (ortada) · Takip · Profil**. Hatim Kur'an sekmesinin içine (Oku · Dinle · Hatim), Daha fazla ikiye ayrılır: araçlar İbadet'e, ayarlar Profil'e (Uyarılar ve sesler, Konum, Görünüm, Yedek, Yardım, Hakkında; Sürüm 2'de giriş ve Plus). Bugün'de sıradaki vakit, vakitlerin yanında "kıldım" işareti, bağlama göre kart (oruç niyeti, kandil) ve Bugünüm görevleri. Sahibi kapsamı "yayından önce önemliler" olarak seçti; büyük yenilikler Sürüm 2'ye.
 - Açılış ekranında üç madde: "Konumun telefonunda kalır, yalnızca ilçen saklanır", "İbadet özellikleri her zaman ücretsiz", "İnternetsiz çalışır".
 
 ## Namaz vakitleri
@@ -43,7 +44,14 @@ Son güncelleme: 3 Aralık 2026
 - **Ezan sesi** (Aralık 2026): vakit girince telefonda ezan okunur; ses uygulamanın içinde, internetsiz. Android'de tam ezan (`assets/sounds/ezan_tam.mp3`, bildirim kanalının sesi), iPhone'da ilk 29 saniye (`ezan_kisa.wav`; iPhone daha uzun bildirim sesi çalmaz). İkisi tek bir kayıttan `scripts/ezan-hazirla.js` ile üretilir. Kayıt henüz yok: sahibi izinli bir kayıt bulup gönderecek.
   - Telefon sessizdeyken: kullanıcı seçer ("Sessizdeyken de ezan oku", varsayılan kapalı; açıksa Android alarm sesiyle okur). iPhone sessizdeyken okumaz.
   - Susturmak: bildirimi kaydırmak, "Sustur", "Kıldım" ya da bildirime dokunmak. Vakitten önce hatırlatma ayrı (kısa uyarı).
-  - "Vakitte ezan okunsun" anahtarı (Bildirimler → Ezan sesi; varsayılan açık): kapatılınca ezan seçili vakitlerde ve sahurda kısa uyarı çalar. Her vakit için ayrıca Ezan / Kısa uyarı / Sessiz seçilebilir.
+  - "Vakitte ezan okunsun" anahtarı (Bildirimler → Ezan sesi; varsayılan açık): kapatılınca ezan seçili vakitlerde ve sahurda kısa uyarı çalar. Her vakit için ayrıca Ezan / Yumuşak zil / Kısa uyarı / Sessiz seçilebilir; seçenekler açıkça listelenir (dokundukça değişen gizli düğme kaldırıldı).
+- **Yumuşak zil** (`assets/sounds/zil.wav`, Aralık 2026): uygulama için ffmpeg ile üretilmiş iki notalı kısa zil, telifsiz. Vakitten önce, günlük içerik, Cuma ve oruç hatırlatmalarının varsayılan sesi; "Hatırlatma sesi" ile Kısa uyarı ya da Sessiz seçilebilir. Sesli dua uyarısı: sahibi şimdilik zili seçti; izinli bir dua kaydı gelince eklenecek.
+- **Cuma namazı hatırlatması** (varsayılan açık): Cuma öğle ezanından 30, 45 (varsayılan) ya da 60 dk önce; gusül, güzel koku ve erken gitme sünnetini hatırlatır.
+- **Nafile oruç hatırlatmaları** (`nafileSebepleri`, `src/core/scheduler.ts`): bir akşam önce (20.00, 21.00 varsayılan ya da 22.00) "Yarın … oruç tutmak ister misin?" sorulur; bildirimdeki "Niyet ettim" o gecenin sahur alarmını kurar (imsaktan sahur ayarındaki kadar önce, yoksa 45 dk). Uygulama kapalıyken basılsa da sahur alarmı hemen kurulur, niyet uygulama açılınca oruç kaydına işlenir.
+  - Pazartesi-Perşembe ve Arefe-Aşure (Kurban arefesi, Aşure ve bir önceki gün) varsayılan açık; Eyyâm-ı bîz (hicrî 13-14-15) ve Şevval'in 6 günü (Şevval'de Pazartesi-Perşembeler, 6 niyete kadar) varsayılan kapalı.
+  - Ramazan'da ve bayram günlerinde sorulmaz. Eyyâm-ı bîz ve Şevval yalnızca ay başı Diyanet takviminden bilinen aylarda sorulur (`KNOWN_MONTH_STARTS`, `src/core/calendar.ts`; her yıl Diyanet'in yeni takvimiyle güncellenmeli), yanlış gün söylememek için.
+  - Oruç takibi ekranında "Yarın oruç tutacak mısın?": nafile ya da kaza orucuna niyet, niyetlerim listesi, vazgeç; bu yıl tutulan nafile oruç sayısı.
+- 2027 dini günlerine Hicrî yılbaşı (6 Haziran), Aşure (15 Haziran), Mevlid Kandili (13 Ağustos) ve Miraç Kandili (24 Aralık) eklendi.
 - Uzaktan genel hatırlatıcılar: Firebase Cloud Messaging; her telefon `genel_hatirlaticilar` konusuna abone olur, Firebase panelinden herkese gönderilir.
 - iPhone'da aynı anda en fazla 64 bekleyen bildirim olabilir. Android 14'te tam zamanlı alarm izni ayrıca istenir.
 - **Kaza hesabı** (Aralık 2026, `src/core/kaza.ts`, ekran `app/kaza-hesap.tsx`): erkek ya da kadın seçilir; namazın farz olduğu tarih (ya da doğum tarihi ve ergenlik yaşı) ile düzenli kılmaya başlanan tarih arasındaki her gün için her vakitten bir kaza (vitir isteğe bağlı, varsayılan açık).
@@ -137,7 +145,8 @@ Ayrıntılar: [plan-agac-temalar-plus.md](plan-agac-temalar-plus.md).
 - Kalıcı uygulama adı.
 - Diyanet kaydı ve sunucudaki uç nokta yollarının doğrulanması.
 - GitHub, Vercel ve Expo kurulumu; mağaza hesapları.
-- Kur'an sesi için kaynak ve lisans.
+- Kur'an sesi: AlQuran Cloud (hafızlar); ücretli sürümden önce izin.
+- Yeni arayüz taslaklarının onayı ve uygulanması.
 - Okunuş ve meal kaynaklarının kullanım izinleri (Diyanet meali, Açık Kuran CC BY-NC-SA, AlQuran Cloud çevirmenleri).
 - Ağaç, kuş ve tema çizimleri için çizer.
 - Tasarım panosunun 7 aşama ve 3 + 7 temaya göre güncellenmesi.

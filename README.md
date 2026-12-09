@@ -41,7 +41,7 @@ Ağacım görevleri, kullanıcı ilgili işi yapınca kendiliğinden işaretleni
 ```bash
 npm install
 npm run typecheck      # uygulamanın tür denetimi
-npm run test:core      # 70 çekirdek test (kıble yumuşatma, zekât ve fitre, oruç takibi, Kur'an sesi, tecvid, vakit hesabı, bildirim planı, Supabase satırı, Aladhan, vakit servisleri, Kur'an meal/okunuş, kaza hesabı ve gün sonu takibi, ek görevler, ibadet rehberi ve Elif Be içeriği, dualar, hatim, Ağacım…)
+npm run test:core      # 73 çekirdek test (nafile oruç ve Cuma hatırlatmaları, niyet ve sahur, kıble yumuşatma, zekât ve fitre, oruç takibi, Kur'an sesi, tecvid, vakit hesabı, bildirim planı, Supabase satırı, Aladhan, vakit servisleri, Kur'an meal/okunuş, kaza hesabı ve gün sonu takibi, ek görevler, ibadet rehberi ve Elif Be içeriği, dualar, hatim, Ağacım…)
 npm run test:server    # hatim sunucusu, taklit bir veritabanıyla uçtan uca (14 deneme)
 npx expo start         # geliştirme
 ```
@@ -86,6 +86,7 @@ Kurulum adımları:
 - [ ] Kur'an metninin bir hafız tarafından kontrolü; Tanzil kullanım koşullarının yeniden okunması.
 - [ ] İbadet rehberi (`src/data/ilmihal.ts`: iman, İslam, abdest, gusül, teyemmüm, namaz, teheccüd, tövbe, umre, hac), çizimler, sünnetler (`src/data/sunnetler.ts`), Elif Be (`src/data/elifba.ts`), tecvid dersleri (`src/data/tecvid.ts`) ve zekât/fitre/fidye açıklamaları (`app/(tabs)/(bugun)/rehber/zekat.tsx`) bir hocanın kontrolünden geçecek (kontrol edilen konuda `kontrol: true`).
 - [ ] Kur'an dinleme sesleri (AlQuran Cloud, hafızlar): ücretli sürümden önce izin ya da izinli kayıt.
+- [ ] Hicrî ay başları (`KNOWN_MONTH_STARTS`) ve dini günler (`HOLY_DAYS`) Diyanet'in yeni yıl takvimiyle güncellenecek (Eyyâm-ı bîz ve Şevval hatırlatmaları buna bağlı).
 - [ ] 2027 fitre tutarı: Diyanet açıklayınca Supabase → Table Editor → `uygulama_ayarlari` → `fitre` satırındaki `yil`, `fitre`, `fidye` değiştirilecek.
 - [ ] Ezan kaydı: izinli bir kayıt `scripts/ezan-hazirla.js` ile eklenecek (`assets/sounds/README.md`).
 - [ ] Okunuş ve meal kaynaklarının izinleri: Diyanet meali için Diyanet'ten yazılı izin; Açık Kuran CC BY-NC-SA 4.0 (ticari olmayan); AlQuran Cloud çevirmenleri (`src/data/kuran/KAYNAK.md`).

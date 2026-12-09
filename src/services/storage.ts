@@ -11,6 +11,8 @@ export const KEYS = {
   prefs: 'vakit.prefs.v1',
   diyanetCache: 'vakit.diyanet.v1',
   pendingActions: 'vakit.pending.v1',
+  /** Bildirimdeki "Niyet ettim" (uygulama kapalıyken basılanlar) */
+  pendingNiyet: 'vakit.pendingniyet.v1',
   zikir: 'vakit.zikir.v1',
   /** Aladhan'dan inen aylık vakitler */
   aylikVakit: 'vakit.aylik.v1',

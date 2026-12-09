@@ -9,7 +9,7 @@ export default function VakitBildirimleri() {
     <Page title="Namaz vakitleri">
       <PrayerNotificationList />
       <Text style={{ marginHorizontal: 4, fontSize: c.fs(12), lineHeight: c.fs(18), color: c.muted }}>
-        Ses düğmesine dokundukça Ezan, Kısa uyarı ve Sessiz arasında değişir. Ezan sesi kaydı eklenene kadar telefonun bildirim sesi çalar.
+        Ses düğmesine dokununca Ezan, Yumuşak zil, Kısa uyarı ve Sessiz arasından seçersin. Ezan sesi kaydı eklenene kadar ezan yerine telefonun bildirim sesi çalar.
       </Text>
     </Page>
   );

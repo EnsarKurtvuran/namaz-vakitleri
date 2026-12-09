@@ -6,14 +6,15 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { AppState as RNAppState } from 'react-native';
 import { agacBirlestir, AgacKaydi, yapraklar } from '../core/agac';
-import { agacKaydi } from './kayitlar';
+import { agacKaydi, orucKaydi } from './kayitlar';
+import { niyetEt } from '../core/oruc';
 import { HOLY_DAYS } from '../core/calendar';
 import { DayTimes } from '../core/prayer';
 import { DEFAULT_SETTINGS, NotificationSettings } from '../core/scheduler';
 import { newlyUnlocked, THEMES, treeStage } from '../core/themes';
 import { DateKey, toLocal } from '../core/time';
 import { EMPTY_TRACKING, TrackingAction, trackingReducer, TrackingState } from '../core/tracking';
-import { listenForActions, setupNotifications, takePending } from '../services/notifications';
+import { listenForActions, setupNotifications, takePending, takePendingNiyet } from '../services/notifications';
 import { gunlukYenilemeyiKaydet } from '../services/arkaPlan';
 import { ayarlariGonder } from '../services/bulut';
 import { fcmBaslat } from '../services/fcm';
@@ -71,6 +72,14 @@ interface AppContextValue {
   newThemeIds: string[];
 }
 
+/** Bildirimden basılan "Niyet ettim"leri oruç kaydına işler. */
+async function niyetleriIsle(): Promise<void> {
+  const pending = await takePendingNiyet();
+  if (!pending.length) return;
+  await orucKaydi.hazir();
+  orucKaydi.set((k) => pending.reduce((acc, p) => (acc.niyetler[p.date] ? acc : niyetEt(acc, p.date, 'nafile')), k));
+}
+
 const AppContext = createContext<AppContextValue | null>(null);
 
 function readNow(offsetMin: number): Now {
@@ -119,6 +128,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           leaves: yapraklar(await agacKaydi.hazir())
         });
         for (const k of await takePending()) dispatch({ type: 'set', date: k.date, namaz: k.namaz, value: true });
+        await niyetleriIsle().catch(() => {});
         await setupNotifications().catch(() => {});
       } finally {
         restored.current = true;
@@ -136,6 +146,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       if (state === 'active') {
         tick();
         for (const k of await takePending()) dispatch({ type: 'set', date: k.date, namaz: k.namaz, value: true });
+        await niyetleriIsle().catch(() => {});
       }
     });
     return () => {
@@ -149,6 +160,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     () =>
       listenForActions(async () => {
         for (const k of await takePending()) dispatch({ type: 'set', date: k.date, namaz: k.namaz, value: true });
+        await niyetleriIsle().catch(() => {});
       }),
     []
   );
@@ -219,11 +231,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     return () => clearTimeout(t);
   }, [ready, place.name, place.diyanetId, settings]);
 
+  // Niyet edilen oruçlar değişince (oruç ekranı ya da bildirim) sahur alarmları yeniden kurulsun
+  const [oruc] = orucKaydi.use();
+  const niyetImzasi = Object.keys(oruc.niyetler).sort().join(',');
+
   const refreshNotifications = useCallback(async () => {
     if (!ready) return;
     await bildirimleriKur(place, settings);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready, place, settings, now.date, vakitSurumu]);
+  }, [ready, place, settings, now.date, vakitSurumu, niyetImzasi]);
 
   useEffect(() => {
     if (ready) refreshNotifications();

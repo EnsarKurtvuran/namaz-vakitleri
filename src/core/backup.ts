@@ -126,7 +126,7 @@ function readSettings(v: unknown): NotificationSettings {
   if (isObj(v.prayers)) {
     for (const id of Object.keys(d.prayers) as (keyof NotificationSettings['prayers'])[]) {
       const p = v.prayers[id];
-      if (isObj(p) && typeof p.on === 'boolean' && (p.sound === 'ezan' || p.sound === 'kisa' || p.sound === 'sessiz')) {
+      if (isObj(p) && typeof p.on === 'boolean' && (p.sound === 'ezan' || p.sound === 'zil' || p.sound === 'kisa' || p.sound === 'sessiz')) {
         out.prayers[id] = { on: p.on, sound: p.sound };
       }
     }
@@ -151,6 +151,17 @@ function readSettings(v: unknown): NotificationSettings {
   }
   if (isObj(v) && typeof v.ezanSessizde === 'boolean') out.ezanSessizde = v.ezanSessizde;
   if (isObj(v) && typeof v.ezanKapali === 'boolean') out.ezanKapali = v.ezanKapali;
+  if (isObj(v) && isObj(v.nafile)) {
+    const n = v.nafile;
+    const b = (x: unknown) => x === true;
+    if (typeof n.at === 'number' && n.at >= 0 && n.at < 1440) {
+      out.nafile = { pazartesiPersembe: b(n.pazartesiPersembe), eyyamiBiz: b(n.eyyamiBiz), arefeAsure: b(n.arefeAsure), sevval: b(n.sevval), at: Math.round(n.at) };
+    }
+  }
+  if (isObj(v) && isObj(v.cumaNamazi) && typeof v.cumaNamazi.on === 'boolean' && typeof v.cumaNamazi.beforeMin === 'number' && v.cumaNamazi.beforeMin >= 0 && v.cumaNamazi.beforeMin <= 180) {
+    out.cumaNamazi = { on: v.cumaNamazi.on, beforeMin: Math.round(v.cumaNamazi.beforeMin) };
+  }
+  if (isObj(v) && (v.hatirlatmaSesi === 'zil' || v.hatirlatmaSesi === 'kisa' || v.hatirlatmaSesi === 'sessiz')) out.hatirlatmaSesi = v.hatirlatmaSesi;
   return out;
 }
 
