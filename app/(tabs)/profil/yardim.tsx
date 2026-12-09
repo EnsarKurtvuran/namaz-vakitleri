@@ -12,8 +12,8 @@ const EPOSTA = ((Constants.expoConfig?.extra as { destekEposta?: string } | unde
 const SORULAR: { s: string; c: string; git?: { ad: string; href: string } }[] = [
   {
     s: 'Ezan ya da bildirim gelmiyor',
-    c: 'Bazı telefonlar (özellikle Xiaomi, Samsung, Oppo) pil tasarrufu için bildirimleri geciktirir. Uyarılar ve sesler ekranındaki kontrol listesini uygula; deneme bildirimiyle sına.',
-    git: { ad: 'Uyarılar ve sesler', href: '/profil/bildirimler' }
+    c: 'Bazı telefonlar (özellikle Xiaomi, Samsung, Oppo) pil tasarrufu için bildirimleri geciktirir. Telefonunun markasına göre adımları uygula; deneme bildirimiyle sına.',
+    git: { ad: 'Ezan zamanında gelsin', href: '/profil/pil' }
   },
   {
     s: 'Vakit camiyle tutmuyor',

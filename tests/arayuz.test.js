@@ -57,3 +57,14 @@ test('günün sözü: âlimler ve Yunus Emre karışık, art arda iki gün aynı
   for (let i = 0; i < SOZLER.length; i++) assert.notEqual(SOZLER[i].kaynak, SOZLER[(i + 1) % SOZLER.length].kaynak);
   assert.ok(gununOgesi(SOZLER, '2026-12-09').metin.length > 0);
 });
+
+test('pil rehberi: marka Android adından bulunur, her markada adım var', () => {
+  const pil = require('../build/core/pilAyari');
+  assert.equal(pil.markaBul('Xiaomi', 'Redmi'), 'xiaomi');
+  assert.equal(pil.markaBul('samsung', 'samsung'), 'samsung');
+  assert.equal(pil.markaBul('HONOR', ''), 'huawei');
+  assert.equal(pil.markaBul('OnePlus', 'OnePlus'), 'oppo');
+  assert.equal(pil.markaBul('', ''), 'diger');
+  assert.equal(pil.markaBul(null, undefined), 'diger');
+  for (const m of Object.keys(pil.PIL_REHBERI)) assert.ok(pil.pilRehberi(m).adimlar.length >= 3);
+});
