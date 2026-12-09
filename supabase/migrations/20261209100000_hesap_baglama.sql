@@ -9,7 +9,7 @@ comment on column public.user_settings.katildi is 'Kullanıcının uygulamaya il
 
 -- 2. Hesap silme (Google Play kuralı: hesap açılabilen uygulamada uygulama içinden silinebilmeli).
 --    Kullanıcı yalnızca kendi hesabını silebilir; ayarları ve hatim kayıtları da silinir.
---    (Sahibinin onayıyla uygulanacak.)
+--    (Sahibinin onayıyla 9 Aralık 2026'da uygulandı.)
 create or replace function public.hesabimi_sil()
 returns void
 language plpgsql

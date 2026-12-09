@@ -74,7 +74,7 @@ Uygulamadaki düğmeler hazır; çalışması için Supabase panelinde şu ayarl
 2. **Supabase › Authentication › Sign In / Providers**: "Allow manual linking" (hesap bağlama) açık olsun; "Anonymous sign-ins" zaten açık.
 3. **Google**: Google Cloud Console'da OAuth istemcisi (Web application) oluştur; "Authorized redirect URI" olarak `https://eukxdowlcalwlxmhmlnj.supabase.co/auth/v1/callback` yaz. Client ID ve Client Secret'i Supabase › Providers › Google'a gir.
 4. **Apple** (Apple Developer hesabı açılınca): Supabase › Providers › Apple'ı aç; "Client IDs" alanına uygulamanın paket kimliğini (`app.json` › `ios.bundleIdentifier`) yaz. iPhone'da Apple'ın kendi penceresi kullanılır.
-5. Hesap silme: `supabase/migrations/20261209100000_hesap_baglama.sql` içindeki `hesabimi_sil` fonksiyonu Supabase'e uygulanmalı (onayınla uygulanır).
+5. Hesap silme fonksiyonu (`hesabimi_sil`) Supabase'e uygulandı; ek bir şey gerekmez.
 
 ## Sunucu (`server/`)
 

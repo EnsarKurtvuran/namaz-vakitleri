@@ -148,7 +148,7 @@ Ayrıntılar: [plan-agac-temalar-plus.md](plan-agac-temalar-plus.md).
 - Diyanet kaydı ve sunucudaki uç nokta yollarının doğrulanması.
 - GitHub, Vercel ve Expo kurulumu; mağaza hesapları.
 - Kur'an sesi: AlQuran Cloud (hafızlar); ücretli sürümden önce izin.
-- Supabase'te Google ve Apple girişinin açılması (README › "Google ve Apple ile giriş"); hesap silme fonksiyonunun (`hesabimi_sil`) uygulanması.
+- Supabase'te Google ve Apple girişinin açılması (README › "Google ve Apple ile giriş").
 - Destek e-postası ve gizlilik politikası adresi (`app.json` › `extra.destekEposta`, `extra.gizlilikAdresi`).
 - Okunuş ve meal kaynaklarının kullanım izinleri (Diyanet meali, Açık Kuran CC BY-NC-SA, AlQuran Cloud çevirmenleri).
 - Ağaç, kuş ve tema çizimleri için çizer.
