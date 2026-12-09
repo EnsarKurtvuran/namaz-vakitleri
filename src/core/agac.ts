@@ -27,14 +27,14 @@ export interface Gorev {
 }
 
 export const GOREVLER: Record<GorevId, Gorev> = {
-  zikir33: { id: 'zikir33', ad: '33 Sübhânallah', nerede: 'Zikirmatik', href: '/zikirmatik' },
-  sabahDuasi: { id: 'sabahDuasi', ad: 'Sabah duasını oku', nerede: 'Dualar', href: '/dualar/sabah' },
+  zikir33: { id: 'zikir33', ad: '33 Sübhânallah', nerede: 'Zikirmatik', href: '/ibadet/zikirmatik' },
+  sabahDuasi: { id: 'sabahDuasi', ad: 'Sabah duasını oku', nerede: 'Dualar', href: '/ibadet/dualar/sabah' },
   sozGonder: { id: 'sozGonder', ad: 'Günün sözünü birine gönder', nerede: 'Paylaş', href: '/paylas?sekme=2' },
   kuranSayfa: { id: 'kuranSayfa', ad: "Bir sayfa Kur'an oku", nerede: "Kur'an", href: '/kuran' },
-  ayetelkursi: { id: 'ayetelkursi', ad: "Âyetü'l-Kürsî oku", nerede: 'Dualar', href: '/dualar/ayetelkursi' },
+  ayetelkursi: { id: 'ayetelkursi', ad: "Âyetü'l-Kürsî oku", nerede: 'Dualar', href: '/ibadet/dualar/ayetelkursi' },
   namazIsaret: { id: 'namazIsaret', ad: 'Kıldığın bir namazı işaretle', nerede: 'Bugün', href: '/' },
-  aksamDuasi: { id: 'aksamDuasi', ad: 'Akşam duasını oku', nerede: 'Dualar', href: '/dualar/aksam' },
-  hatimOku: { id: 'hatimOku', ad: 'Hatimdeki cüzünden oku', nerede: 'Hatim', href: '/hatim' }
+  aksamDuasi: { id: 'aksamDuasi', ad: 'Akşam duasını oku', nerede: 'Dualar', href: '/ibadet/dualar/aksam' },
+  hatimOku: { id: 'hatimOku', ad: 'Hatimdeki cüzünden oku', nerede: 'Hatim', href: '/kuran?mod=hatim' }
 };
 
 /** Her gün sırayla değişen üçlüler; ilk görev hep kolay olanlardan */

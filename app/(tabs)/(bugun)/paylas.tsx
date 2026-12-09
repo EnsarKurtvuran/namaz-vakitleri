@@ -2,11 +2,13 @@
  * Günün içerikleri ve mesaj görselleri: günün ayeti, hadisi, sözü; kandil mesajı ya da
  * (Perşembe akşam ezanından Cuma akşam ezanına kadar) Cuma mesajı.
  * Görsel 9:16 (WhatsApp durumu, Instagram hikâyesi) olarak paylaşılır ya da galeriye kaydedilir.
+ * Karta dokununca arka plan sıradaki renge geçer (Instagram hikâyesi gibi); son seçilen renk hatırlanır.
  * Kur'an ekranından bir ayetle de açılır (?ayet=<genel sıra>).
  */
 import { useLocalSearchParams } from 'expo-router';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useRef, useState } from 'react';
-import { HostInstance, Pressable, Text, View } from 'react-native';
+import { HostInstance, Pressable, ScrollView, Text, View } from 'react-native';
 import { yakinKandil } from '../../../src/core/calendar';
 import { ayetAdi, ayetYeri } from '../../../src/core/kuran';
 import { cumaDurumu, haftaninOgesi } from '../../../src/core/cuma';
@@ -14,7 +16,8 @@ import { AYETLER, CUMA_MESAJLARI, gununOgesi, HADISLER, kandilMesaji, SOZLER } f
 import { ayetMetni } from '../../../src/data/kuran';
 import { gorselKaydet, gorselPaylas } from '../../../src/services/device';
 import { useApp } from '../../../src/state/AppState';
-import { gorevTamamla } from '../../../src/state/kayitlar';
+import { gorevTamamla, paylasRenkKaydi } from '../../../src/state/kayitlar';
+import { tapHaptic } from '../../../src/services/device';
 import { showAlert } from '../../../src/ui/alert';
 import { Arapca } from '../../../src/ui/Arapca';
 import { Icon } from '../../../src/ui/Icon';
@@ -31,11 +34,18 @@ interface Icerik {
   buyuk: boolean;
 }
 
-const RENKLER = [
-  { ad: 'Zümrüt', bg: '#0F5A44', fg: '#FFFFFF', ince: '#CFE5DC' },
-  { ad: 'Gece mavisi', bg: '#1D2B4A', fg: '#FFFFFF', ince: '#C9D3EA' },
-  { ad: 'Kum', bg: '#EFE4CF', fg: '#14201B', ince: '#5B4E36' },
-  { ad: 'Mürdüm', bg: '#4A2340', fg: '#FFFFFF', ince: '#E7CFE0' }
+/** Arka planlar: düz renkler ve geçişli renkler (üstten alta). `ince`: başlık, kaynak ve logo rengi. */
+const RENKLER: { ad: string; bg: [string, string]; fg: string; ince: string }[] = [
+  { ad: 'Zümrüt', bg: ['#0F5A44', '#0F5A44'], fg: '#FFFFFF', ince: '#CFE5DC' },
+  { ad: 'Gün doğumu', bg: ['#F4A259', '#B23A6E'], fg: '#FFFFFF', ince: '#FCE3D3' },
+  { ad: 'Gece mavisi', bg: ['#1D2B4A', '#1D2B4A'], fg: '#FFFFFF', ince: '#C9D3EA' },
+  { ad: 'Deniz', bg: ['#2C8C99', '#0E2954'], fg: '#FFFFFF', ince: '#D2ECEF' },
+  { ad: 'Kum', bg: ['#EFE4CF', '#EFE4CF'], fg: '#14201B', ince: '#5B4E36' },
+  { ad: 'Lavanta', bg: ['#9B8AD0', '#4A3B78'], fg: '#FFFFFF', ince: '#ECE6FA' },
+  { ad: 'Mürdüm', bg: ['#4A2340', '#4A2340'], fg: '#FFFFFF', ince: '#E7CFE0' },
+  { ad: 'Orman', bg: ['#3F8F5B', '#123524'], fg: '#FFFFFF', ince: '#D8EEDD' },
+  { ad: 'Altın', bg: ['#F3D9A4', '#D49A3E'], fg: '#2B1D07', ince: '#5E4115' },
+  { ad: 'Gece', bg: ['#2E3359', '#0B0E1F'], fg: '#FFFFFF', ince: '#C9CDEB' }
 ];
 
 export default function Paylas() {
@@ -43,7 +53,12 @@ export default function Paylas() {
   const { now, getDay } = useApp();
   const p = useLocalSearchParams<{ sekme?: string; ayet?: string }>();
   const kart = useRef<HostInstance>(null);
-  const [renk, setRenk] = useState(0);
+  const [renkHam, setRenk] = paylasRenkKaydi.use();
+  const renk = renkHam % RENKLER.length;
+  const sonrakiRenk = () => {
+    tapHaptic();
+    setRenk((renk + 1) % RENKLER.length);
+  };
   const [mesgul, setMesgul] = useState(false);
 
   const ozelAyet = p.ayet != null && p.ayet !== '' ? Number(p.ayet) : null;
@@ -75,7 +90,9 @@ export default function Paylas() {
     { sekme: 'Günün sözü', ust: 'Günün sözü', ana: soz.metin, kaynak: soz.kaynak, buyuk: true },
     ...(ozel ? [ozel] : [])
   ];
-  const [sira, setSira] = useState(() => Math.max(0, Math.min(icerikler.length - 1, Number(p.sekme) || (ozel && ozelAyet == null ? 3 : 0))));
+  // Bugün'deki hikâyeden gelinince o sekme açılır ("0" = Günün ayeti; eskiden 0 boş sayılıp kandil açılıyordu)
+  const istenen = p.sekme != null && p.sekme !== '' && Number.isFinite(Number(p.sekme)) ? Number(p.sekme) : null;
+  const [sira, setSira] = useState(() => Math.max(0, Math.min(icerikler.length - 1, istenen ?? (ozel && ozelAyet == null ? 3 : 0))));
   const it = icerikler[Math.min(sira, icerikler.length - 1)];
   const r = RENKLER[renk];
   const uzunAr = (it.ar?.length ?? 0) > 120;
@@ -121,14 +138,15 @@ export default function Paylas() {
         ))}
       </View>
 
-      <View style={{ alignItems: 'center' }}>
+      <Pressable onPress={sonrakiRenk} accessibilityRole="button" accessibilityHint="Arka plan rengini değiştirir" style={{ alignItems: 'center' }}>
         <View
           ref={kart}
           collapsable={false}
           accessibilityRole="image"
-          accessibilityLabel={`${it.sekme} görseli: ${it.ana || it.kaynak}`}
-          style={{ width: 270, height: 480, borderRadius: 22, overflow: 'hidden', backgroundColor: r.bg, paddingHorizontal: 24, paddingTop: 56, paddingBottom: 52, justifyContent: 'center', alignItems: 'center' }}
+          accessibilityLabel={`${it.sekme} görseli: ${it.ana || it.kaynak}. Rengi değiştirmek için dokun.`}
+          style={{ width: 270, height: 480, borderRadius: 22, overflow: 'hidden', backgroundColor: r.bg[1], paddingHorizontal: 24, paddingTop: 56, paddingBottom: 52, justifyContent: 'center', alignItems: 'center' }}
         >
+          <LinearGradient colors={r.bg} start={{ x: 0.2, y: 0 }} end={{ x: 0.8, y: 1 }} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} />
           <Text style={{ position: 'absolute', top: 24, fontSize: 12, fontWeight: '700', letterSpacing: 1.5, color: r.ince }} maxFontSizeMultiplier={1}>
             {it.ust.toLocaleUpperCase('tr-TR')}
           </Text>
@@ -154,10 +172,10 @@ export default function Paylas() {
             </Text>
           </View>
         </View>
-      </View>
+      </Pressable>
+      <Text style={{ marginTop: -4, fontSize: c.fs(13), color: c.muted, textAlign: 'center' }}>Rengi değiştirmek için karta dokun</Text>
 
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 12 }}>
-        <Text style={{ fontSize: c.fs(14), color: c.muted }}>Renk</Text>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingHorizontal: 4, alignItems: 'center' }}>
         {RENKLER.map((x, i) => (
           <Pressable
             key={x.ad}
@@ -165,10 +183,12 @@ export default function Paylas() {
             accessibilityRole="radio"
             accessibilityState={{ checked: i === renk }}
             accessibilityLabel={x.ad}
-            style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: x.bg, borderWidth: i === renk ? 3 : 1, borderColor: i === renk ? c.amber : c.border }}
-          />
+            style={{ width: 40, height: 40, borderRadius: 20, overflow: 'hidden', borderWidth: i === renk ? 3 : 1, borderColor: i === renk ? c.amber : c.border }}
+          >
+            <LinearGradient colors={x.bg} start={{ x: 0.2, y: 0 }} end={{ x: 0.8, y: 1 }} style={{ flex: 1 }} />
+          </Pressable>
         ))}
-      </View>
+      </ScrollView>
 
       <View style={{ flexDirection: 'row', gap: 10 }}>
         <View style={{ flex: 3 }}>

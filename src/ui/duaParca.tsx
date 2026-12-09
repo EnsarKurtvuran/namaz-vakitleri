@@ -7,7 +7,7 @@ import { usePalette } from './theme';
 /** Duayı açar; uzun sureler Kur'an sekmesinde açılır */
 export function duaAc(d: Dua) {
   if (d.kuranSure) router.push({ pathname: '/oku', params: { sure: String(d.kuranSure) } });
-  else router.push({ pathname: '/dualar/[id]', params: { id: d.id } });
+  else router.push({ pathname: '/ibadet/dualar/[id]', params: { id: d.id } });
 }
 
 /** Yuvarlak işaret kutusu (okundu) */

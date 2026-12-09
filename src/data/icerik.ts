@@ -4,7 +4,10 @@
  * - Ayetlerin Arapçası Kur'an metninden gelir (kelime sırasıyla bir bölümü alınabilir).
  *   Türkçe anlamlar bu proje için yazıldı; lisanslı meal gelince onunla değiştirilecek.
  * - Hadisler bilinen sahih kaynaklardan, kaynaklarıyla birlikte.
- * - Sözler Yunus Emre'nin divanından (telif süresi dolmuş).
+ * - Sözler: Yunus Emre'nin divanından (14. yüzyıl; telif süresi çoktan dolmuş) ve büyük âlimlerden.
+ *   Âlimlerin sözleri bilinen eserlerde geçenlerden seçildi (kaynak alanında kimin olduğu yazar),
+ *   Türkçeleri bu proje için yazıldı; çeviriler başkasından kopyalanmadı, telif sorunu yok.
+ *   Sözü kime ait olduğu tartışmalı olanlar (ör. "Gel ne olursan ol", "Yaratılanı hoş gör") bilerek alınmadı.
  * - Cuma ve kandil mesajları bu proje için yazıldı.
  *
  * YAYINDAN ÖNCE: Anlamlar, hadis metinleri ve kaynak numaraları bir hocanın kontrolünden geçecek.
@@ -74,9 +77,27 @@ export interface Soz {
 
 export const SOZLER: Soz[] = [
   { metin: 'Gelin tanış olalım, işi kolay kılalım\nSevelim sevilelim, dünya kimseye kalmaz', kaynak: 'Yunus Emre' },
+  { metin: 'Hesaba çekilmeden önce kendinizi hesaba çekin.', kaynak: 'Hz. Ömer' },
+  { metin: 'Nice küçük amel vardır ki niyet onu büyütür; nice büyük amel de vardır ki niyet onu küçültür.', kaynak: 'Abdullah b. Mübârek' },
   { metin: 'Ben gelmedim dava için, benim işim sevi için\nDostun evi gönüllerdir, gönüller yapmaya geldim', kaynak: 'Yunus Emre' },
+  { metin: 'Ey insan! Sen ancak günlerden ibaretsin; bir gün geçince senden de bir parça gider.', kaynak: 'Hasan-ı Basrî' },
+  { metin: 'İlim ezberlenen değil, fayda verendir.', kaynak: 'İmam Şâfiî' },
+  { metin: 'Söz ola kese savaşı, söz ola kestire başı\nSöz ola ağulu aşı bal ile yağ ede bir söz', kaynak: 'Yunus Emre' },
+  { metin: 'Niyetimi düzeltmek kadar zorlandığım hiçbir şey olmadı.', kaynak: 'Süfyân-ı Sevrî' },
+  { metin: 'Sözünü amelinden sayan az konuşur.', kaynak: 'Ömer b. Abdülazîz' },
   { metin: 'Bir kez gönül yıktın ise, bu kıldığın namaz değil\nYetmiş iki millet dahi elin yüzün yumaz değil', kaynak: 'Yunus Emre' },
-  { metin: 'Hak bir gönül verdi bana, hâ demeden hayran olur\nBir dem gelir şâdân olur, bir dem gelir giryân olur', kaynak: 'Yunus Emre' }
+  { metin: 'İnsanlar için ameli bırakmak riyâdır; insanlar için amel etmek şirktir. İhlâs, Allah\'ın seni bu ikisinden korumasıdır.', kaynak: 'Fudayl b. Iyâz' },
+  { metin: 'İlim çok rivayet etmek değildir; ilim, Allah\'ın dilediği kalbe koyduğu bir nurdur.', kaynak: 'İmam Mâlik' },
+  { metin: 'Mal sahibi mülk sahibi, hani bunun ilk sahibi\nMal da yalan mülk de yalan, var biraz da sen oyalan', kaynak: 'Yunus Emre' },
+  { metin: 'Fıkıh, kişinin lehine ve aleyhine olanı bilmesidir.', kaynak: 'İmam-ı Âzam Ebû Hanîfe' },
+  { metin: 'Kardeşine gizlice öğüt veren onu güzelleştirmiş, herkesin önünde öğüt veren onu utandırmış olur.', kaynak: 'İmam Şâfiî' },
+  { metin: 'Bir hata işlediğinde ümidinin azalması, amellerine güvendiğinin işaretidir.', kaynak: "İbn Atâullah el-İskenderî, el-Hikem" },
+  { metin: 'Sen sana ne sanırsan ayruğa da onu san\nDört kitabın manası budur eğer var ise', kaynak: 'Yunus Emre' },
+  { metin: 'Amelsiz ilim deliliktir; ilimsiz amel ise olmaz.', kaynak: "İmam Gazâlî, Eyyühe'l-veled" },
+  { metin: 'Kalpte bir dağınıklık vardır ki onu ancak Allah\'a yönelmek toparlar.', kaynak: 'İbnü\'l-Kayyim' },
+  { metin: 'Hak bir gönül verdi bana, hâ demeden hayran olur\nBir dem gelir şâdân olur, bir dem gelir giryân olur', kaynak: 'Yunus Emre' },
+  { metin: 'Mürekkep hokkasıyla mezara kadar.', kaynak: 'Ahmed b. Hanbel (ölene kadar öğrenmek üzerine)' },
+  { metin: 'Dinle, bu ney nasıl anlatıyor; ayrılıklardan nasıl şikâyet ediyor.', kaynak: 'Mevlânâ, Mesnevî' }
 ];
 
 /**

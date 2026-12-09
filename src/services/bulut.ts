@@ -8,8 +8,8 @@
  * Uygulama internetsiz önce çalışır: ayarlar her zaman telefonda durur, buraya yalnızca kopyası gider.
  * İnternet yoksa ya da Supabase ayarlanmamışsa sessizce vazgeçilir, bir sonraki açılışta yeniden denenir.
  *
- * Not: misafir kimliği uygulama silinince ya da başka telefona geçince kaybolur. Ayarları yeni telefona
- * taşımak için ileride misafir hesabına e-posta / Apple / Google girişi bağlanabilir.
+ * Misafir kimliği uygulama silinince ya da başka telefona geçince kaybolur. Kullanıcı Profil'den misafir
+ * hesabına Google ya da Apple bağlarsa aynı hesaba yeni telefonda da girebilir (src/services/hesap.ts).
  */
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
@@ -27,14 +27,16 @@ export const bulutAyarli = !!(URL && KEY);
 
 let istemci: SupabaseClient | null = null;
 
-function supabase(): SupabaseClient {
+export function supabase(): SupabaseClient {
   if (!istemci) {
     istemci = createClient(URL, KEY, {
       auth: {
         storage: AsyncStorage,
         autoRefreshToken: true,
         persistSession: true,
-        detectSessionInUrl: false
+        detectSessionInUrl: false,
+        // Google ile bağlanmada tarayıcıdan dönen kod uygulamada oturuma çevrilir (src/services/hesap.ts)
+        flowType: 'pkce'
       }
     });
     if (Platform.OS !== 'web') {
@@ -49,7 +51,7 @@ function supabase(): SupabaseClient {
 }
 
 /** Misafir oturumunu açar (varsa var olanı kullanır). Kullanıcı numarasını döndürür. */
-async function misafirGirisi(): Promise<string | null> {
+export async function misafirGirisi(): Promise<string | null> {
   const c = supabase();
   const { data } = await c.auth.getSession();
   if (data.session?.user) return data.session.user.id;

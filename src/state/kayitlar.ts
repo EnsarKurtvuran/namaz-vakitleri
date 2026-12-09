@@ -91,6 +91,8 @@ export interface HatimKaydi {
   secili: string | null;
   /** Bu telefonun hatimlerdeki adı */
   ad: string;
+  /** Açık hatimlerde (hatim arkadaşı) ilim görünsün mü; varsayılan hayır ("Bir kardeşin") */
+  ilGoster?: boolean;
 }
 
 export const hatimKaydi = kayit<HatimKaydi>('vakit.hatim.v1', { hatimler: [], secili: null, ad: '' }, (ham) => {
@@ -98,7 +100,7 @@ export const hatimKaydi = kayit<HatimKaydi>('vakit.hatim.v1', { hatimler: [], se
   const hatimler = Array.isArray(h.hatimler)
     ? h.hatimler.filter((x) => x && typeof x.id === 'string' && Array.isArray(x.cuzler) && x.cuzler.length === 30)
     : [];
-  return { hatimler, secili: typeof h.secili === 'string' ? h.secili : null, ad: typeof h.ad === 'string' ? h.ad.slice(0, 30) : '' };
+  return { hatimler, secili: typeof h.secili === 'string' ? h.secili : null, ad: typeof h.ad === 'string' ? h.ad.slice(0, 30) : '', ilGoster: h.ilGoster === true };
 });
 
 // ---------- Üye numarası ----------
@@ -183,3 +185,9 @@ export const sunnetKaydi = kayit<Record<DateKey, string[]>>('vakit.sunnet.v1', {
   }
   return out;
 });
+
+/** Bugün ekranındaki oruç niyeti kartı "Bu sefer değil" denince o gün için gizlenir (gizlenen günün tarihi). */
+export const orucKartiKaydi = kayit<string>('vakit.orucKarti.v1', '', (ham) => (typeof ham === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(ham) ? ham : ''));
+
+/** Paylaşım görselinde son seçilen arka plan rengi (sırası) */
+export const paylasRenkKaydi = kayit<number>('vakit.paylasRenk.v1', 0, (ham) => (typeof ham === 'number' && Number.isInteger(ham) && ham >= 0 && ham < 100 ? ham : 0));

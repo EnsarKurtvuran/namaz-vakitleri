@@ -4,15 +4,15 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
-import { HOLY_DAYS } from '../../../src/core/calendar';
-import { addDays, formatLongDate } from '../../../src/core/time';
-import { HATA_METNI, sunucuVar } from '../../../src/services/hatimSunucu';
-import { useApp } from '../../../src/state/AppState';
-import { hatimOlustur } from '../../../src/state/hatim';
-import { hatimKaydi } from '../../../src/state/kayitlar';
-import { showAlert } from '../../../src/ui/alert';
-import { Card, Page, PrimaryButton } from '../../../src/ui/kit';
-import { usePalette } from '../../../src/ui/theme';
+import { HOLY_DAYS } from '../../../../src/core/calendar';
+import { addDays, formatLongDate } from '../../../../src/core/time';
+import { HATA_METNI, sunucuVar } from '../../../../src/services/hatimSunucu';
+import { useApp } from '../../../../src/state/AppState';
+import { hatimOlustur } from '../../../../src/state/hatim';
+import { hatimKaydi } from '../../../../src/state/kayitlar';
+import { showAlert } from '../../../../src/ui/alert';
+import { Card, Page, PrimaryButton } from '../../../../src/ui/kit';
+import { usePalette } from '../../../../src/ui/theme';
 
 const ADLAR = ['Aile hatmi', 'Ramazan hatmi', 'Cuma hatmi', 'Rahmetli için hatim'];
 
@@ -37,11 +37,28 @@ export default function YeniHatim() {
     if (!ben.trim()) return showAlert('Adını yaz', 'Adın yalnızca bu hatimde görünür.');
     const hd = hedefler.find((x) => x.id === hedef)!;
     setMesgul(true);
-    const r = await hatimOlustur({ ad: ad.trim() || 'Hatim', ben: ben.trim(), hedef: hd.tarih, hedefAdi: hd.id === 'kadir' ? 'Kadir Gecesi' : undefined, bugun: now.date, uzak });
+    const o = { ad: ad.trim() || 'Hatim', ben: ben.trim(), hedef: hd.tarih, hedefAdi: hd.id === 'kadir' ? 'Kadir Gecesi' : undefined, bugun: now.date };
+    const r = await hatimOlustur({ ...o, uzak });
     setMesgul(false);
-    if (!r.ok) return showAlert('Hatim başlatılamadı', HATA_METNI[r.hata] ?? 'Bir sorun oldu.');
-    if (router.canGoBack()) router.back();
-    else router.replace('/hatim');
+    const bitir = () => {
+      if (router.canGoBack()) router.back();
+      else router.replace({ pathname: '/kuran', params: { mod: 'hatim' } });
+    };
+    if (r.ok) return bitir();
+    if (r.hata === 'baglanti' || r.hata === 'sunucu-yok') {
+      // İnternet yoksa hatim telefonda başlatılabilir (davet kodu olmaz; listeyi WhatsApp'ta paylaşırsın)
+      return showAlert('İnternete bağlanılamadı', 'Hatmi şimdilik telefonunda başlatabilirsin: cüzleri sen dağıtır, listeyi WhatsApp\'ta paylaşırsın.', [
+        { text: 'Vazgeç', style: 'cancel' },
+        {
+          text: 'Telefonda başlat',
+          onPress: async () => {
+            const y = await hatimOlustur({ ...o, uzak: false });
+            if (y.ok) bitir();
+          }
+        }
+      ]);
+    }
+    showAlert('Hatim başlatılamadı', HATA_METNI[r.hata] ?? 'Bir sorun oldu.');
   };
 
   const girdi = { height: 50, borderRadius: 14, paddingHorizontal: 14, fontSize: c.fs(16), color: c.text, backgroundColor: c.surface, borderWidth: 1, borderColor: c.border } as const;
@@ -89,8 +106,8 @@ export default function YeniHatim() {
       <Card padded style={{ backgroundColor: c.soft, borderColor: c.soft }}>
         <Text style={{ fontSize: c.fs(14), lineHeight: c.fs(20), color: c.text }}>
           {uzak
-            ? 'Hatmi başlatınca bir davet bağlantısı oluşur. WhatsApp\'ta paylaştığın kişiler bağlantıya dokunup kendi cüzlerini seçer.'
-            : 'Şimdilik hatim telefonunda tutulur: cüzleri sen dağıtır, listeyi WhatsApp\'ta paylaşırsın. Davet bağlantısıyla katılma, sunucu kurulunca açılacak.'}
+            ? 'Hatmi başlatınca bir davet kodu oluşur. WhatsApp\'ta paylaştığın kişiler kodla katılıp kendi cüzlerini seçer.'
+            : 'İnternet bağlantısı yokken hatim telefonunda tutulur: cüzleri sen dağıtır, listeyi WhatsApp\'ta paylaşırsın.'}
         </Text>
       </Card>
 

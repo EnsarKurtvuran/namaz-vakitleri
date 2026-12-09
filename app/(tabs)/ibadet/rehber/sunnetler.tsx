@@ -34,7 +34,7 @@ export default function Sunnetler() {
     });
 
   const git = (s: Sunnet) => {
-    if (s.dua && duaBul(s.dua)) router.push({ pathname: '/dualar/[id]', params: { id: s.dua } });
+    if (s.dua && duaBul(s.dua)) router.push({ pathname: '/ibadet/dualar/[id]', params: { id: s.dua } });
     else if (s.href) router.push(s.href as never);
   };
 

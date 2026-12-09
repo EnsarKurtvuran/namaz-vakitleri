@@ -60,7 +60,7 @@ export default function RehberKonusu() {
               return (
                 <Pressable
                   key={d}
-                  onPress={() => router.push({ pathname: '/dualar/[id]', params: { id: d } })}
+                  onPress={() => router.push({ pathname: '/ibadet/dualar/[id]', params: { id: d } })}
                   accessibilityRole="button"
                   accessibilityHint="Duanın Arapçası, okunuşu ve anlamı açılır"
                   style={({ pressed }) => ({ minHeight: 36, paddingHorizontal: 12, borderRadius: 18, justifyContent: 'center', borderWidth: 1, borderColor: c.accentText, backgroundColor: pressed ? c.soft : c.surface })}

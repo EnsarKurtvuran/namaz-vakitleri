@@ -1,10 +1,12 @@
 /**
- * Kur'an sekmesi.
+ * Kur'an sekmesi: üstte Oku · Dinle · Hatim.
  *   İlk girişte "Kur'an-ı Kerim okumayı biliyor musun?" diye sorulur.
  *   Öğreniyorsa sekmede Elif Be açılır; harfler bitince (ya da istediğinde) Kur'an'a geçer.
- *   Okuyabiliyorsa: arama, kaldığın yer, toplu hatim kartı, sure / cüz / yer imleri listeleri.
+ *   Oku: arama, kaldığın yer, toplu hatim kartı, sure / cüz / yer imleri listeleri.
+ *   Dinle: aynı sure ve cüz listesi; dokununca okuma ekranı açılır ve hafız baştan okumaya başlar.
+ *   Hatim: toplu hatimler (src/ui/HatimSayfasi.tsx).
  */
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { FlatList, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -19,9 +21,32 @@ import { Arapca } from '../../../src/ui/Arapca';
 import { Icon } from '../../../src/ui/Icon';
 import { Segment } from '../../../src/ui/kit';
 import { ayetAc, HatimCubugu } from '../../../src/ui/kuranParca';
+import { HatimSayfasi } from '../../../src/ui/HatimSayfasi';
 import { usePalette } from '../../../src/ui/theme';
 
 type Sekme = 'sure' | 'cuz' | 'imler';
+type Mod = 'oku' | 'dinle' | 'hatim';
+
+/** Sekmenin başlığı ve Oku · Dinle · Hatim seçimi */
+function KuranUstu({ mod, setMod }: { mod: Mod; setMod: (m: Mod) => void }) {
+  const c = usePalette();
+  return (
+    <View style={{ gap: 12 }}>
+      <Text accessibilityRole="header" style={{ fontSize: c.fs(26), fontWeight: '700', color: c.text }}>
+        Kur'an-ı Kerim
+      </Text>
+      <Segment<Mod>
+        options={[
+          ['oku', 'Oku'],
+          ['dinle', 'Dinle'],
+          ['hatim', 'Hatim']
+        ]}
+        value={mod}
+        onChange={setMod}
+      />
+    </View>
+  );
+}
 
 type Satir =
   | { tur: 'sure'; sure: Sure }
@@ -29,7 +54,8 @@ type Satir =
   | { tur: 'ayet'; g: number }
   | { tur: 'bos'; metin: string };
 
-function KuranListesi() {
+function KuranListesi({ mod, setMod }: { mod: 'oku' | 'dinle'; setMod: (m: Mod) => void }) {
+  const dinle = mod === 'dinle';
   const c = usePalette();
   const insets = useSafeAreaInsets();
   const [k] = kuranKaydi.use();
@@ -53,17 +79,15 @@ function KuranListesi() {
       if (sonuc.length === 0) return [{ tur: 'bos', metin: `"${q.trim()}" için sonuç yok. Sure adı, numarası ya da 2:255 gibi yazabilirsin.` }];
       return sonuc.map((s) => (s.tur === 'sure' ? { tur: 'sure', sure: s.sure } : { tur: 'ayet', g: s.g }));
     }
-    if (sekme === 'sure') return SURELER.map((s) => ({ tur: 'sure' as const, sure: s }));
-    if (sekme === 'cuz') return Array.from({ length: 30 }, (_, i) => ({ tur: 'cuz' as const, n: i + 1 }));
+    if (sekme === 'sure' || (dinle && sekme === 'imler')) return SURELER.map((s) => ({ tur: 'sure' as const, sure: s }));
+    if (sekme === 'cuz' || (dinle && sekme === 'imler' && false)) return Array.from({ length: 30 }, (_, i) => ({ tur: 'cuz' as const, n: i + 1 }));
     if (k.imler.length === 0) return [{ tur: 'bos', metin: 'Henüz yer imin yok. Okurken bir ayetin yanındaki işarete dokunarak ekleyebilirsin.' }];
     return k.imler.map((g) => ({ tur: 'ayet' as const, g }));
-  }, [q, sonuc, sekme, k.imler]);
+  }, [q, sonuc, sekme, k.imler, dinle]);
 
   const ust = (
     <View style={{ gap: 14, paddingBottom: 12 }}>
-      <Text accessibilityRole="header" style={{ fontSize: c.fs(26), fontWeight: '700', color: c.text }}>
-        Kur'an-ı Kerim
-      </Text>
+      <KuranUstu mod={mod} setMod={setMod} />
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, height: 48, borderRadius: 14, paddingHorizontal: 14, backgroundColor: c.surface, borderWidth: 1, borderColor: c.border }}>
         <Icon name="ara" size={20} color={c.muted} />
         <TextInput
@@ -78,7 +102,7 @@ function KuranListesi() {
         />
       </View>
 
-      {!q && k.son != null && (
+      {!q && !dinle && k.son != null && (
         <Pressable onPress={() => ayetAc(k.son!)} accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: c.accent, borderRadius: 20, padding: 16 }}>
           <View style={{ flex: 1 }}>
             <Text style={{ fontSize: c.fs(13), fontWeight: '500', color: '#CFE5DC' }}>Kaldığın yer</Text>
@@ -95,8 +119,8 @@ function KuranListesi() {
         </Pressable>
       )}
 
-      {!q && hatim && (
-        <Pressable onPress={() => (benimCuz ? router.push({ pathname: '/oku', params: { cuz: String(benimCuz), hatim: hatim.id } }) : router.push('/hatim'))} accessibilityRole="button" style={{ backgroundColor: c.surface, borderRadius: 16, borderWidth: 1, borderColor: c.border, padding: 14, gap: 6 }}>
+      {!q && !dinle && hatim && (
+        <Pressable onPress={() => (benimCuz ? router.push({ pathname: '/oku', params: { cuz: String(benimCuz), hatim: hatim.id } }) : setMod('hatim'))} accessibilityRole="button" style={{ backgroundColor: c.surface, borderRadius: 16, borderWidth: 1, borderColor: c.border, padding: 14, gap: 6 }}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
             <Text style={{ fontSize: c.fs(13), fontWeight: '600', color: c.muted }}>Toplu hatim</Text>
             {benimCuz && <Text style={{ fontSize: c.fs(13), fontWeight: '700', color: c.accentText }}>Senin cüzün: {benimCuz}</Text>}
@@ -109,7 +133,7 @@ function KuranListesi() {
         </Pressable>
       )}
 
-      {!q && (
+      {!q && !dinle && (
         <Pressable
           onPress={() => router.push('/kuran/elifba')}
           accessibilityRole="button"
@@ -127,12 +151,19 @@ function KuranListesi() {
 
       {!q && (
         <Segment<Sekme>
-          options={[
-            ['sure', 'Sure'],
-            ['cuz', 'Cüz'],
-            ['imler', 'Yer imleri']
-          ]}
-          value={sekme}
+          options={
+            dinle
+              ? [
+                  ['sure', 'Sure'],
+                  ['cuz', 'Cüz']
+                ]
+              : [
+                  ['sure', 'Sure'],
+                  ['cuz', 'Cüz'],
+                  ['imler', 'Yer imleri']
+                ]
+          }
+          value={dinle && sekme === 'imler' ? 'sure' : sekme}
           onChange={setSekme}
         />
       )}
@@ -167,7 +198,7 @@ function KuranListesi() {
         if (item.tur === 'sure') {
           const s = item.sure;
           return (
-            <Pressable onPress={() => router.push({ pathname: '/oku', params: { sure: String(s.n) } })} accessibilityRole="button" accessibilityLabel={`${s.n}. ${s.ad} suresi, ${s.yer}, ${s.ayet} ayet`} style={[kutu, { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 60, paddingHorizontal: 14 }]}>
+            <Pressable onPress={() => router.push({ pathname: '/oku', params: dinle ? { sure: String(s.n), dinle: '1' } : { sure: String(s.n) } })} accessibilityRole="button" accessibilityLabel={`${s.n}. ${s.ad} suresi, ${s.yer}, ${s.ayet} ayet${dinle ? ', dinle' : ''}`} style={[kutu, { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 60, paddingHorizontal: 14 }]}>
               <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: c.soft, alignItems: 'center', justifyContent: 'center' }}>
                 <Text style={{ fontSize: 13, fontWeight: '700', color: c.accentText }}>{s.n}</Text>
               </View>
@@ -180,6 +211,11 @@ function KuranListesi() {
               <Arapca boy={22} style={{ lineHeight: 34 }}>
                 {s.ar}
               </Arapca>
+              {dinle && (
+                <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: c.accent, alignItems: 'center', justifyContent: 'center' }}>
+                  <Icon name="oynat" size={16} color={c.onAccent} />
+                </View>
+              )}
             </Pressable>
           );
         }
@@ -187,7 +223,7 @@ function KuranListesi() {
           const a = cuzAraligi(item.n);
           const sy = cuzSayfalari(item.n);
           return (
-            <Pressable onPress={() => router.push({ pathname: '/oku', params: { cuz: String(item.n) } })} accessibilityRole="button" style={[kutu, { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 60, paddingHorizontal: 14 }]}>
+            <Pressable onPress={() => router.push({ pathname: '/oku', params: dinle ? { cuz: String(item.n), dinle: '1' } : { cuz: String(item.n) } })} accessibilityRole="button" style={[kutu, { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 60, paddingHorizontal: 14 }]}>
               <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: c.soft, alignItems: 'center', justifyContent: 'center' }}>
                 <Text style={{ fontSize: 13, fontWeight: '700', color: c.accentText }}>{item.n}</Text>
               </View>
@@ -197,7 +233,7 @@ function KuranListesi() {
                   {ayetAdi(a.bas)} – {ayetAdi(a.son)} · Sayfa {sy.ilk}–{sy.son}
                 </Text>
               </View>
-              <Icon name="ileri" size={20} color={c.muted} strokeWidth={2} />
+              <Icon name={dinle ? 'oynat' : 'ileri'} size={dinle ? 16 : 20} color={dinle ? c.accentText : c.muted} strokeWidth={2} />
             </Pressable>
           );
         }
@@ -217,11 +253,18 @@ function KuranListesi() {
 
 export default function KuranSekmesi() {
   const [e, setE, hazir] = elifbaKaydi.use();
+  const p = useLocalSearchParams<{ mod?: string }>();
+  const [mod, setMod] = useState<Mod>(p.mod === 'hatim' || p.mod === 'dinle' ? p.mod : 'oku');
+  // Başka ekrandan "/kuran?mod=hatim" ile gelinince bölüm değişsin
+  useEffect(() => {
+    if (p.mod === 'hatim' || p.mod === 'dinle' || p.mod === 'oku') setMod(p.mod);
+  }, [p.mod]);
   if (!hazir) return null;
-  const modDegistir = (mod: KuranModu) => setE((x) => ({ ...x, mod }));
+  const modDegistir = (m: KuranModu) => setE((x) => ({ ...x, mod: m }));
+  if (mod === 'hatim') return <HatimSayfasi ust={<KuranUstu mod={mod} setMod={setMod} />} />;
   if (e.mod === 'sor') return <KuranSorusu sec={modDegistir} />;
   if (e.mod === 'ogreniyor') return <ElifbaSekmesi ogrenilen={e.ogrenilen.length} kuranaGec={() => modDegistir('okuyor')} />;
-  return <KuranListesi />;
+  return <KuranListesi mod={mod} setMod={setMod} />;
 }
 
 /** İlk giriş: Kur'an okumayı biliyor musun? */

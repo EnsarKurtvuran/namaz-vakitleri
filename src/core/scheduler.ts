@@ -53,6 +53,23 @@ export interface NotificationSettings {
   cumaNamazi?: { on: boolean; beforeMin: number };
   /** Vakitten önce, günlük içerik, Cuma ve oruç hatırlatmalarının sesi (yoksa yumuşak zil) */
   hatirlatmaSesi?: HatirlatmaSesi;
+  /**
+   * Sabah bildirimi camideki sabah ezanına göre: imsaktan kaç dakika sonra (0 ya da yoksa imsakta).
+   * Müftülükler sabah ezanını mevsime göre imsakta ya da daha geç okutur. Ramazan'da her zaman imsakta.
+   */
+  sabahEzaniDk?: number;
+}
+
+/** Sabah ezanı için seçilebilen gecikmeler (dk) */
+export const SABAH_EZANI_SECENEKLERI = [0, 30, 45, 60, 75];
+
+/**
+ * Camideki sabah ezanının vakti (yerel dakika): imsak + ayar; güneşten en az 20 dk önce kalır.
+ * Ramazan'da ve ayar kapalıyken imsak.
+ */
+export function sabahEzani(day: DayTimes, dk: number | undefined, ramazanda: boolean): number {
+  if (ramazanda || !dk || dk <= 0) return day.times.imsak;
+  return Math.max(day.times.imsak, Math.min(day.times.imsak + dk, day.times.gunes - 20));
 }
 
 export const DEFAULT_SETTINGS: NotificationSettings = {
@@ -287,8 +304,13 @@ export function planNotifications(days: DayTimes[], settings: NotificationSettin
       const ezanOlur = (s: SoundId): SoundId => (settings.ezanKapali && s === 'ezan' ? 'kisa' : s);
       const iftar = id === 'aksam' && oruc && ramazan.iftar.on;
       if (!p.on && !iftar) continue;
-      const at = day.times[id];
-      const text = iftar ? { title: `İftar vakti · ${minutesToHHMM(at)}`, body: 'Allah orucunuzu kabul etsin.' } : prayerText(id, at);
+      const camide = id === 'imsak' && !oruc && (settings.sabahEzaniDk ?? 0) > 0;
+      const at = camide ? sabahEzani(day, settings.sabahEzaniDk, false) : day.times[id];
+      const text = iftar
+        ? { title: `İftar vakti · ${minutesToHHMM(at)}`, body: 'Allah orucunuzu kabul etsin.' }
+        : camide
+          ? { title: `Sabah ezanı · ${minutesToHHMM(at)}`, body: `Sabah namazı vakti (imsak ${minutesToHHMM(day.times.imsak)}).` }
+          : prayerText(id, at);
       all.push({
         id: `${day.date}-vakit-${id}`,
         atUtcMs: toUtcMs(day.date, at, opts.offsetMin),
