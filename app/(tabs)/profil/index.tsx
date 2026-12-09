@@ -172,7 +172,7 @@ export default function Profil() {
 
       {bildirim && (
         <Pressable
-          onPress={() => router.push('/profil/bildirimler')}
+          onPress={() => router.push('/profil/pil')}
           accessibilityRole="button"
           style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14, borderRadius: 16, backgroundColor: bildirim === 'iyi' ? c.soft : c.surface, borderWidth: bildirim === 'iyi' ? 0 : 2, borderColor: c.amber }}
         >

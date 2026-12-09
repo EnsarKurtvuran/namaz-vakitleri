@@ -13,7 +13,6 @@ import { minutesToHHMM } from '../../../src/core/time';
 import {
   hasExactAlarmPermission,
   hasNotificationPermission,
-  openAppSettings,
   requestExactAlarmPermission,
   requestPermission,
   sendTestNotification
@@ -28,7 +27,6 @@ import { Card, Chip, Page, sectionTitle, ToggleRow } from '../../../src/ui/kit';
 import { summarizePrayers } from '../../../src/ui/PrayerNotificationList';
 import { usePalette } from '../../../src/ui/theme';
 
-const PACKAGE = Constants.expoConfig?.android?.package ?? 'tr.vakit.app';
 
 const EXTRAS: { id: ExtraId; name: string; when: (at: number) => string }[] = [
   { id: 'sabahDuasi', name: 'Sabah duası', when: (at) => `Her gün ${minutesToHHMM(at)}` },
@@ -229,9 +227,12 @@ export default function Bildirimler() {
           <>
             <Line ok={perm.notif} text={perm.notif ? 'Bildirim izni açık' : 'Bildirim izni kapalı'} onFix={perm.notif ? undefined : fixNotif} />
             {Platform.OS === 'android' && <Line ok={perm.alarm} text={perm.alarm ? 'Alarm izni açık' : 'Alarm izni kapalı: ezan gecikebilir'} onFix={perm.alarm ? undefined : fixAlarm} />}
-            {Platform.OS === 'android' && <Line ok={false} text="Pil tasarrufu ezanı geciktirebilir" onFix={() => openAppSettings(PACKAGE)} />}
+            {Platform.OS === 'android' && <Line ok={false} text="Pil tasarrufu ezanı geciktirebilir" onFix={() => router.push('/profil/pil')} />}
           </>
         ) : null}
+        <Pressable onPress={() => router.push('/profil/pil')} accessibilityRole="button" style={{ marginTop: 6, minHeight: 40, justifyContent: 'center' }}>
+          <Text style={{ fontSize: c.fs(15), fontWeight: '700', color: c.accentText }}>Telefonuma göre adım adım ayarlar ›</Text>
+        </Pressable>
       </Card>
     </Page>
   );

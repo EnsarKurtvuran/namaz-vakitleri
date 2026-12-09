@@ -206,6 +206,22 @@ export async function sendTestNotification(): Promise<void> {
   });
 }
 
+/** Telefonun pil optimizasyonu listesi (Vakit'i "optimize etme" olarak işaretlemek için). */
+export async function openBatterySettings(): Promise<void> {
+  if (Platform.OS !== 'android') return;
+  try {
+    await IntentLauncher.startActivityAsync(IntentLauncher.ActivityAction.IGNORE_BATTERY_OPTIMIZATION_SETTINGS);
+  } catch {
+    // bazı telefonlarda bu sayfa yok
+  }
+}
+
+/** Telefonun üreticisi ve markası (Android; diğerlerinde boş) */
+export function telefonUreticisi(): { uretici: string; marka: string } {
+  const k = (Platform.constants ?? {}) as { Manufacturer?: string; Brand?: string };
+  return { uretici: k.Manufacturer ?? '', marka: k.Brand ?? '' };
+}
+
 /** Pil tasarrufu ayarları için uygulamanın ayar sayfası. */
 export async function openAppSettings(packageName: string): Promise<void> {
   if (Platform.OS !== 'android') return;
