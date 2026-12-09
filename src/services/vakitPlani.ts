@@ -9,9 +9,10 @@
  */
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
-import { NotificationSettings, planNotifications, planPenceresi } from '../core/scheduler';
+import { Niyetler, NotificationSettings, planNotifications, planPenceresi } from '../core/scheduler';
 import { toLocal } from '../core/time';
-import { applyPlan } from './notifications';
+import { orucKaydi } from '../state/kayitlar';
+import { applyPlan, peekPendingNiyet } from './notifications';
 import { getDays, Place } from './prayerData';
 
 export async function bildirimleriKur(place: Place, settings: NotificationSettings): Promise<number> {
@@ -21,7 +22,10 @@ export async function bildirimleriKur(place: Place, settings: NotificationSettin
   const now = Date.now();
   const today = toLocal(now, place.coords.offsetMin).date;
   const days = getDays(place, today, gun);
-  const plan = planNotifications(days, settings, { nowUtcMs: now, offsetMin: place.coords.offsetMin, limit });
+  // Niyet edilen oruçlar (bildirimden basılıp henüz işlenmemişler dahil): sahur alarmları silinmesin
+  const niyetler: Niyetler = { ...(await orucKaydi.hazir()).niyetler };
+  for (const p of await peekPendingNiyet()) if (!niyetler[p.date]) niyetler[p.date] = 'nafile';
+  const plan = planNotifications(days, settings, { nowUtcMs: now, offsetMin: place.coords.offsetMin, limit, niyetler });
   await applyPlan(plan, { ezanSessizde: settings.ezanSessizde });
   return plan.length;
 }

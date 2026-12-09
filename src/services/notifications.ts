@@ -19,6 +19,10 @@ import { KEYS, loadJson, saveJson } from './storage';
 export const CATEGORY_KILDIM = 'kildim';
 export const ACTION_KILDIM = 'KILDIM';
 export const ACTION_ERTELE = 'ERTELE';
+/** Oruç hatırlatması: "Niyet ettim" basılınca o gecenin sahur alarmı kurulur */
+export const CATEGORY_ORUC = 'oruc';
+export const ACTION_NIYET = 'NIYET';
+export const ACTION_VAZGEC = 'VAZGEC';
 const BACKGROUND_TASK = 'vakit-bildirim-yaniti';
 
 /** Uygulama kapalıyken basılan "Kıldım"lar burada birikir, uygulama açılınca işlenir. */
@@ -37,6 +41,8 @@ export interface PendingKildim {
 const SES = ((Constants.expoConfig?.extra ?? {}) as { ezanSesi?: string | { android?: string; ios?: string } }).ezanSesi;
 export const EZAN_SESI: string | null =
   (typeof SES === 'string' ? SES : Platform.OS === 'android' ? SES?.android : Platform.OS === 'ios' ? SES?.ios : SES?.android || SES?.ios) || null;
+/** Yumuşak zil (assets/sounds/zil.wav); yoksa telefonun kısa uyarısı çalar */
+const ZIL_SESI: string | null = ((Constants.expoConfig?.extra ?? {}) as { zilSesi?: string }).zilSesi || null;
 /** Android'de tam ezan mı çalıyor (iPhone'da en fazla 30 sn) */
 export const TAM_EZAN = !!EZAN_SESI && Platform.OS !== 'ios' && !/^ezan\.wav$/.test(EZAN_SESI);
 
@@ -51,6 +57,7 @@ const ESKI_KANALLAR = ['ezan', 'ezan_sesli', 'ezan_tam', 'ezan_alarm', 'ezan_ses
 
 function kanal(sound: SoundId, sessizde: boolean): string {
   if (sound === 'ezan') return sessizde ? EZAN_ALARM_KANALI : EZAN_KANALI;
+  if (sound === 'zil') return ZIL_SESI ? 'zil' : 'kisa';
   return sound === 'kisa' ? 'kisa' : 'sessiz';
 }
 
@@ -97,6 +104,15 @@ export async function setupNotifications(): Promise<void> {
       importance: Notifications.AndroidImportance.HIGH,
       lockscreenVisibility: Notifications.AndroidNotificationVisibility.PUBLIC
     });
+    if (ZIL_SESI) {
+      await Notifications.setNotificationChannelAsync('zil', {
+        name: 'Yumuşak zil',
+        description: 'Vakitten önce, Cuma ve oruç hatırlatmaları',
+        importance: Notifications.AndroidImportance.HIGH,
+        lockscreenVisibility: Notifications.AndroidNotificationVisibility.PUBLIC,
+        sound: ZIL_SESI
+      });
+    }
     await Notifications.setNotificationChannelAsync('sessiz', {
       name: 'Sessiz',
       importance: Notifications.AndroidImportance.DEFAULT,
@@ -113,6 +129,10 @@ export async function setupNotifications(): Promise<void> {
     { identifier: ACTION_KILDIM, buttonTitle: 'Kıldım', options: { opensAppToForeground: false } },
     { identifier: ACTION_ERTELE, buttonTitle: '15 dk sonra', options: { opensAppToForeground: false } },
     { identifier: ACTION_SUSTUR, buttonTitle: 'Sustur', options: { opensAppToForeground: false } }
+  ]);
+  await Notifications.setNotificationCategoryAsync(CATEGORY_ORUC, [
+    { identifier: ACTION_NIYET, buttonTitle: 'Niyet ettim', options: { opensAppToForeground: false } },
+    { identifier: ACTION_VAZGEC, buttonTitle: 'Bu sefer değil', options: { opensAppToForeground: false } }
   ]);
   if (!TaskManager.isTaskDefined(BACKGROUND_TASK)) {
     TaskManager.defineTask(BACKGROUND_TASK, async ({ data }) => {
@@ -198,6 +218,7 @@ export async function openAppSettings(packageName: string): Promise<void> {
 function sesFor(sound: SoundId): string | boolean {
   if (sound === 'sessiz') return false;
   if (sound === 'ezan' && EZAN_SESI) return EZAN_SESI;
+  if (sound === 'zil' && ZIL_SESI) return ZIL_SESI;
   return 'default';
 }
 
@@ -231,7 +252,7 @@ export async function applyPlan(plan: PlannedNotification[], secenek: { ezanSess
         sound: sesFor(n.sound),
         priority: n.kind === 'vakit' ? Notifications.AndroidNotificationPriority.MAX : undefined,
         categoryIdentifier: n.category ?? undefined,
-        data: { kind: n.kind, prayer: n.prayer ?? null, date: n.date }
+        data: { kind: n.kind, prayer: n.prayer ?? null, date: n.date, sahur: n.sahur ?? null }
       },
       trigger: {
         type: Notifications.SchedulableTriggerInputTypes.DATE,
@@ -243,8 +264,40 @@ export async function applyPlan(plan: PlannedNotification[], secenek: { ezanSess
   await saveJson(KEYS.planImzasi, imza);
 }
 
+/** Uygulama kapalıyken basılan "Niyet ettim"ler; uygulama açılınca oruç kaydına işlenir. */
+export interface PendingNiyet {
+  date: string;
+}
+
+/** Niyet edilen orucun sahur alarmını kurar (aynı kimlikle plan da kurar; çift olmaz). */
+async function sahurKur(date: string, sahur: { atUtcMs: number; title: string; body: string; sound: SoundId }, sessizde: boolean): Promise<void> {
+  if (sahur.atUtcMs <= Date.now()) return;
+  await Notifications.scheduleNotificationAsync({
+    identifier: `${date}-sahur`,
+    content: { title: sahur.title, body: sahur.body, sound: sesFor(sahur.sound), data: { kind: 'sahur', prayer: null, date } },
+    trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: new Date(sahur.atUtcMs), channelId: kanal(sahur.sound, sessizde) }
+  });
+}
+
 async function handleAction(actionId: string, notification: Notifications.Notification): Promise<void> {
-  const data = notification.request.content.data as { prayer?: PrayerId | null; date?: string };
+  const data = notification.request.content.data as {
+    prayer?: PrayerId | null;
+    date?: string;
+    sahur?: { atUtcMs: number; title: string; body: string; sound: SoundId } | null;
+  };
+  if (actionId === ACTION_NIYET && data.date) {
+    const pending = await loadJson<PendingNiyet[]>(KEYS.pendingNiyet, []);
+    if (!pending.some((p) => p.date === data.date)) pending.push({ date: data.date });
+    await saveJson(KEYS.pendingNiyet, pending);
+    const ayar = await loadJson<{ ezanSessizde?: boolean }>(KEYS.settings, {});
+    if (data.sahur) await sahurKur(data.date, data.sahur, !!ayar?.ezanSessizde && Platform.OS === 'android').catch(() => {});
+    await Notifications.dismissNotificationAsync(notification.request.identifier);
+    return;
+  }
+  if (actionId === ACTION_VAZGEC) {
+    await Notifications.dismissNotificationAsync(notification.request.identifier);
+    return;
+  }
   if (actionId === ACTION_KILDIM && data.prayer && data.date) {
     const namaz = PRAYER_TO_NAMAZ[data.prayer];
     if (!namaz) return;
@@ -275,6 +328,26 @@ export function listenForActions(onChange: () => void): () => void {
     onChange();
   });
   return () => sub.remove();
+}
+
+/** Birikmiş "Niyet ettim"leri alır ve kuyruğu boşaltır. */
+export async function takePendingNiyet(): Promise<PendingNiyet[]> {
+  const pending = await loadJson<PendingNiyet[]>(KEYS.pendingNiyet, []);
+  if (pending.length) await saveJson(KEYS.pendingNiyet, []);
+  return pending;
+}
+
+/** Kuyruktaki niyetlere bakar ama boşaltmaz (plan kurulurken sahur alarmı silinmesin diye). */
+export async function peekPendingNiyet(): Promise<PendingNiyet[]> {
+  return loadJson<PendingNiyet[]>(KEYS.pendingNiyet, []);
+}
+
+/** Yumuşak zili dener */
+export async function sendTestZil(): Promise<void> {
+  await Notifications.scheduleNotificationAsync({
+    content: { title: 'Yumuşak zil', body: 'Hatırlatmalar bu sesle gelir.', sound: sesFor('zil') },
+    trigger: { type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL, seconds: 3, channelId: kanal('zil', false) }
+  });
 }
 
 /** Birikmiş "Kıldım"ları alır ve kuyruğu boşaltır. */

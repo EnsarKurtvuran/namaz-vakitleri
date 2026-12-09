@@ -8,7 +8,7 @@ import * as Clipboard from 'expo-clipboard';
 import { useCallback, useEffect, useState } from 'react';
 import { Platform, Pressable, Text, View } from 'react-native';
 import Svg, { Path, Rect } from 'react-native-svg';
-import { ExtraId } from '../../../src/core/scheduler';
+import { ExtraId, HatirlatmaSesi, NafileAyari, VARSAYILAN_CUMA, VARSAYILAN_NAFILE } from '../../../src/core/scheduler';
 import { minutesToHHMM } from '../../../src/core/time';
 import {
   hasExactAlarmPermission,
@@ -19,7 +19,7 @@ import {
   sendTestNotification
 } from '../../../src/services/notifications';
 import { FCM_KONU } from '../../../src/services/fcm';
-import { EZAN_SESI, sendTestEzan, TAM_EZAN } from '../../../src/services/notifications';
+import { EZAN_SESI, sendTestEzan, sendTestZil, TAM_EZAN } from '../../../src/services/notifications';
 import { KEYS, loadJson } from '../../../src/services/storage';
 import { useApp } from '../../../src/state/AppState';
 import { showAlert } from '../../../src/ui/alert';
@@ -167,6 +167,36 @@ export default function Bildirimler() {
         <Icon name="ileri" size={20} color={c.muted} strokeWidth={2} />
       </Pressable>
 
+      <OrucVeCuma />
+
+      <View>
+        <Text style={{ marginLeft: 4, marginBottom: 8, fontSize: c.fs(16), fontWeight: '700', color: c.text }}>Hatırlatma sesi</Text>
+        <Card padded style={{ gap: 10 }}>
+          <Text style={{ fontSize: c.fs(13), lineHeight: c.fs(19), color: c.muted }}>Vakitten önce, Cuma, oruç ve günlük hatırlatmalarda çalar. Ezan ayrı.</Text>
+          <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+            {(
+              [
+                ['zil', 'Yumuşak zil'],
+                ['kisa', 'Kısa uyarı'],
+                ['sessiz', 'Sessiz']
+              ] as [HatirlatmaSesi, string][]
+            ).map(([id, ad]) => {
+              const on = (settings.hatirlatmaSesi ?? 'zil') === id;
+              return <Chip key={id} label={on ? `✓ ${ad}` : ad} tone={on ? 'soft' : 'outline'} accessibilityLabel={`${ad}${on ? ', seçili' : ''}`} onPress={() => setSettings({ ...settings, hatirlatmaSesi: id })} />;
+            })}
+            <Chip
+              label="Zili dene"
+              tone="outline"
+              onPress={async () => {
+                if (Platform.OS === 'web') return showAlert('Zili dene', 'Tarayıcı önizlemesinde ses çalınamaz; telefonda dene.');
+                if (!perm?.notif) return fixNotif();
+                await sendTestZil();
+              }}
+            />
+          </View>
+        </Card>
+      </View>
+
       <View>
         <Text style={{ marginLeft: 4, marginBottom: 8, fontSize: c.fs(16), fontWeight: '700', color: c.text }}>Diğer bildirimler</Text>
         <Card>
@@ -243,5 +273,61 @@ function UzaktanHatirlatici() {
         )}
       </Card>
     </View>
+  );
+}
+
+/** Cuma namazı ve nafile oruç hatırlatmaları */
+function OrucVeCuma() {
+  const c = usePalette();
+  const { settings, setSettings } = useApp();
+  const cuma = settings.cumaNamazi ?? VARSAYILAN_CUMA;
+  const n = settings.nafile ?? VARSAYILAN_NAFILE;
+  const setN = (x: Partial<NafileAyari>) => setSettings({ ...settings, nafile: { ...n, ...x } });
+  const NAFILE: { id: keyof Omit<NafileAyari, 'at'>; ad: string; detay: string }[] = [
+    { id: 'pazartesiPersembe', ad: 'Pazartesi ve Perşembe', detay: 'Pazar ve Çarşamba akşamı sorar' },
+    { id: 'arefeAsure', ad: 'Arefe ve Aşure', detay: "Kurban arefesi, Aşure ve bir önceki gün" },
+    { id: 'eyyamiBiz', ad: 'Eyyâm-ı bîz', detay: 'Hicrî ayların 13, 14 ve 15. günleri' },
+    { id: 'sevval', ad: "Şevval'in 6 günü", detay: "Bayramdan sonra, 6 güne niyet edene kadar" }
+  ];
+  return (
+    <>
+      <View>
+        <Text style={{ marginLeft: 4, marginBottom: 8, fontSize: c.fs(16), fontWeight: '700', color: c.text }}>Cuma namazı</Text>
+        <Card>
+          <ToggleRow
+            title="Cuma namazını hatırlat"
+            detail={cuma.on ? `Cuma ezanından ${cuma.beforeMin} dk önce` : 'Kapalı'}
+            value={cuma.on}
+            onChange={(on) => setSettings({ ...settings, cumaNamazi: { ...cuma, on } })}
+            last={!cuma.on}
+          />
+          {cuma.on && (
+            <View style={{ flexDirection: 'row', gap: 8, paddingHorizontal: 14, paddingBottom: 12 }}>
+              {[30, 45, 60].map((dk) => (
+                <Chip key={dk} label={cuma.beforeMin === dk ? `✓ ${dk} dk` : `${dk} dk`} tone={cuma.beforeMin === dk ? 'soft' : 'outline'} onPress={() => setSettings({ ...settings, cumaNamazi: { on: true, beforeMin: dk } })} />
+              ))}
+            </View>
+          )}
+        </Card>
+      </View>
+
+      <View>
+        <Text style={{ marginLeft: 4, marginBottom: 8, fontSize: c.fs(16), fontWeight: '700', color: c.text }}>Nafile oruç</Text>
+        <Card>
+          {NAFILE.map((x, i) => (
+            <ToggleRow key={x.id} title={x.ad} detail={x.detay} value={n[x.id]} onChange={(on) => setN({ [x.id]: on })} last={i === NAFILE.length - 1} />
+          ))}
+        </Card>
+        <View style={{ marginTop: 8, flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+          <Text style={{ fontSize: c.fs(14), color: c.muted }}>Akşam sorulacağı saat:</Text>
+          {[20, 21, 22].map((saat) => (
+            <Chip key={saat} label={n.at === saat * 60 ? `✓ ${saat}.00` : `${saat}.00`} tone={n.at === saat * 60 ? 'soft' : 'outline'} onPress={() => setN({ at: saat * 60 })} />
+          ))}
+        </View>
+        <Text style={{ marginTop: 6, marginHorizontal: 4, fontSize: c.fs(12), lineHeight: c.fs(18), color: c.muted }}>
+          Bir akşam önce "Yarın oruç tutmak ister misin?" diye sorar. "Niyet ettim"e basarsan o gece sahur alarmı kurulur. Oruç takibi ekranından da niyet edebilirsin. Ramazan'da ve bayram günlerinde sormaz.
+        </Text>
+      </View>
+    </>
   );
 }

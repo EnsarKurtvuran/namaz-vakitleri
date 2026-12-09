@@ -5,10 +5,11 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
-import { ramadanFor } from '../../../src/core/calendar';
-import { gunuDegistir, orucOzeti, ramazanGunleri, ramazanOzeti } from '../../../src/core/oruc';
+import { holyDaysOn, isRamadanDay, ramadanFor } from '../../../src/core/calendar';
+import { gunuDegistir, nafileSayisi, niyetEt, niyettenVazgec, orucOzeti, ramazanGunleri, ramazanOzeti, yaklasanNiyetler } from '../../../src/core/oruc';
+import { nafileSebepleri, VARSAYILAN_NAFILE } from '../../../src/core/scheduler';
 import { daysUntil } from '../../../src/core/takvim';
-import { formatLongDate } from '../../../src/core/time';
+import { addDays, formatLongDate } from '../../../src/core/time';
 import { useApp } from '../../../src/state/AppState';
 import { orucKaydi } from '../../../src/state/kayitlar';
 import { Icon } from '../../../src/ui/Icon';
@@ -66,6 +67,8 @@ export default function OrucTakibi() {
           </View>
         </View>
       </Card>
+
+      <NiyetKarti />
 
       {r && ro ? (
         <Card padded style={{ gap: 12 }}>
@@ -128,5 +131,80 @@ export default function OrucTakibi() {
         </View>
       </Card>
     </Page>
+  );
+}
+
+/** Yarın oruç tutacağım: niyet edilince o gecenin sahur alarmı kurulur */
+function NiyetKarti() {
+  const c = usePalette();
+  const { now, settings, getDay } = useApp();
+  const [k, setK] = orucKaydi.use();
+  const yarin = addDays(now.date, 1);
+  const ramazanda = isRamadanDay(yarin);
+  const bayram = holyDaysOn(yarin).some((h) => h.kind === 'bayram');
+  const yaklasan = yaklasanNiyetler(k, now.date);
+  const sebep = nafileSebepleri(yarin, { ...(settings.nafile ?? VARSAYILAN_NAFILE), pazartesiPersembe: true, arefeAsure: true, eyyamiBiz: true, sevval: true }, undefined, k.niyetler);
+  const yil = Number(now.date.slice(0, 4));
+  const sahurDk = settings.ramazan.sahur.beforeMin > 0 ? settings.ramazan.sahur.beforeMin : 45;
+  const imsak = getDay(yarin).times.imsak;
+  const saat = (m: number) => `${String(Math.floor(((m % 1440) + 1440) % 1440 / 60)).padStart(2, '0')}.${String(((m % 60) + 60) % 60).padStart(2, '0')}`;
+
+  return (
+    <Card padded style={{ gap: 10 }}>
+      <Text accessibilityRole="header" style={{ fontSize: c.fs(17), fontWeight: '700', color: c.text }}>
+        Yarın oruç tutacak mısın?
+      </Text>
+      {ramazanda ? (
+        <Text style={{ fontSize: c.fs(14), lineHeight: c.fs(20), color: c.muted }}>Yarın Ramazan; sahur alarmı İmsakiye ayarlarından gelir.</Text>
+      ) : bayram ? (
+        <Text style={{ fontSize: c.fs(14), lineHeight: c.fs(20), color: c.muted }}>Yarın bayram; bayram günlerinde oruç tutulmaz.</Text>
+      ) : k.niyetler[yarin] ? (
+        <View style={{ gap: 6 }}>
+          <Text style={{ fontSize: c.fs(15), lineHeight: c.fs(22), color: c.text }}>
+            Yarın için {k.niyetler[yarin] === 'kaza' ? 'kaza' : 'nafile'} oruca niyet ettin. Sahur alarmı {saat(imsak - sahurDk)}'de çalacak (imsak {saat(imsak)}).
+          </Text>
+          <View style={{ flexDirection: 'row' }}>
+            <Chip label="Vazgeç" tone="outline" onPress={() => setK((x) => niyettenVazgec(x, yarin))} />
+          </View>
+        </View>
+      ) : (
+        <>
+          {sebep.length > 0 && <Text style={{ fontSize: c.fs(14), color: c.accentText, fontWeight: '600' }}>Yarın {sebep.join(' · ')}</Text>}
+          <Text style={{ fontSize: c.fs(14), lineHeight: c.fs(20), color: c.muted }}>Niyet edersen bu gece imsaktan {sahurDk} dk önce sahur alarmı çalar.</Text>
+          <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
+            <Pressable
+              onPress={() => setK((x) => niyetEt(x, yarin, 'nafile'))}
+              accessibilityRole="button"
+              style={{ minHeight: 48, paddingHorizontal: 16, borderRadius: 24, backgroundColor: c.accent, justifyContent: 'center' }}
+            >
+              <Text style={{ fontSize: c.fs(15), fontWeight: '700', color: c.onAccent }}>Nafile oruca niyet ettim</Text>
+            </Pressable>
+            <Pressable
+              onPress={() => setK((x) => niyetEt(x, yarin, 'kaza'))}
+              accessibilityRole="button"
+              style={{ minHeight: 48, paddingHorizontal: 16, borderRadius: 24, borderWidth: 1, borderColor: c.accentText, justifyContent: 'center' }}
+            >
+              <Text style={{ fontSize: c.fs(15), fontWeight: '700', color: c.accentText }}>Kaza orucuna niyet ettim</Text>
+            </Pressable>
+          </View>
+        </>
+      )}
+      {yaklasan.filter((y) => y.tarih !== yarin).length > 0 && (
+        <View style={{ gap: 4 }}>
+          <Text style={{ fontSize: c.fs(14), fontWeight: '600', color: c.text }}>Niyetlerim</Text>
+          {yaklasan
+            .filter((y) => y.tarih !== yarin)
+            .map((y) => (
+              <View key={y.tarih} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                <Text style={{ flex: 1, fontSize: c.fs(14), color: c.muted }}>
+                  {formatLongDate(y.tarih)} · {y.tur === 'kaza' ? 'kaza' : 'nafile'}
+                </Text>
+                <Chip label="Vazgeç" tone="outline" onPress={() => setK((x) => niyettenVazgec(x, y.tarih))} />
+              </View>
+            ))}
+        </View>
+      )}
+      <Text style={{ fontSize: c.fs(13), color: c.muted }}>Bu yıl tuttuğun nafile oruç: {nafileSayisi(k, yil, now.date)}</Text>
+    </Card>
   );
 }

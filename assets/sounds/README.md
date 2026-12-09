@@ -34,3 +34,7 @@ Kaydın uygulamada kullanılması için **okuyan müezzinden ya da kaydın sahib
 - Eski düzen: yalnızca `ezan.wav` (30 sn'den kısa) varsa iki telefonda da o çalar.
 
 Dosyaları ekledikten sonra uygulama yeniden derlenmeli (APK / mağaza sürümü).
+
+## Yumuşak zil (`zil.wav`)
+
+Vakitten önce, Cuma, oruç ve günlük hatırlatmaların sesi. Bu uygulama için ffmpeg ile üretildi (iki notalı, 2,6 sn, 22 kHz mono); telif sorunu yok. Değiştirmek istersen aynı adla 30 saniyeden kısa bir WAV koy. Android'de kanal sesi kurulduktan sonra değişmez: yeni bir zil için kanal adını da değiştirmek gerekir (`src/services/notifications.ts`).
